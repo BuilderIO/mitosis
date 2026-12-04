@@ -1,5 +1,12 @@
 # @builder.io/mitosis-cli
 
+## 0.14.5
+
+### Patch Changes
+
+- Updated dependencies [e320f86]
+  - @builder.io/mitosis@0.14.5
+
 ## 0.14.4
 
 ### Patch Changes

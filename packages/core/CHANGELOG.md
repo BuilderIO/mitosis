@@ -1,5 +1,11 @@
 # Change Log
 
+## 0.14.5
+
+### Patch Changes
+
+- e320f86: [Mitosis] Feature: Create an option to add comments in closing divs with the \_id attribute in them
+
 ## 0.14.4
 
 ### Patch Changes
