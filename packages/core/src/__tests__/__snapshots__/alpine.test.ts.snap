@@ -182,7 +182,7 @@ exports[`Alpine.js > jsx > Javascript Test > Basic Context 1`] = `
 
   Hello! I can run in React, Vue, Solid, or Liquid!
 
-  <input x-on:change=\\"onChange\\" />
+  <input x-on:change=\\"onChange()\\" />
 </div>
 <script>
   document.addEventListener(\\"alpine:init\\", () => {
@@ -231,7 +231,7 @@ exports[`Alpine.js > jsx > Javascript Test > Basic Outputs 1`] = `
       name: \\"PatrickJS\\",
 
       init() {
-        props.onMessage(this.name);
+        props.onMessageChange(this.name);
         props.onEvent(props.message);
       },
     }));
@@ -251,7 +251,7 @@ component\\"} */
       name: \\"PatrickJS\\",
 
       init() {
-        props.onMessage(this.name);
+        props.onMessageChange(this.name);
         props.onEvent(props.message);
       },
     }));
@@ -305,6 +305,11 @@ exports[`Alpine.js > jsx > Javascript Test > BasicChildComponent 1`] = `
       x-bind:hi=\\"name\\"
       x-bind:bye=\\"dev\\"
     ></MyBasicOnMountUpdateComponent>
+    <MyBasicOutputsComponent
+      message=\\"Test\\"
+      x-on:message-change=\\"name = name\\"
+      x-on:event=\\"log('Test')\\"
+    ></MyBasicOutputsComponent>
   </div>
 </div>
 <script>
@@ -312,6 +317,9 @@ exports[`Alpine.js > jsx > Javascript Test > BasicChildComponent 1`] = `
     Alpine.data(\\"myBasicChildComponent\\", () => ({
       name: \\"Steve\\",
       dev: \\"PatrickJS\\",
+      log: function log(message) {
+        console.log(message);
+      },
     }));
   });
 </script>
@@ -1700,7 +1708,11 @@ exports[`Alpine.js > jsx > Javascript Test > basicRefAttributePassing 1`] = `
 </button>
 <script>
   document.addEventListener(\\"alpine:init\\", () => {
-    Alpine.data(\\"basicRefAttributePassingComponent\\", () => ({}));
+    Alpine.data(\\"basicRefAttributePassingComponent\\", () => ({
+      init() {
+        console.log(\\"onMount\\");
+      },
+    }));
   });
 </script>
 "
@@ -1813,6 +1825,25 @@ exports[`Alpine.js > jsx > Javascript Test > classState 1`] = `
         color: \\"red\\",
       },
     }));
+  });
+</script>
+"
+`;
+
+exports[`Alpine.js > jsx > Javascript Test > classnameProps 1`] = `
+"/** useMetadata:
+{\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+*/
+
+<div x-data=\\"myBasicComponent()\\" x-bind:class=\\"className\\">
+  <span x-html=\\"children\\"></span>
+  <span x-html=\\"type\\"></span>
+
+  Hello! I can run in React, Vue, Solid, or Liquid!
+</div>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"myBasicComponent\\", () => ({}));
   });
 </script>
 "
@@ -1956,6 +1987,30 @@ exports[`Alpine.js > jsx > Javascript Test > eventInputAndChange 1`] = `
 "
 `;
 
+exports[`Alpine.js > jsx > Javascript Test > eventProps 1`] = `
+"<button x-data=\\"eventPropsComponent()\\" x-on:click=\\"handleClick()\\">Test</button>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"eventPropsComponent\\", () => ({
+      handleClick() {
+        if (props.onGetVoid) {
+          props.onGetVoid();
+        }
+
+        if (props.onEnter) {
+          console.log(props.onEnter());
+        }
+
+        if (props.onPass) {
+          props.onPass(\\"test\\");
+        }
+      },
+    }));
+  });
+</script>
+"
+`;
+
 exports[`Alpine.js > jsx > Javascript Test > expressionState 1`] = `
 "<div x-data=\\"myComponent()\\"><span x-html=\\"refToUse\\"></span></div>
 <script>
@@ -2068,6 +2123,25 @@ exports[`Alpine.js > jsx > Javascript Test > import types 1`] = `
         };
       },
     }));
+  });
+</script>
+"
+`;
+
+exports[`Alpine.js > jsx > Javascript Test > layerName 1`] = `
+"<style>
+  .layer-name {
+    padding: 10px;
+  }
+</style>
+<section x-data=\\"myLayerNameComponent()\\">
+  <div class=\\"layer-name\\">
+    Hello! I can run in React, Vue, Solid, or Liquid!
+  </div>
+</section>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"myLayerNameComponent\\", () => ({}));
   });
 </script>
 "
@@ -2194,6 +2268,49 @@ exports[`Alpine.js > jsx > Javascript Test > nestedStyles 1`] = `
 <script>
   document.addEventListener(\\"alpine:init\\", () => {
     Alpine.data(\\"nestedStyles\\", () => ({}));
+  });
+</script>
+"
+`;
+
+exports[`Alpine.js > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"<style>
+  .css-0 {
+    margin: 10px;
+  }
+  .css-123 {
+    padding: 10px;
+  }
+  .name-123 {
+    border: 1px solid;
+  }
+  .name {
+    color: red;
+  }
+  .name-789 {
+    background: blue;
+  }
+  .div {
+    background: blue;
+  }
+</style>
+<section x-data=\\"myNormalizedLayerNamesComponent()\\">
+  <div>Emoji</div>
+  <div>Dashes</div>
+  <div>CamelCase</div>
+  <div>Special chars</div>
+  <div>Special chars with dashes</div>
+  <div class=\\"css-0\\">Single Number</div>
+  <div class=\\"css-123\\">Multiple Numbers</div>
+  <div class=\\"name-123\\">Chars with numbers at end</div>
+  <div class=\\"name\\">Chars with numbers at start</div>
+  <div class=\\"name-789\\">Numnbers separated by dash</div>
+  <div>Emoji</div>
+  <div data-name=\\"1\\" class=\\"div\\">Number</div>
+</section>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"myNormalizedLayerNamesComponent\\", () => ({}));
   });
 </script>
 "
@@ -3024,6 +3141,20 @@ exports[`Alpine.js > jsx > Javascript Test > typeDependency 1`] = `
 "
 `;
 
+exports[`Alpine.js > jsx > Javascript Test > typeExternalProps 1`] = `
+"<div x-data=\\"typeExternalProps()\\">
+  Hello
+  <span x-html=\\"name\\"></span>
+  !
+</div>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"typeExternalProps\\", () => ({}));
+  });
+</script>
+"
+`;
+
 exports[`Alpine.js > jsx > Javascript Test > typeExternalStore 1`] = `
 "<div x-data=\\"typeExternalStore()\\">
   Hello
@@ -3365,7 +3496,7 @@ exports[`Alpine.js > jsx > Typescript Test > Basic Context 1`] = `
 
   Hello! I can run in React, Vue, Solid, or Liquid!
 
-  <input x-on:change=\\"onChange\\" />
+  <input x-on:change=\\"onChange()\\" />
 </div>
 <script>
   document.addEventListener(\\"alpine:init\\", () => {
@@ -3414,7 +3545,7 @@ exports[`Alpine.js > jsx > Typescript Test > Basic Outputs 1`] = `
       name: \\"PatrickJS\\",
 
       init() {
-        props.onMessage(this.name);
+        props.onMessageChange(this.name);
         props.onEvent(props.message);
       },
     }));
@@ -3434,7 +3565,7 @@ component\\"} */
       name: \\"PatrickJS\\",
 
       init() {
-        props.onMessage(this.name);
+        props.onMessageChange(this.name);
         props.onEvent(props.message);
       },
     }));
@@ -3488,6 +3619,11 @@ exports[`Alpine.js > jsx > Typescript Test > BasicChildComponent 1`] = `
       x-bind:hi=\\"name\\"
       x-bind:bye=\\"dev\\"
     ></MyBasicOnMountUpdateComponent>
+    <MyBasicOutputsComponent
+      message=\\"Test\\"
+      x-on:message-change=\\"name = name\\"
+      x-on:event=\\"log('Test')\\"
+    ></MyBasicOutputsComponent>
   </div>
 </div>
 <script>
@@ -3495,6 +3631,9 @@ exports[`Alpine.js > jsx > Typescript Test > BasicChildComponent 1`] = `
     Alpine.data(\\"myBasicChildComponent\\", () => ({
       name: \\"Steve\\",
       dev: \\"PatrickJS\\",
+      log: function log(message: string) {
+        console.log(message);
+      },
     }));
   });
 </script>
@@ -4872,7 +5011,11 @@ exports[`Alpine.js > jsx > Typescript Test > basicRefAttributePassing 1`] = `
 </button>
 <script>
   document.addEventListener(\\"alpine:init\\", () => {
-    Alpine.data(\\"basicRefAttributePassingComponent\\", () => ({}));
+    Alpine.data(\\"basicRefAttributePassingComponent\\", () => ({
+      init() {
+        console.log(\\"onMount\\");
+      },
+    }));
   });
 </script>
 "
@@ -4985,6 +5128,25 @@ exports[`Alpine.js > jsx > Typescript Test > classState 1`] = `
         color: \\"red\\",
       },
     }));
+  });
+</script>
+"
+`;
+
+exports[`Alpine.js > jsx > Typescript Test > classnameProps 1`] = `
+"/** useMetadata:
+{\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+*/
+
+<div x-data=\\"myBasicComponent()\\" x-bind:class=\\"className\\">
+  <span x-html=\\"children\\"></span>
+  <span x-html=\\"type\\"></span>
+
+  Hello! I can run in React, Vue, Solid, or Liquid!
+</div>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"myBasicComponent\\", () => ({}));
   });
 </script>
 "
@@ -5128,6 +5290,30 @@ exports[`Alpine.js > jsx > Typescript Test > eventInputAndChange 1`] = `
 "
 `;
 
+exports[`Alpine.js > jsx > Typescript Test > eventProps 1`] = `
+"<button x-data=\\"eventPropsComponent()\\" x-on:click=\\"handleClick()\\">Test</button>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"eventPropsComponent\\", () => ({
+      handleClick() {
+        if (props.onGetVoid) {
+          props.onGetVoid();
+        }
+
+        if (props.onEnter) {
+          console.log(props.onEnter());
+        }
+
+        if (props.onPass) {
+          props.onPass(\\"test\\");
+        }
+      },
+    }));
+  });
+</script>
+"
+`;
+
 exports[`Alpine.js > jsx > Typescript Test > expressionState 1`] = `
 "<div x-data=\\"myComponent()\\"><span x-html=\\"refToUse\\"></span></div>
 <script>
@@ -5240,6 +5426,25 @@ exports[`Alpine.js > jsx > Typescript Test > import types 1`] = `
         };
       },
     }));
+  });
+</script>
+"
+`;
+
+exports[`Alpine.js > jsx > Typescript Test > layerName 1`] = `
+"<style>
+  .layer-name {
+    padding: 10px;
+  }
+</style>
+<section x-data=\\"myLayerNameComponent()\\">
+  <div class=\\"layer-name\\">
+    Hello! I can run in React, Vue, Solid, or Liquid!
+  </div>
+</section>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"myLayerNameComponent\\", () => ({}));
   });
 </script>
 "
@@ -5366,6 +5571,49 @@ exports[`Alpine.js > jsx > Typescript Test > nestedStyles 1`] = `
 <script>
   document.addEventListener(\\"alpine:init\\", () => {
     Alpine.data(\\"nestedStyles\\", () => ({}));
+  });
+</script>
+"
+`;
+
+exports[`Alpine.js > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"<style>
+  .css-0 {
+    margin: 10px;
+  }
+  .css-123 {
+    padding: 10px;
+  }
+  .name-123 {
+    border: 1px solid;
+  }
+  .name {
+    color: red;
+  }
+  .name-789 {
+    background: blue;
+  }
+  .div {
+    background: blue;
+  }
+</style>
+<section x-data=\\"myNormalizedLayerNamesComponent()\\">
+  <div>Emoji</div>
+  <div>Dashes</div>
+  <div>CamelCase</div>
+  <div>Special chars</div>
+  <div>Special chars with dashes</div>
+  <div class=\\"css-0\\">Single Number</div>
+  <div class=\\"css-123\\">Multiple Numbers</div>
+  <div class=\\"name-123\\">Chars with numbers at end</div>
+  <div class=\\"name\\">Chars with numbers at start</div>
+  <div class=\\"name-789\\">Numnbers separated by dash</div>
+  <div>Emoji</div>
+  <div data-name=\\"1\\" class=\\"div\\">Number</div>
+</section>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"myNormalizedLayerNamesComponent\\", () => ({}));
   });
 </script>
 "
@@ -6194,6 +6442,20 @@ exports[`Alpine.js > jsx > Typescript Test > typeDependency 1`] = `
 <script>
   document.addEventListener(\\"alpine:init\\", () => {
     Alpine.data(\\"typeDependency\\", () => ({}));
+  });
+</script>
+"
+`;
+
+exports[`Alpine.js > jsx > Typescript Test > typeExternalProps 1`] = `
+"<div x-data=\\"typeExternalProps()\\">
+  Hello
+  <span x-html=\\"name\\"></span>
+  !
+</div>
+<script>
+  document.addEventListener(\\"alpine:init\\", () => {
+    Alpine.data(\\"typeExternalProps\\", () => ({}));
   });
 </script>
 "

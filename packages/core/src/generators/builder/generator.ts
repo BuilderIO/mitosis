@@ -14,7 +14,8 @@ import { replaceNodes } from '@/helpers/replace-identifiers';
 import { checkHasState } from '@/helpers/state';
 import { isBuilderElement, symbolBlocksAsChildren } from '@/parsers/builder';
 import { hashCodeAsString } from '@/symbols/symbol-processor';
-import { Binding, ForNode, MitosisNode } from '@/types/mitosis-node';
+import { MitosisComponent } from '@/types/mitosis-component';
+import { Binding, ForNode, MitosisNode, checkIsForNode } from '@/types/mitosis-node';
 import { MitosisStyles } from '@/types/mitosis-styles';
 import { TranspilerArgs } from '@/types/transpiler';
 import { traverse as babelTraverse, types } from '@babel/core';
@@ -23,16 +24,143 @@ import { parseExpression } from '@babel/parser';
 import type { Node } from '@babel/types';
 import { BuilderContent, BuilderElement } from '@builder.io/sdk';
 import json5 from 'json5';
-import { attempt, mapValues, omit, omitBy, set } from 'lodash';
+import { attempt, cloneDeep, filter, get, mapValues, omit, omitBy, set } from 'lodash';
 import traverse from 'neotraverse/legacy';
 import { format } from 'prettier/standalone';
 import { stringifySingleScopeOnMount } from '../helpers/on-mount';
 
+const isValidCollection = (code: string) => {
+  if (!code || typeof code !== 'string') {
+    return false;
+  }
+
+  // Pattern: Array.from({ length: number })
+  // Examples: "Array.from({ length: 10 })", "Array.from({ length: 5 })"
+  const arrayFromPattern = /^Array\.from\(\{\s*length\s*:\s*\d+\s*\}\)$/;
+  if (arrayFromPattern.test(code)) {
+    return false;
+  }
+
+  // Pattern: alphanumeric strings separated by dots
+  // Examples: "abc.def", "state.list1", "data.items"
+  const dotPattern = /^[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)*$/;
+  return dotPattern.test(code);
+};
+
+const replaceWithStateVariable = (code: string, stateMap?: Map<string, string>): string => {
+  if (!code) {
+    return '';
+  }
+
+  if (stateMap?.has(code)) {
+    return 'state.' + (stateMap.get(code) || '');
+  }
+
+  return code;
+};
+
+const generateUniqueKey = (state: Record<string, string>) => {
+  let newKeyPrefix = 'dataBuilderList';
+  let counter = 1;
+  while (state[newKeyPrefix + counter]) {
+    counter++;
+  }
+  return newKeyPrefix + counter;
+};
+
+const convertMitosisStateToBuilderState = (state: MitosisComponent['state']) => {
+  return Object.entries(state).reduce((acc: any, [key, value]) => {
+    if (value?.type === 'property' && value?.code) {
+      if (value.code === 'true' || value.code === 'false') {
+        acc[key] = value.code === 'true';
+      } else if (value.code === 'null') {
+        acc[key] = null;
+      } else if (value.code === 'undefined') {
+        acc[key] = undefined;
+      } else if (!Number.isNaN(Number(value.code))) {
+        acc[key] = Number(value.code);
+      } else {
+        try {
+          acc[key] = JSON.parse(value.code);
+        } catch (e) {
+          acc[key] = value.code;
+        }
+      }
+    }
+    return acc;
+  }, {});
+};
+
+const findStateWithinMitosisNode = (
+  node: MitosisNode,
+  options: ToBuilderOptions,
+  state: {
+    [key: string]: any;
+  },
+  stateMap: Map<string, string>,
+) => {
+  if (checkIsForNode(node)) {
+    if (
+      !isValidCollection(node.bindings.each?.code as string) &&
+      !stateMap.has(node.bindings.each?.code as string)
+    ) {
+      const newKey = generateUniqueKey(state);
+      const code = node.bindings.each?.code as string;
+      try {
+        state[newKey] = JSON.parse(code);
+        stateMap.set(code, newKey);
+      } catch (parseError) {
+        // The parsing error happens when `code` is a function or expression
+        // We would need `eval` to parse the code and then set the state. But because
+        // of security concerns we are not handling this case right now.
+        // Will revisit this if we need to support this.
+        console.log('Failed to parse:', code, parseError);
+      }
+    }
+  }
+  node.children.forEach((child) => findStateWithinMitosisNode(child, options, state, stateMap));
+};
+
+const findStateWithinMitosisComponent = (
+  component: MitosisComponent,
+  options: ToBuilderOptions,
+  state: {
+    [key: string]: any;
+  },
+  stateMap: Map<string, string>,
+) => {
+  component.children.forEach((child) =>
+    findStateWithinMitosisNode(child, options, state, stateMap),
+  );
+  return state;
+};
+
+/**
+ * A component is a linked element only when Builder marked it as an anchor (`a`) and gave it an href.
+ * A plain `href` input on a component (for example a link component) stays in its options.
+ */
+const isLinkedComponent = (json: MitosisNode): boolean =>
+  linkTagName(json.properties) === 'a' && linkProperties(json.properties) !== undefined;
+
+/** Anchor tag of a linked built-in element. Accepts the `$tagName` and `_tagName` JSX encodings. */
+const linkTagName = (properties: Record<string, any>): string | undefined =>
+  properties.$tagName || properties._tagName;
+
+/** The href of a linked built-in element, kept on the element's properties. */
+const linkProperties = (properties: Record<string, any>): Record<string, any> | undefined => {
+  // The marker holds the element's own link. A plain `href` can be a component input.
+  const href = properties._propertiesHref ?? properties.href;
+  return href !== undefined ? { href } : undefined;
+};
+
 const omitMetaProperties = (obj: Record<string, any>) =>
   omitBy(obj, (_value, key) => key.startsWith('$'));
 
-const builderBlockPrefixes = ['Amp', 'Core', 'Builder', 'Raw', 'Form'];
-const mapComponentName = (name: string) => {
+export const builderBlockPrefixes = ['Amp', 'Core', 'Builder', 'Raw', 'Form'];
+const mapComponentName = (name: string, properties?: { [key: string]: string | undefined }) => {
+  if (properties?.['data-builder-originalName']) {
+    return properties['data-builder-originalName'];
+  }
   if (name === 'CustomCode') {
     return 'Custom Code';
   }
@@ -87,12 +215,19 @@ const componentMappers: {
 
     const columns = block.children!.map((item) => ({
       blocks: item.children,
+      width: item.component?.options?.width,
     }));
 
     block.component!.options.columns = columns;
 
     block.children = [];
 
+    return block;
+  },
+  Fragment(node, options) {
+    const block = blockToBuilder(node, options, { skipMapper: true });
+    block.component = { name: 'Core:Fragment' };
+    block.tagName = undefined;
     return block;
   },
   PersonalizationContainer(node, options) {
@@ -146,7 +281,7 @@ const componentMappers: {
   },
   For(_node, options) {
     const node = _node as any as ForNode;
-
+    const stateMap = options.stateMap;
     const replaceIndexNode = (str: string) =>
       replaceNodes({
         code: str,
@@ -217,7 +352,9 @@ const componentMappers: {
           name: 'Core:Fragment',
         },
         repeat: {
-          collection: node.bindings.each?.code as string,
+          collection: isValidCollection(node.bindings.each?.code as string)
+            ? (node.bindings.each?.code as string) || ''
+            : replaceWithStateVariable(node.bindings.each?.code as string, stateMap),
           itemName: node.scope.forName,
         },
         children: node.children
@@ -324,6 +461,7 @@ function tryFormat(code: string) {
 
 type InternalOptions = {
   skipMapper?: boolean;
+  includeStateMap?: boolean;
 };
 
 const processLocalizedValues = (element: BuilderElement, node: MitosisNode) => {
@@ -451,7 +589,7 @@ const mapBoundStyles = (bindings: { [key: string]: Binding | undefined }) => {
   if (!styles) {
     return;
   }
-  const { parsed } = parseJSObject(styles.code);
+  const { parsed, unparsed } = parseJSObject(styles.code);
 
   for (const key in parsed) {
     const mediaQueryMatch = key.match(mediaQueryRegex);
@@ -468,16 +606,62 @@ const mapBoundStyles = (bindings: { [key: string]: Binding | undefined }) => {
         };
       }
     } else {
-      bindings[`style.${key}`] = {
-        code: parsed[key],
-        bindingType: 'expression',
-        type: 'single',
-      };
+      if (isGlobalStyle(key)) {
+        console.warn(
+          `The following bound styles are not supported by Builder JSON and have been removed:
+  "${key}": ${parsed[key]}
+          `,
+        );
+      } else {
+        bindings[`style.${key}`] = {
+          code: parsed[key],
+          bindingType: 'expression',
+          type: 'single',
+        };
+      }
     }
   }
 
   delete bindings['style'];
+
+  // unparsed data could be something else such as a function call
+  if (unparsed) {
+    try {
+      const ast = parseExpression(`(${unparsed})`, {
+        plugins: ['jsx', 'typescript'],
+        sourceType: 'module',
+      });
+
+      // style={state.getStyles()}
+      if (ast.type === 'CallExpression') {
+        bindings['style'] = {
+          code: unparsed,
+          bindingType: 'expression',
+          type: 'single',
+        };
+      } else {
+        throw 'unsupported style';
+      }
+    } catch {
+      console.warn(`The following bound styles are invalid and have been removed: ${unparsed}`);
+    }
+  }
 };
+
+function isGlobalStyle(key: string) {
+  // These are mapped to their respective responsiveStyle and support bindings
+  if (/max-width: (.*?)px/gm.exec(key)) {
+    return false;
+  }
+
+  return (
+    // pseudo class
+    key.startsWith('&:') ||
+    key.startsWith(':') ||
+    // @ rules
+    key.startsWith('@')
+  );
+}
 
 export const blockToBuilder = (
   json: MitosisNode,
@@ -490,6 +674,69 @@ export const blockToBuilder = (
     const element = mapper(json, options);
     return processLocalizedValues(element, json);
   }
+
+  const symbolBinding = json.bindings.symbol;
+  if (symbolBinding?.code) {
+    const isExplicitUserSymbol = json.type === 'user-symbol';
+
+    let hasValidSymbolMetadata = false;
+    if (!isExplicitUserSymbol) {
+      const parsed = attempt(() => json5.parse(symbolBinding.code));
+      hasValidSymbolMetadata =
+        !(parsed instanceof Error) &&
+        parsed &&
+        typeof parsed === 'object' &&
+        (parsed.entry || parsed.model === 'symbol');
+    }
+
+    if (isExplicitUserSymbol || hasValidSymbolMetadata) {
+      const symbolOptions = attempt(() => json5.parse(symbolBinding.code));
+
+      if (!(symbolOptions instanceof Error)) {
+        if (!symbolOptions.name) {
+          const displayName = json.name
+            .replace(/^Symbol/, '')
+            .replace(/([A-Z])/g, ' $1')
+            .trim();
+          if (displayName) {
+            symbolOptions.name = displayName;
+          }
+        }
+
+        const inputData: Record<string, any> = {};
+        for (const key of Object.keys(json.bindings)) {
+          if (key !== 'symbol' && key !== 'css' && key !== 'style') {
+            const value = attempt(() => json5.parse(json.bindings[key]!.code));
+            if (!(value instanceof Error)) {
+              inputData[key] = value;
+            }
+          }
+        }
+        for (const key of Object.keys(json.properties)) {
+          if (!key.startsWith('$') && !key.startsWith('_') && !key.startsWith('data-')) {
+            inputData[key] = json.properties[key];
+          }
+        }
+        if (Object.keys(inputData).length > 0) {
+          symbolOptions.data = { ...symbolOptions.data, ...inputData };
+        }
+
+        const element = el(
+          {
+            component: {
+              name: 'Symbol',
+              options: {
+                symbol: symbolOptions,
+              },
+            },
+          },
+          options,
+        );
+        return processLocalizedValues(element, json);
+      }
+    }
+  }
+
   if (json.properties._text || json.bindings._text?.code) {
     const element = el(
       {
@@ -547,6 +794,13 @@ export const blockToBuilder = (
 
   const builderBindings: Record<string, string> = {};
   const componentOptions: Record<string, any> = omitMetaProperties(json.properties);
+  if (isLinkedComponent(json)) {
+    // A linked built-in keeps its anchor tag and href on the element, not in its options.
+    // Without the marker, the plain `href` was the link, so it leaves the options too.
+    if (json.properties._propertiesHref === undefined) delete componentOptions.href;
+    delete componentOptions._tagName;
+    delete componentOptions._propertiesHref;
+  }
 
   if (thisIsComponent) {
     for (const key in bindings) {
@@ -568,6 +822,16 @@ export const blockToBuilder = (
 
   for (const key in json.slots) {
     componentOptions[key] = json.slots[key].map((node) => blockToBuilder(node, options));
+  }
+
+  for (const key in json.blocksSlots) {
+    const value = json.blocksSlots[key];
+    traverse(value).forEach(function (v) {
+      if (isMitosisNode(v)) {
+        this.update(blockToBuilder(v, options, _internalOptions));
+      }
+    });
+    componentOptions[key] = value;
   }
 
   const hasCss = !!bindings.css?.code;
@@ -604,32 +868,38 @@ export const blockToBuilder = (
     delete json.bindings.css;
   }
 
-  if (thisIsComponent) {
-    for (const key in json.bindings) {
-      if (!json.slots?.[key]) {
-        builderBindings[`component.options.${key}`] = json.bindings[key]!.code;
-      }
-    }
-  }
-
   const element = el(
     {
-      tagName: thisIsComponent ? undefined : json.name,
+      tagName: thisIsComponent
+        ? isLinkedComponent(json)
+          ? linkTagName(json.properties)
+          : undefined
+        : json.name,
       ...(hasCss && {
         responsiveStyles,
       }),
       layerName: json.properties.$name,
+      ...(json.properties['data-builder-layerLocked'] !== undefined && {
+        layerLocked: json.properties['data-builder-layerLocked'] === 'true',
+      }),
+      ...(json.properties['data-builder-groupLocked'] !== undefined && {
+        groupLocked: json.properties['data-builder-groupLocked'] === 'true',
+      }),
       ...(thisIsComponent && {
         component: {
-          name: mapComponentName(json.name),
-          options: componentOptions,
+          name: mapComponentName(json.name, json.properties),
+          options: omit(componentOptions, ['data-builder-originalName']),
         },
       }),
       code: {
         bindings: builderBindings,
         actions,
       },
-      properties: thisIsComponent ? undefined : omitMetaProperties(json.properties),
+      properties: thisIsComponent
+        ? isLinkedComponent(json)
+          ? linkProperties(json.properties)
+          : undefined
+        : omitMetaProperties(json.properties),
       bindings: thisIsComponent
         ? builderBindings
         : omit(
@@ -647,10 +917,61 @@ export const blockToBuilder = (
   return processLocalizedValues(element, json);
 };
 
+const recursivelyCheckForChildrenWithSameComponent = (
+  elementOrContent: BuilderContent | BuilderElement,
+  componentName: string,
+  path: string = '',
+): string => {
+  if (isBuilderElement(elementOrContent)) {
+    if (elementOrContent.component?.name === componentName) {
+      return path;
+    }
+
+    return (
+      elementOrContent.children
+        ?.map((child, index) =>
+          recursivelyCheckForChildrenWithSameComponent(
+            child,
+            componentName,
+            `${path}.children[${index}]`,
+          ),
+        )
+        .find(Boolean) || ''
+    );
+  }
+
+  if (elementOrContent.data?.blocks) {
+    return (
+      elementOrContent.data?.blocks
+        ?.map((block, index) =>
+          recursivelyCheckForChildrenWithSameComponent(
+            block,
+            componentName,
+            `${path ? `${path}.` : ''}data.blocks[${index}]`,
+          ),
+        )
+        .find(Boolean) || ''
+    );
+  }
+  return '';
+};
+
+function removeItem(obj: BuilderContent, path: string, indexToRemove: number) {
+  return set(
+    cloneDeep(obj), // Clone to ensure immutability
+    path,
+    filter(get(obj, path), (item: any, index: number) => index !== indexToRemove),
+  );
+}
+
 export const componentToBuilder =
   (options: ToBuilderOptions = {}) =>
   ({ component }: TranspilerArgs): BuilderContent => {
     const hasState = checkHasState(component);
+
+    if (!options.stateMap) {
+      options.stateMap = new Map<string, string>();
+    }
 
     const result: BuilderContent = fastClone({
       data: {
@@ -676,11 +997,24 @@ export const componentToBuilder =
         }
       `),
         cssCode: component?.style,
+        ...(() => {
+          const stateData = findStateWithinMitosisComponent(
+            component,
+            options,
+            { ...convertMitosisStateToBuilderState(component.state) },
+            options.stateMap,
+          );
+          return { state: stateData };
+        })(),
         blocks: component.children
           .filter(filterEmptyTextNodes)
           .map((child) => blockToBuilder(child, options)),
       },
     });
+
+    if (result.data?.state && Object.keys(result.data.state).length === 0) {
+      delete result.data.state;
+    }
 
     const subComponentMap: Record<string, BuilderContent> = {};
 
@@ -692,14 +1026,42 @@ export const componentToBuilder =
     }
 
     traverse([result, subComponentMap]).forEach(function (el) {
-      if (isBuilderElement(el)) {
+      if (isBuilderElement(el) && !el.meta?.preventRecursion) {
         const value = subComponentMap[el.component?.name!];
         if (value) {
-          set(el, 'component.options.symbol.content', value);
+          // Recursive Components are handled in the following steps :
+          // 1. Find out the path in which the component is self-referenced ( where that component reoccurs within it’s tree ).
+          // 2. We populate that component recursively for 4 times in a row.
+          // 3. Finally remove the recursive part from the last component which was populated.
+          // Also note that it doesn’t mean that component will render that many times, the rendering logic depends on the logic in it's parent. (Eg. show property binding)
+
+          const path = recursivelyCheckForChildrenWithSameComponent(value, el.component?.name!);
+          if (path) {
+            let tempElement = el;
+            for (let i = 0; i < 4; i++) {
+              const tempValue = cloneDeep(value);
+              set(tempElement, 'component.options.symbol.content', tempValue);
+              set(tempElement, 'meta.preventRecursion', true);
+              tempElement = get(tempValue, path) as BuilderElement;
+            }
+
+            // Finally remove the recursive part.
+            const arrayPath = path.replace(/\[\d+\]$/, '');
+            const newValue = removeItem(value, arrayPath, Number(path.match(/\[(\d+)\]$/)?.[1]));
+            set(tempElement, 'component.options.symbol.content', newValue);
+            set(tempElement, 'meta.preventRecursion', true);
+          } else {
+            set(el, 'component.options.symbol.content', value);
+          }
         }
         if (el.bindings) {
           for (const [key, value] of Object.entries(el.bindings)) {
-            if (value.match(/\n|;/)) {
+            // Elements embedded as literal JSON (e.g. inside an object option) arrive
+            // already normalized: `code.bindings` holds the readable form and differs
+            // from `bindings`. Doing it again would wrap them a second time.
+            const alreadyNormalized =
+              el.code?.bindings?.[key] !== undefined && el.code.bindings[key] !== value;
+            if (value.match(/\n|;/) && !alreadyNormalized) {
               if (!el.code) {
                 el.code = {};
               }
@@ -710,6 +1072,12 @@ export const componentToBuilder =
               el.bindings[key] = ` return ${value}`;
             }
           }
+        }
+      }
+      if (isBuilderElement(el) && el.meta?.preventRecursion) {
+        delete el.meta.preventRecursion;
+        if (el.meta && Object.keys(el.meta).length === 0) {
+          delete el.meta;
         }
       }
     });

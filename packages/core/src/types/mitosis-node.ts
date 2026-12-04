@@ -47,6 +47,11 @@ export type BaseNode = {
   name: string;
   scope: {};
   /**
+   * Optional type identifier for special node types (e.g., 'user-symbol' for Builder.io user symbols).
+   * Used to explicitly identify node types without relying on name patterns.
+   */
+  type?: 'user-symbol';
+  /**
    * Key-value store of string values for DOM attributes.
    * ```js
    * {
@@ -82,9 +87,24 @@ export type BaseNode = {
    * It is used when a Builder content block has localized values.
    */
   localizedValues?: { [index: string]: BuilderLocalizedValue };
+
+  /**
+   * Key-value store of serialized elements passed into properties.
+   * Disabled by default. Use `enableBlocksSlots` on supported parsers to enable.
+   */
+  blocksSlots?: BlockSlot;
 };
 
-export type SpecialNodesNames = 'For' | 'Fragment' | 'Show' | 'Slot';
+export interface BlockSlot {
+  [key: string]: BlockSlot | BlockSlot[] | MitosisNode | MitosisNode[];
+}
+
+export const ForNodeName = 'For';
+export const FragmentNodeName = 'Fragment';
+export const ShowNodeName = 'Show';
+export const SlotNodeName = 'Slot';
+export const SpecialNodeNameList = [ForNodeName, FragmentNodeName, ShowNodeName, SlotNodeName];
+export type SpecialNodesNames = (typeof SpecialNodeNameList)[number];
 
 export type ForNode = BaseNode & {
   name: 'For';
@@ -99,8 +119,8 @@ export type ShowNode = BaseNode & {
   name: 'Show';
 };
 
-export type MitosisNode = BaseNode | ForNode;
+export type MitosisNode = BaseNode | ForNode | ShowNode;
 
-export const checkIsForNode = (node: MitosisNode): node is ForNode => node.name === 'For';
+export const checkIsForNode = (node: MitosisNode): node is ForNode => node.name === ForNodeName;
 
-export const checkIsShowNode = (node: MitosisNode): node is ShowNode => node.name === 'Show';
+export const checkIsShowNode = (node: MitosisNode): node is ShowNode => node.name === ShowNodeName;

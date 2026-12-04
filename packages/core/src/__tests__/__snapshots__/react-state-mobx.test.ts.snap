@@ -140,7 +140,7 @@ function MyBasicComponent(props) {
       <div>
         {myService.method(\\"hello\\") + state.name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => state.onChange} />
+        <input onChange={(event) => state.onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -193,7 +193,7 @@ function MyBasicOutputsComponent(props) {
   const state = useLocalObservable(() => ({ name: \\"PatrickJS\\" }));
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -220,7 +220,7 @@ function MyBasicOutputsComponent(props) {
   const state = useLocalObservable(() => ({ name: \\"PatrickJS\\" }));
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -274,16 +274,28 @@ exports[`React - stateType: mobx > jsx > Javascript Test > BasicChildComponent 1
 import * as React from \\"react\\";
 import { useLocalObservable, observer } from \\"mobx-react-lite\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props) {
-  const state = useLocalObservable(() => ({ name: \\"Steve\\", dev: \\"PatrickJS\\" }));
+  const state = useLocalObservable(() => ({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message) {
+      console.log(message);
+    },
+  }));
 
   return (
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -590,6 +602,12 @@ import * as React from \\"react\\";
 import { useLocalObservable, observer } from \\"mobx-react-lite\\";
 
 function ContentSlotJsxCode(props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const state = useLocalObservable(() => ({
     name: \\"king\\",
     showContent: false,
@@ -625,12 +643,6 @@ function ContentSlotJsxCode(props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 const observedContentSlotJsxCode = observer(ContentSlotJsxCode);
 export default observedContentSlotJsxCode;
@@ -1935,10 +1947,14 @@ exports[`React - stateType: mobx > jsx > Javascript Test > basicRefAttributePass
 
 \\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 
 function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -2105,6 +2121,29 @@ export default observedMyBasicComponent;
 "
 `;
 
+exports[`React - stateType: mobx > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import * as React from \\"react\\";
+
+function MyBasicComponent(props) {
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+const observedMyBasicComponent = observer(MyBasicComponent);
+export default observedMyBasicComponent;
+"
+`;
+
 exports[`React - stateType: mobx > jsx > Javascript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -2226,6 +2265,15 @@ exports[`React - stateType: mobx > jsx > Javascript Test > defaultProps 1`] = `
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -2250,15 +2298,6 @@ function Button(props) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 const observedButton = observer(Button);
 export default observedButton;
 "
@@ -2269,6 +2308,13 @@ exports[`React - stateType: mobx > jsx > Javascript Test > defaultPropsOutsideCo
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -2292,13 +2338,6 @@ function Button(props) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 const observedButton = observer(Button);
 export default observedButton;
@@ -2351,6 +2390,36 @@ function EventInputAndChange(props) {
 
 const observedEventInputAndChange = observer(EventInputAndChange);
 export default observedEventInputAndChange;
+"
+`;
+
+exports[`React - stateType: mobx > jsx > Javascript Test > eventProps 1`] = `
+"\\"use client\\";
+import * as React from \\"react\\";
+import { useLocalObservable, observer } from \\"mobx-react-lite\\";
+
+function EventPropsComponent(props) {
+  const state = useLocalObservable(() => ({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  }));
+
+  return <button onClick={(event) => state.handleClick()}>Test</button>;
+}
+
+const observedEventPropsComponent = observer(EventPropsComponent);
+export default observedEventPropsComponent;
 "
 `;
 
@@ -2486,6 +2555,31 @@ function RenderContent(props) {
 
 const observedRenderContent = observer(RenderContent);
 export default observedRenderContent;
+"
+`;
+
+exports[`React - stateType: mobx > jsx > Javascript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+
+function MyLayerNameComponent(props) {
+  return (
+    <>
+      <section>
+        <div className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+const observedMyLayerNameComponent = observer(MyLayerNameComponent);
+export default observedMyLayerNameComponent;
 "
 `;
 
@@ -2628,6 +2722,59 @@ function NestedStyles(props) {
 
 const observedNestedStyles = observer(NestedStyles);
 export default observedNestedStyles;
+"
+`;
+
+exports[`React - stateType: mobx > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+
+function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div className=\\"css-0\\">Single Number</div>
+        <div className=\\"css-123\\">Multiple Numbers</div>
+        <div className=\\"name-123\\">Chars with numbers at end</div>
+        <div className=\\"name\\">Chars with numbers at start</div>
+        <div className=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" className=\\"div\\">
+          Number
+        </div>
+      </section>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+const observedMyNormalizedLayerNamesComponent = observer(
+  MyNormalizedLayerNamesComponent
+);
+export default observedMyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -3209,7 +3356,6 @@ function RenderContent(props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -3680,6 +3826,18 @@ export default observedTypeDependency;
 "
 `;
 
+exports[`React - stateType: mobx > jsx > Javascript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+
+function TypeExternalProps(props) {
+  return <div>Hello {props.name}! </div>;
+}
+
+const observedTypeExternalProps = observer(TypeExternalProps);
+export default observedTypeExternalProps;
+"
+`;
+
 exports[`React - stateType: mobx > jsx > Javascript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -4026,7 +4184,7 @@ function MyBasicComponent(props: any) {
       <div>
         {myService.method(\\"hello\\") + state.name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => state.onChange} />
+        <input onChange={(event) => state.onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -4083,7 +4241,7 @@ function MyBasicOutputsComponent(props: any) {
   const state = useLocalObservable(() => ({ name: \\"PatrickJS\\" }));
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -4110,7 +4268,7 @@ function MyBasicOutputsComponent(props: any) {
   const state = useLocalObservable(() => ({ name: \\"PatrickJS\\" }));
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -4169,16 +4327,28 @@ exports[`React - stateType: mobx > jsx > Typescript Test > BasicChildComponent 1
 import * as React from \\"react\\";
 import { useLocalObservable, observer } from \\"mobx-react-lite\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props: any) {
-  const state = useLocalObservable(() => ({ name: \\"Steve\\", dev: \\"PatrickJS\\" }));
+  const state = useLocalObservable(() => ({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message: string) {
+      console.log(message);
+    },
+  }));
 
   return (
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -4525,6 +4695,12 @@ type Props = {
 import type { JSX } from \\"../../../../jsx-runtime\\";
 
 function ContentSlotJsxCode(props: Props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const state = useLocalObservable(() => ({
     name: \\"king\\",
     showContent: false,
@@ -4560,12 +4736,6 @@ function ContentSlotJsxCode(props: Props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 const observedContentSlotJsxCode = observer(ContentSlotJsxCode);
 export default observedContentSlotJsxCode;
@@ -6066,10 +6236,14 @@ exports[`React - stateType: mobx > jsx > Typescript Test > basicRefAttributePass
 
 \\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 
 function BasicRefAttributePassingComponent(props: any) {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -6241,6 +6415,35 @@ export default observedMyBasicComponent;
 "
 `;
 
+exports[`React - stateType: mobx > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import * as React from \\"react\\";
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+function MyBasicComponent(props: Props) {
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+const observedMyBasicComponent = observer(MyBasicComponent);
+export default observedMyBasicComponent;
+"
+`;
+
 exports[`React - stateType: mobx > jsx > Typescript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -6382,6 +6585,15 @@ export interface ButtonProps {
 }
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -6406,15 +6618,6 @@ function Button(props: ButtonProps) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 const observedButton = observer(Button);
 export default observedButton;
 "
@@ -6433,6 +6636,13 @@ export interface ButtonProps {
 }
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -6456,13 +6666,6 @@ function Button(props: ButtonProps) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 const observedButton = observer(Button);
 export default observedButton;
@@ -6519,6 +6722,37 @@ function EventInputAndChange(props: any) {
 
 const observedEventInputAndChange = observer(EventInputAndChange);
 export default observedEventInputAndChange;
+"
+`;
+
+exports[`React - stateType: mobx > jsx > Typescript Test > eventProps 1`] = `
+"\\"use client\\";
+import * as React from \\"react\\";
+import { useLocalObservable, observer } from \\"mobx-react-lite\\";
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+function EventPropsComponent(props: EventProps) {
+  const state = useLocalObservable(() => ({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  }));
+
+  return <button onClick={(event) => state.handleClick()}>Test</button>;
+}
+
+const observedEventPropsComponent = observer(EventPropsComponent);
+export default observedEventPropsComponent;
 "
 `;
 
@@ -6670,6 +6904,31 @@ export default observedRenderContent;
 "
 `;
 
+exports[`React - stateType: mobx > jsx > Typescript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+
+function MyLayerNameComponent(props: any) {
+  return (
+    <>
+      <section>
+        <div className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+const observedMyLayerNameComponent = observer(MyLayerNameComponent);
+export default observedMyLayerNameComponent;
+"
+`;
+
 exports[`React - stateType: mobx > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -6814,6 +7073,65 @@ function NestedStyles(props: any) {
 
 const observedNestedStyles = observer(NestedStyles);
 export default observedNestedStyles;
+"
+`;
+
+exports[`React - stateType: mobx > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+function MyNormalizedLayerNamesComponent(
+  props: MyNormalizedLayerNamesComponentProps
+) {
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div className=\\"css-0\\">Single Number</div>
+        <div className=\\"css-123\\">Multiple Numbers</div>
+        <div className=\\"name-123\\">Chars with numbers at end</div>
+        <div className=\\"name\\">Chars with numbers at start</div>
+        <div className=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" className=\\"div\\">
+          Number
+        </div>
+      </section>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+const observedMyNormalizedLayerNamesComponent = observer(
+  MyNormalizedLayerNamesComponent
+);
+export default observedMyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -7458,7 +7776,6 @@ function RenderContent(props: Props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -7974,6 +8291,19 @@ export default observedTypeDependency;
 "
 `;
 
+exports[`React - stateType: mobx > jsx > Typescript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+import { FooProps } from \\"./foo-props\\";
+
+function TypeExternalProps(props: FooProps) {
+  return <div>Hello {props.name}! </div>;
+}
+
+const observedTypeExternalProps = observer(TypeExternalProps);
+export default observedTypeExternalProps;
+"
+`;
+
 exports[`React - stateType: mobx > jsx > Typescript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -8282,22 +8612,20 @@ function MyComponent(props) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 const observedMyComponent = observer(MyComponent);
 export default observedMyComponent;
 "
 `;
 
 exports[`React - stateType: mobx > svelte > Javascript Test > context 1`] = `
-"'>' expected. (35:13)
-  33 | return (
-  34 |
-> 35 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
+"'>' expected. (33:13)
+  31 |
+  32 |
+> 33 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
      |             ^
-  36 |
-  37 |
-  38 |"
+  34 |
+  35 |
+  36 | );"
 `;
 
 exports[`React - stateType: mobx > svelte > Javascript Test > each 1`] = `
@@ -8429,11 +8757,9 @@ function MyComponent(props) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");
@@ -8705,22 +9031,20 @@ function MyComponent(props: any) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 const observedMyComponent = observer(MyComponent);
 export default observedMyComponent;
 "
 `;
 
 exports[`React - stateType: mobx > svelte > Typescript Test > context 1`] = `
-"'>' expected. (35:13)
-  33 | return (
-  34 |
-> 35 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
+"'>' expected. (33:13)
+  31 |
+  32 |
+> 33 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
      |             ^
-  36 |
-  37 |
-  38 |"
+  34 |
+  35 |
+  36 | );"
 `;
 
 exports[`React - stateType: mobx > svelte > Typescript Test > each 1`] = `
@@ -8852,11 +9176,9 @@ function MyComponent(props: any) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");

@@ -1,5 +1,418 @@
 # Change Log
 
+## 0.14.4
+
+### Patch Changes
+
+- a1de232: [Builder] Bug: Read the link from the `_propertiesHref` marker before a plain `href`, so a component's own href input is kept when the block also has a link.
+
+## 0.14.3
+
+### Patch Changes
+
+- 9fd3825: [Builder] Bug: Keep the anchor tag and href of linked built-in elements such as Image when converting back to Builder content.
+- 55cab7e: [Builder] Bug: Map the "Personalization Container" display name to its mapper so its variants are kept.
+
+## 0.14.2
+
+### Patch Changes
+
+- 4359fef: Builder: fix object-valued component options that hold Builder blocks (e.g. `CodeSnippetsV2`'s `customTabContent`). Object literals whose first key contains an underscore or is quoted are now recognized as expressions, the `return _virtual_index` function-body detection only matches at the end of the code, and elements embedded as literal JSON are no longer re-normalized (which overwrote their `code.bindings`).
+
+## 0.14.1
+
+### Patch Changes
+
+- 447919b: [Svelte]: add `memoizeGetters` option. When enabled, getter results are cached until their dependencies change or the current task ends, instead of re-running the getter body on every read.
+
+## 0.14.0
+
+### Minor Changes
+
+- 77354f7: feat: Enhance Button HTML attributes with Invoker Commands API
+
+### Patch Changes
+
+- da57ccd: fix(Angular & Stencil): attribute passing removals
+- e7b1aba: feat: added global `popover` property
+- 1dbe6b9: feat(`dialog`): added `closedby` property
+
+## 0.13.2
+
+### Patch Changes
+
+- f08c686: Fix and guard onMount execution in SSR with window check for Angular
+
+## 0.13.1
+
+### Patch Changes
+
+- 819c56d: Angular signals: gate the deprecated `allowSignalWrites` effect option on the runtime Angular version (`VERSION.major < 19`) instead of dropping it. This silences the deprecation warning on Angular 19+ while keeping backwards compatibility with lower versions.
+
+## 0.13.0
+
+### Minor Changes
+
+- 720e30b: add symbol name serialization to enable symbols to work well with editor-ai
+
+## 0.12.1
+
+### Patch Changes
+
+- 072c095: [angular]:
+
+  Fix minor issues for `api=signals`:
+
+  - Missing `OnDestroy` import
+  - `onMount` hook will be `AfterViewInit` instead of `OnInit`
+  - HTML template uses prettiers [html-whitespace-sensitivity](https://github.com/angular/angular/issues/37635#issuecomment-2298369500) to avoid spaces around content
+
+## 0.12.0
+
+### Minor Changes
+
+- 2bd0070: feat: Builder Text node is no longer stripped away by default when converting to Mitosis
+
+## 0.11.6
+
+### Patch Changes
+
+- 314b396: Builder: improve accuracy of invalid binding detection
+- f442a8c: fix: support for builder custom component with a colon in their name
+
+## 0.11.5
+
+### Patch Changes
+
+- 7ca7290: remove Circular References for `componentToBuilder` generator
+- 22ba7c0: Correct the conversion of MitosisJSX `For` component to Builder JSON `repeat.collection`
+
+## 0.11.4
+
+### Patch Changes
+
+- b405755: fix issue where bindings' responsiveStyles keys (when destructured) aren't well accessed.
+
+## 0.11.3
+
+### Patch Changes
+
+- 95cf7e0: Angular: generator handles self closing tags with components properly
+
+## 0.11.2
+
+### Patch Changes
+
+- 9d47e1a: feat: add `layerLocked` and `groupLocked` attribute support for builder json
+
+## 0.11.1
+
+### Patch Changes
+
+- 9052eb6: [React Native] Fix: import `StyleSheet` from React Native when styles are used
+
+## 0.11.0
+
+### Minor Changes
+
+- 3ac5f63: [Angular] revamp of the angular signals generator
+
+  ### New
+
+  - Support for template strings inside templates (converted to computed values)
+  - Support for spread values inside templates (converted to computed values)
+  - Support for TS `as X` expressions inside templates (converted to computed values)
+  - `export default class` component support using `defaultExportComponents` option
+  - Support dynamic component rendering (`ngComponentOutlet`)
+  - Dependent signals initialization via `onInit`
+  - `onMount` hook code to run only in the browser after view initialization
+  - `ngSkipHydration` support using `useMetadata`
+  - Helper utilities to set attributes and events on elements from arbitrary spread props
+  - Fully typed component inputs
+  - Dual-mode `computed()` handling:
+    - In a `For` context with index and forName, uses plain functions
+    - Otherwise, uses Angular’s `computed`
+  - Binding functions when passed as props
+
+  ### Fixes
+
+  - Functions erroneously passed as `fn()` in callable expressions
+  - Callable-expression arguments not updating `state.x` or `props.x` to `x()`
+
+### Patch Changes
+
+- 843814f: fix: do not generate empty expressions with slots
+
+## 0.10.0
+
+### Minor Changes
+
+- dee8a62: add flag for serializing and parsing deeply nested nodes
+
+## 0.9.5
+
+### Patch Changes
+
+- df7c51b: Addresses issue in the swift string format generator
+
+## 0.9.4
+
+### Patch Changes
+
+- dc3de1e: Update experimental swift output
+
+## 0.9.3
+
+### Patch Changes
+
+- ada6d73: [all]: update jsx-runtime.d.ts
+- de198af: expressions in action bindings are converted to call expressions
+- 1eb4d28: Builder: Symbol information is preserved
+
+## 0.9.2
+
+### Patch Changes
+
+- d3502a7: [React] Feat: add `styleTagsPlacement` option to react options that dictates where the style tags should get injected
+
+## 0.9.1
+
+### Patch Changes
+
+- 329e754: Correctly handle Fragments in Builder ("Core:Fragment" component name not "Fragment")
+
+## 0.9.0
+
+### Minor Changes
+
+- 8ad66fd: [angular]: Angular v17.2+ uses [signals](https://angular.dev/guide/signals) as a new feature.
+  This allows the generator to match better with other targets (`onUpdate` becomes [`effect`](https://angular.dev/guide/signals#effects)).
+
+  This PR will rewrite the complete Angular generator to match all new features for Angular.
+
+  You can access the new Angular generator by using the `api="signals"` inside your mitosis config e.g.:
+
+  ```js
+  /**
+   * @type {import('@builder.io/mitosis'.MitosisConfig)}
+   */
+  module.exports = {
+    files: 'src/**',
+    targets: ['angular', 'react', 'vue'],
+    options: {
+      angular: {
+        api: 'signals',
+      },
+      react: {},
+      vue: {},
+    },
+  };
+  ```
+
+  Furthermore, this PR will fix some issues with the angular output by using Babel instead of search and replace. Additionally, we use [`@if`](https://angular.dev/api/core/@if) etc. to provide a better output.
+
+  Some features are not yet implemented for signals api:
+
+  - Spread props - `<div {...rest}>{children}</div>`
+  - Dynamic components:
+
+    ```tsx
+    export default function MyComponent(props) {
+      const [obj, setObj] = useState(FooComponent);
+
+      return <obj>{props.children}</obj>;
+    }
+    ```
+
+  There are some new metadata properties for Angular if you use the signals api:
+
+  ```tsx
+  useMetadata({
+    angular: {
+      signals: {
+        writeable: ['disabled'],
+        required: ['label'],
+      },
+    },
+  });
+  ```
+
+  - `writeable` will use `model()` to enable two-way binding for the property.
+  - `required` will convert the `input` to a `required` input.
+
+### Patch Changes
+
+- a65e72b: JSX generator properly escapes single character > and <
+
+## 0.8.0
+
+### Minor Changes
+
+- 0fe1fdb: Builder: add escapeInvalidCode flag, drop invalid bindings
+
+## 0.7.6
+
+### Patch Changes
+
+- cb7be32: [all] export `types.ts` to enable `@type` comment for JS like this: `/** @type {import('@builder.io/mitosis').ToReactOptions} */`
+
+## 0.7.5
+
+### Patch Changes
+
+- 5dd61e2: [Vue] Fix: use $tagName from Builder JSON when available
+- 0a49334: [stencil] Fix issue for `EventEmitter` using Parameters as type instead of ReturnType
+
+## 0.7.4
+
+### Patch Changes
+
+- 559cf86: Don't output JSX attributes for Mitosis generator that are invalid (e.g. start with @ or :)
+
+## 0.7.3
+
+### Patch Changes
+
+- 8d94333: [Svelte] Bug: Fixed handling for key attribute due to its unique syntax and absence in the standard props
+- 2ad4262: [stencil]: Fix issue with `@Event` props not using [`EventEmitter`](https://stenciljs.com/docs/events#event-decorator)
+
+## 0.7.2
+
+### Patch Changes
+
+- f87bd64: [Angular] Use tagName to generate
+
+## 0.7.1
+
+### Patch Changes
+
+- 3d44b65: Properly encode "<", ">", and other chars in text in Mitosis JSX output
+
+## 0.7.0
+
+### Minor Changes
+
+- de31a91: [stencil]: Improve props
+
+  - Fix issue with props starting with `on` converted to "wrong" `@Events` - Stencil adds `on` automatically to events
+  - Remove `children` prop from `@Prop` - Stencil uses `<slot>` for children
+  - Add [`PropOptions`](https://stenciljs.com/docs/properties#prop-options) to `ToStencilOptions` and `StencilMetadata`. You can use it like this:
+
+  ```tsx
+  import { useMetadata } from '@builder.io/mitosis';
+
+  useMetadata({
+      stencil: {
+          propOptions: {
+              className: {
+                  attribute: 'classname',
+                  mutable: false,
+                  reflect: false,
+              },
+          },
+      },
+  });
+
+  export default function MyBasicComponent(props: {className:string}) {
+      ...
+  }
+  ```
+
+### Patch Changes
+
+- d5f3eea: JSX Parser: remove standalone null expressions
+
+## 0.6.8
+
+### Patch Changes
+
+- db70010: Builder: generator does not generate duplicate option mappings
+
+## 0.6.7
+
+### Patch Changes
+
+- 781ad7b: [react]: Changed `defaultProps` generation for react, because defaultProps for function components is deprecated
+
+## 0.6.6
+
+### Patch Changes
+
+- 997f673: [stencil] add dependency handling for onUpdate hook
+
+## 0.6.5
+
+### Patch Changes
+
+- 3a6216e: [Builder]: Remove broken emoji from text
+
+## 0.6.4
+
+### Patch Changes
+
+- 8e9e3c3: [All] Normalize name of mitosis node before assigning it to className
+
+## 0.6.3
+
+### Patch Changes
+
+- 05257f2: [Builder]: parser does not strip falsey style values
+
+## 0.6.2
+
+### Patch Changes
+
+- 0b55dc3: [Builder]: bound call expression styles are preserved in generator
+
+## 0.6.1
+
+### Patch Changes
+
+- 74b1a19: Angular: support to change the change detection strategy to `OnPush` using `useMetadata`
+
+  ```ts
+  useMetadata({
+    angular: {
+      changeDetection: 'OnPush',
+    },
+  });
+  ```
+
+- 74b1a19: Angular: support to bypass sanitization of innerHTML by default, this can be overriden in `useMetadata`
+
+  ```ts
+  useMetadata({
+    angular: {
+      sanitizeInnerHTML: true, // doesn't use the sanitizer.bypassSecurityTrustHtml
+    },
+  });
+  ```
+
+## 0.6.0
+
+### Minor Changes
+
+- 93575b5: Normalize name to create valid className
+
+## 0.5.38
+
+### Patch Changes
+
+- 469394f: Builder: include Column widths in generator
+
+## 0.5.37
+
+### Patch Changes
+
+- f208f94: Builder: unsupported bound styles are removed to avoid crashes
+
+## 0.5.36
+
+### Patch Changes
+
+- a68bd42: [All] Bug: Fix arrow function expressions in non-on properties
+- b91dfa7: Builder: bound style string literals are not removed
+
 ## 0.5.35
 
 ### Patch Changes

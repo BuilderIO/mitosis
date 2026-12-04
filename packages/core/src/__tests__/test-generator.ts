@@ -30,6 +30,7 @@ const componentWithContextMultiRoot = getRawFile(
 );
 
 const basic = getRawFile('./data/basic.raw.tsx');
+const classnameProps = getRawFile('./data/props/classname-props.raw.tsx');
 const basicAttribute = getRawFile('./data/basic-attribute.raw.tsx');
 const basicMitosis = getRawFile('./data/basic-custom-mitosis-package.raw.tsx');
 const basicChildComponent = getRawFile('./data/basic-child-component.raw.tsx');
@@ -40,12 +41,14 @@ const basicRefAttributePassing = getRawFile('./data/ref/basic-ref-attribute-pass
 const basicRefAttributePassingCustomRef = getRawFile(
   './data/ref/basic-ref-attribute-passing-custom-ref.raw.tsx',
 );
+const normalizeLayerNames = getRawFile('./data/normalize-layer-names.raw.tsx');
 const basicForwardRef = getRawFile('./data/ref/basic-forwardRef.raw.tsx');
 const basicForwardRefMetadata = getRawFile('./data/ref/basic-forwardRef-metadata.raw.tsx');
 const basicRefPrevious = getRawFile('./data/ref/basic-ref-usePrevious.raw.tsx');
 const basicRefAssignment = getRawFile('./data/ref/basic-ref-assignment.raw.tsx');
 const eventInputAndChange = getRawFile('./data/events/event-input-and-change.raw.tsx');
-const propsDestructure = getRawFile('./data/basic-props-destructure.raw.tsx');
+const propsDestructure = getRawFile('./data/props/basic-props-destructure.raw.tsx');
+const eventProps = getRawFile('./data/props/event-props.raw.tsx');
 const functionProps = getRawFile('./data/function-props.raw.tsx');
 const nestedStyles = getRawFile('./data/nested-styles.raw.tsx');
 const preserveExportOrLocalStatement = getRawFile(
@@ -58,6 +61,7 @@ const propsInterface = getRawFile('./data/types/component-props-interface.raw.ts
 const preserveTyping = getRawFile('./data/types/preserve-typing.raw.tsx');
 const typeDependency = getRawFile('./data/types/type-dependency.raw.tsx');
 const typeExternalStore = getRawFile('./data/types/type-external-store.raw.tsx');
+const typeExternalProps = getRawFile('./data/types/type-external-props.raw.tsx');
 const typeGetterStore = getRawFile('./data/types/type-getter-store.raw.tsx');
 
 const defaultProps = getRawFile('./data/default-props/default-props.raw.tsx');
@@ -77,6 +81,7 @@ const useStyleAndCss = getRawFile('./data/styles/use-style-and-css.raw.tsx');
 const styleClassAndCss = getRawFile('./data/styles/style-class-and-css.raw.tsx');
 const stylePropClassAndCss = getRawFile('./data/styles/style-prop-class-and-css.raw.tsx');
 const useTarget = getRawFile('./data/use-target.raw.tsx');
+const layerName = getRawFile('./data/layer-name.raw.tsx');
 
 const button = getRawFile('./data/blocks/button.raw.tsx');
 const classNameJsx = getRawFile('./data/blocks/classname-jsx.raw.tsx');
@@ -149,6 +154,9 @@ const StoreShadowVars = getRawFile('./data/store/store-shadow-vars.raw.tsx');
 const StoreWithState = getRawFile('./data/store/store-with-state.raw.tsx');
 const StoreComment = getRawFile('./data/store/store-comment.raw.tsx');
 
+// Swift
+const SwiftPlainComponent = getRawFile('./data/swift/plain-component-export.raw.tsx');
+const SwiftSingleQuotesReplacement = getRawFile('./data/swift/single-quotes-replacement.raw.tsx');
 /**
  * Use TestsWithFailFor when you want to write a test that you know will fail
  * on certain targets. This is useful in test driven development when you want
@@ -182,6 +190,11 @@ const SVELTE_SYNTAX_TESTS: Tests = {
 const REACT_NATIVE_TESTS: Tests = {
   onClickToPressable,
   inputToTextInputRN,
+};
+
+const SWIFT_TESTS: Tests = {
+  SwiftPlainComponent,
+  SwiftSingleQuotesReplacement,
 };
 
 const BASIC_TESTS: Tests = {
@@ -225,15 +238,17 @@ const BASIC_TESTS: Tests = {
   propsInterface: propsInterface,
   defaultProps: defaultProps,
   defaultPropsOutsideComponent,
-  preserveTyping: preserveTyping,
+  preserveTyping,
   typeDependency,
   typeExternalStore,
+  typeExternalProps,
   typeGetterStore,
   defaultValsWithTypes: getRawFile('./data/types/component-with-default-values-types.raw.tsx'),
   'import types': builderRenderContent,
   subComponent,
   nestedStyles,
-  propsDestructure: propsDestructure,
+  eventProps,
+  propsDestructure,
   'onInit & onMount': onInitonMount,
   'Basic Context': basicContext,
   'Basic Outputs Meta': basicOutputsMeta,
@@ -249,11 +264,14 @@ const BASIC_TESTS: Tests = {
   'class + ClassName + css': classAndClassName,
   'use-style': useStyle,
   'use-style-and-css': useStyleAndCss,
+  layerName,
+  normalizeLayerNames,
   styleClassAndCss,
   stylePropClassAndCss,
   'use-style-outside-component': useStyleOutsideComponent,
   'self-referencing component with children': selfRefCompWChildren,
   'self-referencing component': selfRefComp,
+  classnameProps,
   rootFragmentMultiNode,
   multipleSpreads,
   spreadAttrs,
@@ -342,7 +360,7 @@ const SHOW_TESTS: Tests = {
 };
 
 const ADVANCED_REF: Tests = {
-  AdvancedRef: getRawFile('./data/advanced-ref.raw.tsx'),
+  AdvancedRef: getRawFile('./data/ref/advanced-ref.raw.tsx'),
 };
 
 const ON_UPDATE_RETURN: Tests = {
@@ -354,6 +372,7 @@ const IMPORT_TEST: Tests = {
 };
 
 const ANGULAR_TESTS: Tests = {
+  prettierInline: getRawFile('./data/angular/prettier-inline.raw.tsx'),
   customSelector: getRawFile('./data/angular/custom-selector.raw.tsx'),
   nativeAttributes: getRawFile('./data/angular/native-attributes.raw.tsx'),
   outputEventBinding: getRawFile('./data/angular/output-event-bindings.raw.tsx'),
@@ -366,6 +385,9 @@ const ANGULAR_TESTS: Tests = {
   stateInitSequence: getRawFile('./data/angular/state-init-sequence.raw.tsx'),
   useObjectWrapper: getRawFile('./data/angular/use-object-wrapper.raw.tsx'),
   allSpread: getRawFile('./data/angular/all-spread.raw.tsx'),
+  changeDetection: getRawFile('./data/angular/change-detection.raw.tsx'),
+  sanitizeInnerHTML: getRawFile('./data/angular/sanitize-inner-html.raw.tsx'),
+  signals: getRawFile('./data/angular/signals-test.raw.tsx'),
 };
 
 const CONTEXT_TEST: Tests = {
@@ -588,6 +610,19 @@ const JSX_TESTS_FOR_TARGET: Partial<Record<Target, Tests[]>> = {
     ADVANCED_REF,
     ON_UPDATE_RETURN,
   ],
+  swift: [
+    // CONTEXT_TEST,
+    SWIFT_TESTS,
+    // BASIC_TESTS,
+    // SLOTS_TESTS,
+    // SHOW_TESTS,
+    // FORWARD_REF_TESTS,
+    // MULTI_ON_UPDATE_TESTS,
+    // FORM_BLOCK_TESTS,
+    // ADVANCED_REF,
+    // ON_UPDATE_RETURN,
+    // FOR_SHOW_TESTS,
+  ],
 };
 
 const metaDataPlugin: Plugin = () => ({
@@ -659,7 +694,7 @@ const filterTests = (testArray?: Tests[], only?: string[]) =>
     const filteredTests: Tests = {};
 
     Object.entries(tests).forEach(([key, test]) => {
-      if (only.includes(key)) {
+      if (only.some((o) => o.toLowerCase() === key.toLowerCase())) {
         filteredTests[key] = test;
       }
     });
@@ -680,16 +715,23 @@ export const runTestsForTarget = <X extends BaseTranspilerOptions>({
   logOutput?: boolean;
   only?: string[]; // Test only some tests based on key
 }) => {
-  const configurations: { options: X; testName: string }[] = [
-    {
-      options: { ...options, typescript: false, plugins: [metaDataPlugin] },
-      testName: 'Javascript Test',
-    },
-    {
-      options: { ...options, typescript: true, plugins: [metaDataPlugin] },
-      testName: 'Typescript Test',
-    },
-  ];
+  const configurations: { options: X; testName: string }[] = only
+    ? [
+        {
+          options: { ...options, plugins: [metaDataPlugin] },
+          testName: 'Only Test',
+        },
+      ]
+    : [
+        {
+          options: { ...options, typescript: false, plugins: [metaDataPlugin] },
+          testName: 'Javascript Test',
+        },
+        {
+          options: { ...options, typescript: true, plugins: [metaDataPlugin] },
+          testName: 'Typescript Test',
+        },
+      ];
 
   type ParserConfig = {
     name: 'jsx' | 'svelte';
@@ -724,7 +766,7 @@ export const runTestsForTarget = <X extends BaseTranspilerOptions>({
       },
     ];
     for (const { name, parser, testsArray } of parsers) {
-      if (testsArray) {
+      if (testsArray && (only || Object.keys(testsArray[0]).length > 0)) {
         describe(name, () => {
           if (!only) {
             if (name === 'jsx' && options.typescript === false) {
@@ -763,7 +805,11 @@ export const runTestsForTarget = <X extends BaseTranspilerOptions>({
                       }
                       expect(output).toMatchSnapshot();
                     } catch (error) {
-                      expect(getOutput).toThrowErrorMatchingSnapshot();
+                      if (logOutput) {
+                        throw error;
+                      } else {
+                        expect(getOutput).toThrowErrorMatchingSnapshot();
+                      }
                     }
                   }
                 });

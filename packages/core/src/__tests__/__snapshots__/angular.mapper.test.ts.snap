@@ -10,12 +10,12 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-basic-for-show-component\\",
   template: \`
     <main>
-      <ng-container *ngFor=\\"let person of names; index as i\\">
-        <div>{{i}} : {{person}}</div>
-      </ng-container>
-      <ng-container *ngFor=\\"let person of names\\">
-        <span>{{person}}</span>
-      </ng-container>
+      <ng-container *ngFor=\\"let person of names; index as i\\"
+        ><div>{{i}} : {{person}}</div></ng-container
+      >
+      <ng-container *ngFor=\\"let person of names\\"
+        ><span>{{person}}</span></ng-container
+      >
       <ng-container *ngFor=\\"let _ of names\\"><br /></ng-container>
       <ng-container
         *ngFor=\\"let _ of Array.from({
@@ -28,29 +28,26 @@ import { Component } from \\"@angular/core\\";
         *ngFor=\\"let _ of Array.from({
           length: 10
         })\\"
+        ><p>{{index}}</p></ng-container
       >
-        <p>{{index}}</p>
-      </ng-container>
-      <ng-container *ngFor=\\"let person of names; index as index\\">
-        <span>{{person}} {{index}}</span>
-      </ng-container>
+      <ng-container *ngFor=\\"let person of names; index as index\\"
+        ><span>{{person}} {{index}}</span></ng-container
+      >
       <ng-container
         *ngFor=\\"let person of Array.from({
           length: 10
         }); index as count\\"
+        ><span>{{person}} {{count}}</span></ng-container
       >
-        <span>{{person}} {{count}}</span>
-      </ng-container>
-      <ng-container *ngFor=\\"let person of names; index as i\\">
-        <span>{{person}} {{i}}</span>
-      </ng-container>
+      <ng-container *ngFor=\\"let person of names; index as i\\"
+        ><span>{{person}} {{i}}</span></ng-container
+      >
       <ng-container
         *ngFor=\\"let person of Array.from({
           length: 10
         }); index as index\\"
+        ><span>{{person}} {{index}}</span></ng-container
       >
-        <span>{{person}} {{index}}</span>
-      </ng-container>
     </main>
   \`,
   styles: [
@@ -86,22 +83,22 @@ import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
   selector: \\"my-basic-ref-component\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"showInput\\">
-        <ng-container>
-          <input
+      <ng-container *ngIf=\\"showInput\\"
+        ><ng-container
+          ><input
             class=\\"input\\"
             #inputRef
             [attr.value]=\\"name\\"
             (blur)=\\"onBlur()\\"
             (change)=\\"name = $event.target.value\\"
           />
-          <label for=\\"cars\\" #inputNoArgRef>Choose a car:</label>
+          <label for=\\"cars\\" #inputNoArgRef> Choose a car: </label>
           <select name=\\"cars\\" id=\\"cars\\">
             <option value=\\"supra\\">GR Supra</option>
             <option value=\\"86\\">GR 86</option>
-          </select>
-        </ng-container>
-      </ng-container>
+          </select></ng-container
+        ></ng-container
+      >
 
       Hello {{lowerCaseName()}} ! I can run in React, Qwik, Vue, Solid, or Web
       Component!
@@ -127,7 +124,7 @@ export default class MyBasicRefComponent {
   name = \\"PatrickJS\\";
   onBlur = function onBlur() {
     // Maintain focus
-    this.inputRef.nativeElement.focus();
+    this.inputRef?.nativeElement.focus();
   };
   lowerCaseName = function lowerCaseName() {
     return this.name.toLowerCase();
@@ -214,9 +211,9 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-basic-for-show-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let person of names\\">
-        <ng-container *ngIf=\\"person === name\\">
-          <input
+      <ng-container *ngFor=\\"let person of names\\"
+        ><ng-container *ngIf=\\"person === name\\"
+          ><input
             [attr.value]=\\"name\\"
             (change)=\\"
           name = $event.target.value + ' and ' + person;
@@ -225,8 +222,8 @@ import { Component } from \\"@angular/core\\";
 
           Hello {{person}} ! I can run in Qwik, Web Component, React, Vue,
           Solid, or Liquid!
-        </ng-container>
-      </ng-container>
+        </ng-container></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -267,7 +264,7 @@ import { Injector, MyService, createInjector } from \\"@dummy/injection-js\\";
       {{myService.method('hello') + name}} Hello! I can run in React, Vue,
       Solid, or Liquid!
 
-      <input (change)=\\"onChange\\" />
+      <input (change)=\\"onChange()\\" />
     </div>
   \`,
   styles: [
@@ -316,9 +313,7 @@ import { Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-on-mount-update-component\\",
-  template: \`
-    <div>Hello {{name}}</div>
-  \`,
+  template: \` <div>Hello {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -361,9 +356,7 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-outputs-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -374,15 +367,14 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 })
 export default class MyBasicOutputsComponent {
   @Input() message;
-
-  @Output() onMessage = new EventEmitter();
-  @Output() onEvent = new EventEmitter();
+  @Output() onMessageChange = new EventEmitter<any>();
+  @Output() onEvent = new EventEmitter<any>();
 
   name = \\"PatrickJS\\";
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
-      this.onMessage.emit(this.name);
+      this.onMessageChange.emit(this.name);
       this.onEvent.emit(this.message);
     }
   }
@@ -411,9 +403,7 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-outputs-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -424,15 +414,15 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 })
 export default class MyBasicOutputsComponent {
   @Input() message;
-
-  @Output() onMessage = new EventEmitter();
-  @Output() onEvent = new EventEmitter();
+  @Output() onMessage = new EventEmitter<any>();
+  @Output() onEvent = new EventEmitter<any>();
+  @Output() onMessageChange = new EventEmitter<any>();
 
   name = \\"PatrickJS\\";
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
-      this.onMessage.emit(this.name);
+      this.onMessageChange.emit(this.name);
       this.onEvent.emit(this.message);
     }
   }
@@ -491,10 +481,9 @@ import MyBooleanAttributeComponentModule from \\"./basic-boolean-attribute-compo
   selector: \\"my-boolean-attribute\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"children\\">
-        <ng-content></ng-content>
-        {{type}}
-      </ng-container>
+      <ng-container *ngIf=\\"children\\"
+        ><ng-content></ng-content> {{type}}</ng-container
+      >
       <my-boolean-attribute-component
         [toggle]=\\"true\\"
       ></my-boolean-attribute-component>
@@ -535,6 +524,7 @@ import { CommonModule } from \\"@angular/common\\";
 import { Component } from \\"@angular/core\\";
 
 import MyBasicOnMountUpdateComponentModule from \\"./basic-onMount-update.raw/angular\\";
+import MyBasicOutputsComponentModule from \\"./basic-outputs.raw/angular\\";
 import MyBasicComponentModule from \\"./basic.raw/angular\\";
 
 @Component({
@@ -547,6 +537,11 @@ import MyBasicComponentModule from \\"./basic.raw/angular\\";
           [hi]=\\"name\\"
           [bye]=\\"dev\\"
         ></my-basic-on-mount-update-component>
+        <my-basic-outputs-component
+          message=\\"Test\\"
+          (messageChange)=\\"$event = $event\\"
+          (event)=\\"log('Test')\\"
+        ></my-basic-outputs-component>
       </div>
     </div>
   \`,
@@ -561,6 +556,9 @@ import MyBasicComponentModule from \\"./basic.raw/angular\\";
 export default class MyBasicChildComponent {
   name = \\"Steve\\";
   dev = \\"PatrickJS\\";
+  log = function log(message) {
+    console.log(message);
+  };
 }
 
 @NgModule({
@@ -569,6 +567,7 @@ export default class MyBasicChildComponent {
     CommonModule,
     MyBasicComponentModule,
     MyBasicOnMountUpdateComponentModule,
+    MyBasicOutputsComponentModule,
   ],
   exports: [MyBasicChildComponent],
   bootstrap: [SomeOtherComponent],
@@ -587,9 +586,9 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-basic-for-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let person of names\\">
-        <ng-container>
-          <input
+      <ng-container *ngFor=\\"let person of names\\"
+        ><ng-container
+          ><input
             [attr.value]=\\"name\\"
             (change)=\\"
           name = $event.target.value + ' and ' + person;
@@ -598,8 +597,8 @@ import { Component } from \\"@angular/core\\";
 
           Hello {{person}} ! I can run in Qwik, Web Component, React, Vue,
           Solid, or Liquid!
-        </ng-container>
-      </ng-container>
+        </ng-container></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -641,22 +640,22 @@ import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
   selector: \\"my-basic-ref-component\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"showInput\\">
-        <ng-container>
-          <input
+      <ng-container *ngIf=\\"showInput\\"
+        ><ng-container
+          ><input
             class=\\"input\\"
             #inputRef
             [attr.value]=\\"name\\"
             (blur)=\\"onBlur()\\"
             (change)=\\"name = $event.target.value\\"
           />
-          <label for=\\"cars\\" #inputNoArgRef>Choose a car:</label>
+          <label for=\\"cars\\" #inputNoArgRef> Choose a car: </label>
           <select name=\\"cars\\" id=\\"cars\\">
             <option value=\\"supra\\">GR Supra</option>
             <option value=\\"86\\">GR 86</option>
-          </select>
-        </ng-container>
-      </ng-container>
+          </select></ng-container
+        ></ng-container
+      >
 
       Hello {{lowerCaseName()}} ! I can run in React, Qwik, Vue, Solid, or Web
       Component!
@@ -682,7 +681,7 @@ export default class MyBasicRefComponent {
   name = \\"PatrickJS\\";
   onBlur = function onBlur() {
     // Maintain focus
-    this.inputRef.nativeElement?.focus();
+    this.inputRef?.nativeElement?.focus();
   };
   lowerCaseName = function lowerCaseName() {
     return this.name.toLowerCase();
@@ -811,18 +810,17 @@ import {
   selector: \\"button\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"link\\">
-        <a
+      <ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
-          {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" #elRef1>{{text}}</button>
-      </ng-container>
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" #elRef1>{{text}}</button></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -919,9 +917,11 @@ import { Component, Input } from \\"@angular/core\\";
   selector: \\"column\\",
   template: \`
     <div class=\\"builder-columns div\\">
-      <ng-container *ngFor=\\"let column of columns; index as index\\">
-        <div class=\\"builder-column div-2\\">{{column.content}} {{index}}</div>
-      </ng-container>
+      <ng-container *ngFor=\\"let column of columns; index as index\\"
+        ><div class=\\"builder-column div-2\\">
+          {{column.content}} {{index}}
+        </div></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -1006,7 +1006,9 @@ import { Component, Input } from \\"@angular/core\\";
     \`,
   ],
 })
-export default class ContentSlotCode {}
+export default class ContentSlotCode {
+  @Input() slotTesting;
+}
 
 @NgModule({
   declarations: [ContentSlotCode],
@@ -1030,7 +1032,7 @@ import {
   Input,
 } from \\"@angular/core\\";
 
-const defaultProps = {
+const defaultProps: any = {
   content: \\"\\",
   slotReference: undefined,
   slotContent: undefined,
@@ -1039,21 +1041,20 @@ const defaultProps = {
 @Component({
   selector: \\"content-slot-jsx-code\\",
   template: \`
-    <ng-container *ngIf=\\"slotReference\\">
-      <div
+    <ng-container *ngIf=\\"slotReference\\"
+      ><div
         [attr.name]=\\"slotContent ? 'name1' : 'name2'\\"
         [attr.title]=\\"slotContent ? 'title1' : 'title2'\\"
         (click)=\\"show()\\"
         [class]=\\"cls\\"
         #elRef0
       >
-        <ng-container *ngIf=\\"showContent && slotContent\\">
-          <ng-content select=\\"[content]\\">{{content}}</ng-content>
-        </ng-container>
+        <ng-container *ngIf=\\"showContent && slotContent\\"
+          ><ng-content select=\\"[content]\\">{{content}}</ng-content></ng-container
+        >
         <div><hr /></div>
-        <div><ng-content></ng-content></div>
-      </div>
-    </ng-container>
+        <div><ng-content></ng-content></div></div
+    ></ng-container>
   \`,
   styles: [
     \`
@@ -1064,6 +1065,8 @@ const defaultProps = {
   ],
 })
 export default class ContentSlotJsxCode {
+  @Input() slotContent = defaultProps[\\"slotContent\\"];
+  @Input() slotReference = defaultProps[\\"slotReference\\"];
   @Input() attributes;
   @Input() content = defaultProps[\\"content\\"];
 
@@ -1143,6 +1146,7 @@ exports[`Angular with Import Mapper Tests > jsx > Javascript Test > CustomCode 1
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 @Component({
   selector: \\"custom-code\\",
@@ -1150,7 +1154,7 @@ import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
     <div
       #elem
       [class]=\\"'builder-custom-code' + (replaceNodes ? ' replace-nodes' : '')\\"
-      [innerHTML]=\\"code\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(code)\\"
     ></div>
   \`,
   styles: [
@@ -1171,9 +1175,9 @@ export default class CustomCode {
   scriptsRun = [];
   findAndRunScripts() {
     // TODO: Move this function to standalone one in '@builder.io/utils'
-    if (this.elem.nativeElement && typeof window !== \\"undefined\\") {
+    if (this.elem?.nativeElement && typeof window !== \\"undefined\\") {
       /** @type {HTMLScriptElement[]} */
-      const scripts = this.elem.nativeElement.getElementsByTagName(\\"script\\");
+      const scripts = this.elem?.nativeElement.getElementsByTagName(\\"script\\");
 
       for (let i = 0; i < scripts.length; i++) {
         const script = scripts[i];
@@ -1210,6 +1214,8 @@ export default class CustomCode {
       }
     }
   }
+
+  constructor(protected sanitizer) {}
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
@@ -1233,6 +1239,7 @@ exports[`Angular with Import Mapper Tests > jsx > Javascript Test > Embed 1`] = 
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 @Component({
   selector: \\"custom-code\\",
@@ -1240,7 +1247,7 @@ import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
     <div
       #elem
       [class]=\\"'builder-custom-code' + (replaceNodes ? ' replace-nodes' : '')\\"
-      [innerHTML]=\\"code\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(code)\\"
     ></div>
   \`,
   styles: [
@@ -1261,9 +1268,9 @@ export default class CustomCode {
   scriptsRun = [];
   findAndRunScripts() {
     // TODO: Move this function to standalone one in '@builder.io/utils'
-    if (this.elem.nativeElement && typeof window !== \\"undefined\\") {
+    if (this.elem?.nativeElement && typeof window !== \\"undefined\\") {
       /** @type {HTMLScriptElement[]} */
-      const scripts = this.elem.nativeElement.getElementsByTagName(\\"script\\");
+      const scripts = this.elem?.nativeElement.getElementsByTagName(\\"script\\");
 
       for (let i = 0; i < scripts.length; i++) {
         const script = scripts[i];
@@ -1300,6 +1307,8 @@ export default class CustomCode {
       }
     }
   }
+
+  constructor(protected sanitizer) {}
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
@@ -1350,37 +1359,35 @@ import {
       (submit)=\\"onSubmit($event)\\"
       #elRef0
     >
-      <ng-container *ngIf=\\"builderBlock && builderBlock.children\\">
-        <ng-container
+      <ng-container *ngIf=\\"builderBlock && builderBlock.children\\"
+        ><ng-container
           *ngFor=\\"let block of builderBlock?.children; index as index; trackBy: trackByBlock0\\"
-        >
-          <builder-block-component
+          ><builder-block-component
             [block]=\\"block\\"
             [index]=\\"index\\"
-          ></builder-block-component>
-        </ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"submissionState === 'error'\\">
-        <builder-blocks
+          ></builder-block-component></ng-container
+      ></ng-container>
+      <ng-container *ngIf=\\"submissionState === 'error'\\"
+        ><builder-blocks
           dataPath=\\"errorMessage\\"
           [blocks]=\\"errorMessage\\"
-        ></builder-blocks>
-      </ng-container>
-      <ng-container *ngIf=\\"submissionState === 'sending'\\">
-        <builder-blocks
+        ></builder-blocks
+      ></ng-container>
+      <ng-container *ngIf=\\"submissionState === 'sending'\\"
+        ><builder-blocks
           dataPath=\\"sendingMessage\\"
           [blocks]=\\"sendingMessage\\"
-        ></builder-blocks>
-      </ng-container>
+        ></builder-blocks
+      ></ng-container>
       <ng-container *ngIf=\\"submissionState === 'error' && responseData\\">
         <pre class=\\"builder-form-error-text pre\\">{{responseData | json}}</pre>
       </ng-container>
-      <ng-container *ngIf=\\"submissionState === 'success'\\">
-        <builder-blocks
+      <ng-container *ngIf=\\"submissionState === 'success'\\"
+        ><builder-blocks
           dataPath=\\"successMessage\\"
           [blocks]=\\"successMessage\\"
-        ></builder-blocks>
-      </ng-container>
+        ></builder-blocks
+      ></ng-container>
     </form>
   \`,
   styles: [
@@ -1419,7 +1426,6 @@ export default class FormComponent {
   @Input() successMessage;
 
   @ViewChild(\\"formRef\\") formRef;
-
   @ViewChild(\\"elRef0\\") elRef0;
 
   _listenerFns = new Map();
@@ -1531,8 +1537,8 @@ export default class FormComponent {
         },
       });
 
-      if (this.formRef.nativeElement) {
-        this.formRef.nativeElement.dispatchEvent(presubmitEvent);
+      if (this.formRef?.nativeElement) {
+        this.formRef?.nativeElement.dispatchEvent(presubmitEvent);
 
         if (presubmitEvent.defaultPrevented) {
           return;
@@ -1590,8 +1596,8 @@ export default class FormComponent {
               },
             });
 
-            if (this.formRef.nativeElement) {
-              this.formRef.nativeElement.dispatchEvent(submitSuccessEvent);
+            if (this.formRef?.nativeElement) {
+              this.formRef?.nativeElement.dispatchEvent(submitSuccessEvent);
 
               if (submitSuccessEvent.defaultPrevented) {
                 return;
@@ -1599,19 +1605,19 @@ export default class FormComponent {
               /* TODO: option to turn this on/off? */
 
               if (this.resetFormOnSubmit !== false) {
-                this.formRef.nativeElement.reset();
+                this.formRef?.nativeElement.reset();
               }
             }
             /* TODO: client side route event first that can be preventDefaulted */
 
             if (this.successUrl) {
-              if (this.formRef.nativeElement) {
+              if (this.formRef?.nativeElement) {
                 const event = new CustomEvent(\\"route\\", {
                   detail: {
                     url: this.successUrl,
                   },
                 });
-                this.formRef.nativeElement.dispatchEvent(event);
+                this.formRef?.nativeElement.dispatchEvent(event);
 
                 if (!event.defaultPrevented) {
                   location.href = this.successUrl;
@@ -1629,8 +1635,8 @@ export default class FormComponent {
             },
           });
 
-          if (this.formRef.nativeElement) {
-            this.formRef.nativeElement.dispatchEvent(submitErrorEvent);
+          if (this.formRef?.nativeElement) {
+            this.formRef?.nativeElement.dispatchEvent(submitErrorEvent);
 
             if (submitErrorEvent.defaultPrevented) {
               return;
@@ -1715,9 +1721,9 @@ import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
   selector: \\"image\\",
   template: \`
     <div>
-      <picture #pictureRef>
-        <ng-container *ngIf=\\"!useLazyLoading() || load\\">
-          <img
+      <picture #pictureRef
+        ><ng-container *ngIf=\\"!useLazyLoading() || load\\"
+          ><img
             [attr.alt]=\\"altText\\"
             [attr.aria-role]=\\"altText ? 'presentation' : undefined\\"
             [class]=\\"'builder-image' + (_class ? ' ' + _class : '') + ' img'\\"
@@ -1725,10 +1731,9 @@ import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
             (load)=\\"setLoaded()\\"
             [attr.srcset]=\\"srcset\\"
             [attr.sizes]=\\"sizes\\"
-          />
-        </ng-container>
-        <source [attr.srcset]=\\"srcset\\" />
-      </picture>
+        /></ng-container>
+        <source [attr.srcset]=\\"srcset\\"
+      /></picture>
       <ng-content></ng-content>
     </div>
   \`,
@@ -1777,8 +1782,8 @@ export default class Image {
       if (this.useLazyLoading()) {
         // throttled scroll capture listener
         const listener = () => {
-          if (this.pictureRef.nativeElement) {
-            const rect = this.pictureRef.nativeElement.getBoundingClientRect();
+          if (this.pictureRef?.nativeElement) {
+            const rect = this.pictureRef?.nativeElement.getBoundingClientRect();
             const buffer = window.innerHeight / 2;
 
             if (rect.top < window.innerHeight + buffer) {
@@ -1826,11 +1831,10 @@ import { Component } from \\"@angular/core\\";
   selector: \\"img-state-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let item of images; index as itemIndex\\">
-        <ng-container>
-          <img class=\\"custom-class\\" [attr.src]=\\"item\\" />
-        </ng-container>
-      </ng-container>
+      <ng-container *ngFor=\\"let item of images; index as itemIndex\\"
+        ><ng-container
+          ><img class=\\"custom-class\\" [attr.src]=\\"item\\" /></ng-container
+      ></ng-container>
     </div>
   \`,
   styles: [
@@ -2158,13 +2162,14 @@ exports[`Angular with Import Mapper Tests > jsx > Javascript Test > RawText 1`] 
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 @Component({
   selector: \\"raw-text\\",
   template: \`
     <span
       [class]=\\"attributes?.class || attributes?.className\\"
-      [innerHTML]=\\"text || ''\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(text || '')\\"
     ></span>
   \`,
   styles: [
@@ -2178,6 +2183,8 @@ import { Component, Input } from \\"@angular/core\\";
 export default class RawText {
   @Input() attributes;
   @Input() text;
+
+  constructor(protected sanitizer) {}
 }
 
 @NgModule({
@@ -2304,18 +2311,16 @@ import {
 @Component({
   selector: \\"section-state-component\\",
   template: \`
-    <ng-container *ngIf=\\"max\\">
-      <ng-container *ngFor=\\"let item of items\\">
-        <section
+    <ng-container *ngIf=\\"max\\"
+      ><ng-container *ngFor=\\"let item of items\\"
+        ><section
           [ngStyle]=\\"{
           maxWidth: item + max
         }\\"
           #elRef0
         >
-          <ng-content></ng-content>
-        </section>
-      </ng-container>
-    </ng-container>
+          <ng-content></ng-content></section></ng-container
+    ></ng-container>
   \`,
   styles: [
     \`
@@ -2416,11 +2421,11 @@ import { Builder } from \\"@builder.io/sdk\\";
       [attr.name]=\\"name\\"
       #elRef0
     >
-      <ng-container *ngFor=\\"let option of options; index as index\\">
-        <option [attr.value]=\\"option.value\\" [attr.data-index]=\\"index\\">
+      <ng-container *ngFor=\\"let option of options; index as index\\"
+        ><option [attr.value]=\\"option.value\\" [attr.data-index]=\\"index\\">
           {{option.name || option.value}}
-        </option>
-      </ng-container>
+        </option></ng-container
+      >
     </select>
   \`,
   styles: [
@@ -2546,9 +2551,9 @@ import ContentSlotCodeModule from \\"./content-slot-jsx.raw/angular\\";
   selector: \\"slot-code\\",
   template: \`
     <div>
-      <content-slot-code>
-        <ng-content><div>Hello</div></ng-content>
-      </content-slot-code>
+      <content-slot-code
+        ><ng-content><div>Hello</div></ng-content></content-slot-code
+      >
     </div>
   \`,
   styles: [
@@ -2655,8 +2660,8 @@ import { kebabCase, snakeCase } from \\"lodash\\";
   template: \`
     <div [attr.data-user]=\\"name\\">
       <button (click)=\\"showReviewPrompt = true\\">Write a review</button>
-      <ng-container *ngIf=\\"showReviewPrompt || 'asdf'\\">
-        <input placeholder=\\"Email\\" />
+      <ng-container *ngIf=\\"showReviewPrompt || 'asdf'\\"
+        ><input placeholder=\\"Email\\" />
         <input placeholder=\\"Title\\" class=\\"input\\" />
         <textarea
           placeholder=\\"How was your experience?\\"
@@ -2670,20 +2675,19 @@ import { kebabCase, snakeCase } from \\"lodash\\";
         \\"
         >
           Submit
-        </button>
-      </ng-container>
+        </button></ng-container
+      >
       <ng-container
         *ngFor=\\"let review of reviews; index as index; trackBy: trackByReview0\\"
-      >
-        <div class=\\"review\\">
+        ><div class=\\"review\\">
           <img class=\\"img\\" [attr.src]=\\"review.avatar\\" />
           <div [class]=\\"showReviewPrompt ? 'bg-primary' : 'bg-secondary'\\">
             <div>N: {{index}}</div>
             <div>{{review.author}}</div>
             <div>{{review.reviewMessage}}</div>
           </div>
-        </div>
-      </ng-container>
+        </div></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -2767,9 +2771,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"string-literal-store\\",
-  template: \`
-    <ng-container>{{foo}}</ng-container>
-  \`,
+  template: \` <ng-container>{{foo}}</ng-container> \`,
   styles: [
     \`
       :host {
@@ -2801,9 +2803,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <ng-container>{{foo(errors)}}</ng-container>
-  \`,
+  template: \` <ng-container>{{foo(errors)}}</ng-container> \`,
   styles: [
     \`
       :host {
@@ -2837,9 +2837,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <ng-container>{{bar()}}</ng-container>
-  \`,
+  template: \` <ng-container>{{bar()}}</ng-container> \`,
   styles: [
     \`
       :host {
@@ -2879,9 +2877,7 @@ import {
 
 @Component({
   selector: \\"submit-button\\",
-  template: \`
-    <button type=\\"submit\\" #elRef0>{{text}}</button>
-  \`,
+  template: \` <button type=\\"submit\\" #elRef0>{{text}}</button> \`,
   styles: [
     \`
       :host {
@@ -2962,6 +2958,7 @@ exports[`Angular with Import Mapper Tests > jsx > Javascript Test > Text 1`] = `
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 import { Builder } from \\"@builder.io/sdk\\";
 
@@ -2973,7 +2970,7 @@ import { Builder } from \\"@builder.io/sdk\\";
       [attr.data-name]=\\"{
           test: name || 'any name'
         }\\"
-      [innerHTML]=\\"text || content || name || '<p class=&quot;text-lg&quot;>my name</p>'\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(text || content || name || '<p class=&quot;text-lg&quot;>my name</p>')\\"
     ></div>
   \`,
   styles: [
@@ -2989,6 +2986,8 @@ export default class Text {
   @Input() content;
 
   name = \\"Decadef20\\";
+
+  constructor(protected sanitizer) {}
 }
 
 @NgModule({
@@ -3110,9 +3109,7 @@ import { Output, EventEmitter, Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"use-value-and-fn-from-store\\",
-  template: \`
-    <div>Test</div>
-  \`,
+  template: \` <div>Test</div> \`,
   styles: [
     \`
       :host {
@@ -3122,7 +3119,7 @@ import { Output, EventEmitter, Component } from \\"@angular/core\\";
   ],
 })
 export default class UseValueAndFnFromStore {
-  @Output() onChange = new EventEmitter();
+  @Output() onChange = new EventEmitter<any>();
 
   _id = \\"abc\\";
   _active = false;
@@ -3418,9 +3415,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div>Hello {{name}}</div>
-  \`,
+  template: \` <div>Hello {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -3461,24 +3456,21 @@ import { Component } from \\"@angular/core\\";
     <div>
       <ng-container
         *ngFor=\\"let option of ['a', 'b', 'c']; trackBy: trackByOption0\\"
+        ><ng-container
+          ><div>{{option}}</div></ng-container
+        ></ng-container
       >
-        <ng-container>
-          <div>{{option}}</div>
-        </ng-container>
-      </ng-container>
       <ng-container
         *ngFor=\\"let option of ['a', 'b', 'c']; trackBy: trackByOption1\\"
+        ><ng-container
+          ><div>{{option}}</div></ng-container
+        ></ng-container
       >
-        <ng-container>
-          <div>{{option}}</div>
-        </ng-container>
-      </ng-container>
       <select>
         <ng-container
           *ngFor=\\"let option of ['d', 'e', 'f']; trackBy: trackByOption2\\"
+          ><option [attr.value]=\\"option\\">{{option}}</option></ng-container
         >
-          <option [attr.value]=\\"option\\">{{option}}</option>
-        </ng-container>
       </select>
     </div>
   \`,
@@ -3536,7 +3528,8 @@ import {
               inputs: {  };
               content: myContent;
               \\"
-    ></ng-container>
+    >
+    </ng-container>
   \`,
   styles: [
     \`
@@ -3683,9 +3676,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-on-update-return-component\\",
-  template: \`
-    <div>Hello! {{name}}</div>
-  \`,
+  template: \` <div>Hello! {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -3740,9 +3731,7 @@ import { Component, ViewChild, ElementRef } from \\"@angular/core\\";
 
 @Component({
   selector: \\"basic-ref-attribute-passing-component\\",
-  template: \`
-    <button #buttonRef #_root>Attribute Passing</button>
-  \`,
+  template: \` <button #buttonRef #_root>Attribute Passing</button> \`,
   styles: [
     \`
       :host {
@@ -3763,9 +3752,9 @@ export default class BasicRefAttributePassingComponent {
   private enableAttributePassing(element, customElementSelector) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -3789,6 +3778,12 @@ export default class BasicRefAttributePassingComponent {
           }
         }
       }
+    }
+  }
+
+  ngOnInit() {
+    if (typeof window !== \\"undefined\\") {
+      console.log(\\"onMount\\");
     }
   }
 
@@ -3824,9 +3819,7 @@ import { Component, ViewChild, ElementRef } from \\"@angular/core\\";
 
 @Component({
   selector: \\"basic-ref-attribute-passing-custom-ref-component\\",
-  template: \`
-    <div><button #buttonRef>Attribute Passing</button></div>
-  \`,
+  template: \` <div><button #buttonRef>Attribute Passing</button></div> \`,
   styles: [
     \`
       :host {
@@ -3846,9 +3839,9 @@ export default class BasicRefAttributePassingCustomRefComponent {
   private enableAttributePassing(element, customElementSelector) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -3891,6 +3884,43 @@ export default class BasicRefAttributePassingCustomRefComponent {
   bootstrap: [SomeOtherComponent],
 })
 export class BasicRefAttributePassingCustomRefComponentModule {}
+"
+`;
+
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > changeDetection 1`] = `
+"/**
+          useMetadata:
+          {\\"angular\\":{\\"changeDetection\\":\\"OnPush\\"}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input, ChangeDetectionStrategy } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-component\\",
+  template: \` <div>{{count}}</div> \`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class MyComponent {
+  @Input() count;
+}
+
+@NgModule({
+  declarations: [MyComponent],
+  imports: [CommonModule],
+  exports: [MyComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyComponentModule {}
 "
 `;
 
@@ -4086,6 +4116,48 @@ export class MyBasicComponentModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-basic-component\\",
+  template: \`
+    <div [class]=\\"className\\">
+      <ng-content></ng-content>
+      {{type}} Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class MyBasicComponent {
+  @Input() className;
+  @Input() type;
+}
+
+@NgModule({
+  declarations: [MyBasicComponent],
+  imports: [CommonModule],
+  exports: [MyBasicComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyBasicComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Javascript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -4099,9 +4171,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"complex-meta-raw\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -4134,9 +4204,9 @@ import Context2 from \\"@dummy/2\\";
 @Component({
   selector: \\"component-with-context\\",
   template: \`
-    <ng-container>
-      <ng-container>{{foo.value}}</ng-container>
-    </ng-container>
+    <ng-container
+      ><ng-container>{{foo.value}}</ng-container></ng-container
+    >
   \`,
   styles: [
     \`
@@ -4174,10 +4244,10 @@ import Context2 from \\"@dummy/2\\";
 @Component({
   selector: \\"component-with-context\\",
   template: \`
-    <ng-container>
-      <ng-container>{{foo.value}}</ng-container>
-      <div>other</div>
-    </ng-container>
+    <ng-container
+      ><ng-container>{{foo.value}}</ng-container>
+      <div>other</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -4213,9 +4283,7 @@ import BuilderContext from \\"@dummy/context.lite\\";
 
 @Component({
   selector: \\"render-content\\",
-  template: \`
-    <div>setting context</div>
-  \`,
+  template: \` <div>setting context</div> \`,
   styles: [
     \`
       :host {
@@ -4252,9 +4320,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"not-my-component\\",
-  template: \`
-    <span>My selector shouldn't be my-component!</span>
-  \`,
+  template: \` <span>My selector shouldn't be my-component!</span> \`,
   styles: [
     \`
       :host {
@@ -4289,7 +4355,7 @@ import {
   Input,
 } from \\"@angular/core\\";
 
-const defaultProps = {
+const defaultProps: any = {
   text: \\"default text\\",
   link: \\"https://builder.io/\\",
   openLinkInNewTab: false,
@@ -4302,20 +4368,19 @@ const defaultProps = {
   selector: \\"button\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"link\\">
-        <a
+      <ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
-          {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" (click)=\\"this.onClick.emit()\\" #elRef1>
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" (click)=\\"this.onClick.emit()\\" #elRef1>
           {{buttonText}}
-        </button>
-      </ng-container>
+        </button></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -4332,8 +4397,7 @@ export default class Button {
   @Input() openLinkInNewTab = defaultProps[\\"openLinkInNewTab\\"];
   @Input() text = defaultProps[\\"text\\"];
   @Input() buttonText;
-
-  @Output() onClick = new EventEmitter();
+  @Output() onClick = new EventEmitter<any>();
 
   @ViewChild(\\"elRef0\\") elRef0;
   @ViewChild(\\"elRef1\\") elRef1;
@@ -4419,7 +4483,7 @@ import {
   Input,
 } from \\"@angular/core\\";
 
-const defaultProps = {
+const defaultProps: any = {
   text: \\"default text\\",
   link: \\"https://builder.io/\\",
   openLinkInNewTab: false,
@@ -4430,20 +4494,19 @@ const defaultProps = {
   selector: \\"button\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"link\\">
-        <a
+      <ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" (click)=\\"this.onClick.emit($event)\\" #elRef1>
           {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" (click)=\\"this.onClick.emit($event)\\" #elRef1>
-          {{text}}
-        </button>
-      </ng-container>
+        </button></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -4459,8 +4522,7 @@ export default class Button {
   @Input() attributes;
   @Input() openLinkInNewTab = defaultProps[\\"openLinkInNewTab\\"];
   @Input() text = defaultProps[\\"text\\"];
-
-  @Output() onClick = new EventEmitter();
+  @Output() onClick = new EventEmitter<any>();
 
   @ViewChild(\\"elRef0\\") elRef0;
   @ViewChild(\\"elRef1\\") elRef1;
@@ -4544,9 +4606,7 @@ const DEFAULT_VALUES = {
 
 @Component({
   selector: \\"component-with-types\\",
-  template: \`
-    <div>Hello {{name || DEFAULT_VALUES.name}}</div>
-  \`,
+  template: \` <div>Hello {{name || DEFAULT_VALUES.name}}</div> \`,
   styles: [
     \`
       :host {
@@ -4575,18 +4635,31 @@ exports[`Angular with Import Mapper Tests > jsx > Javascript Test > dynamicCompo
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
 
-import { Component, Input } from \\"@angular/core\\";
+import {
+  Component,
+  ViewChild,
+  ElementRef,
+  Input,
+  ViewContainerRef,
+  TemplateRef,
+} from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
   template: \`
+    <ng-template #objTemplate>
+      hello
+
+      <ng-content></ng-content
+    ></ng-template>
     <ng-container
       *ngComponentOutlet=\\"
               obj.Component;
               inputs: { hello: 'world', onClick: onClick.bind(this), attributes: attributes, something: something };
               content: myContent;
               \\"
-    ></ng-container>
+    >
+    </ng-container>
   \`,
   styles: [
     \`
@@ -4600,6 +4673,10 @@ export default class MyComponent {
   @Input() attributes;
   @Input() something;
 
+  @ViewChild(\\"objTemplate\\", { static: true }) objTemplateRef;
+
+  myContent;
+
   obj = {
     name: \\"foo\\",
     Component: FooComponent,
@@ -4607,6 +4684,14 @@ export default class MyComponent {
   onClick = function onClick() {
     console.log(\\"hello\\");
   };
+
+  constructor(private vcRef) {}
+
+  ngOnInit() {
+    this.myContent = [
+      this.vcRef.createEmbeddedView(this.objTemplateRef).rootNodes,
+    ];
+  }
 }
 
 @NgModule({
@@ -4635,14 +4720,15 @@ import {
 @Component({
   selector: \\"my-component\\",
   template: \`
-    <ng-template #componentTemplate>hello</ng-template>
+    <ng-template #componentTemplate> hello </ng-template>
     <ng-container
       *ngComponentOutlet=\\"
               Component;
               inputs: { hello: 'world', onClick: onClick.bind(this), attributes: attributes, something: something };
               content: myContent;
               \\"
-    ></ng-container>
+    >
+    </ng-container>
   \`,
   styles: [
     \`
@@ -4729,6 +4815,53 @@ export class EventInputAndChangeModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > eventProps 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Output, EventEmitter, Component } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"event-props-component\\",
+  template: \` <button (click)=\\"handleClick()\\">Test</button> \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class EventPropsComponent {
+  @Output() onGetVoid = new EventEmitter<any>();
+  @Output() onEnter = new EventEmitter<any>();
+  @Output() onPass = new EventEmitter<any>();
+
+  handleClick() {
+    if (this.onGetVoid) {
+      this.onGetVoid.emit();
+    }
+
+    if (this.onEnter) {
+      console.log(this.onEnter.emit());
+    }
+
+    if (this.onPass) {
+      this.onPass.emit(\\"test\\");
+    }
+  }
+}
+
+@NgModule({
+  declarations: [EventPropsComponent],
+  imports: [CommonModule],
+  exports: [EventPropsComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class EventPropsComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Javascript Test > expressionState 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -4737,9 +4870,7 @@ import { Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div>{{refToUse}}</div>
-  \`,
+  template: \` <div>{{refToUse}}</div> \`,
   styles: [
     \`
       :host {
@@ -4924,9 +5055,7 @@ import RenderBlockModule from \\"./builder-render-block.raw/angular\\";
 
 @Component({
   selector: \\"render-content\\",
-  template: \`
-    <render-block></render-block>
-  \`,
+  template: \` <render-block></render-block> \`,
   styles: [
     \`
       :host {
@@ -4964,9 +5093,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-import-component\\",
-  template: \`
-    <div>Testing which imports get excluded!</div>
-  \`,
+  template: \` <div>Testing which imports get excluded!</div> \`,
   styles: [
     \`
       :host {
@@ -4987,6 +5114,44 @@ export class MyImportComponentModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > layerName 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-layer-name-component\\",
+  template: \`
+    <section>
+      <div class=\\"layer-name\\">
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+      .layer-name {
+        padding: 10px;
+      }
+    \`,
+  ],
+})
+export default class MyLayerNameComponent {}
+
+@NgModule({
+  declarations: [MyLayerNameComponent],
+  imports: [CommonModule],
+  exports: [MyLayerNameComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyLayerNameComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -4995,9 +5160,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"multiple-on-update\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5033,9 +5196,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"multiple-on-update-with-deps\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5084,9 +5245,7 @@ import { Component, ViewChild, ElementRef, Renderer2 } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input #elRef0 />
-  \`,
+  template: \` <input #elRef0 /> \`,
   styles: [
     \`
       :host {
@@ -5214,17 +5373,15 @@ import { Component, Input } from \\"@angular/core\\";
 @Component({
   selector: \\"nested-show\\",
   template: \`
-    <ng-container *ngIf=\\"conditionA\\">
-      <ng-container *ngIf=\\"!conditionB\\">
-        <div>if condition A and condition B</div>
-      </ng-container>
-      <ng-container *ngIf=\\"!(!conditionB)\\">
-        <div>else-condition-B</div>
-      </ng-container>
-    </ng-container>
-    <ng-container *ngIf=\\"!(conditionA)\\">
-      <div>else-condition-A</div>
-    </ng-container>
+    <ng-container *ngIf=\\"conditionA\\"
+      ><ng-container *ngIf=\\"!conditionB\\"
+        ><div>if condition A and condition B</div></ng-container
+      ><ng-container *ngIf=\\"!(!conditionB)\\"
+        ><div>else-condition-B</div></ng-container
+      ></ng-container
+    ><ng-container *ngIf=\\"!(conditionA)\\"
+      ><div>else-condition-A</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -5257,9 +5414,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"nested-styles\\",
-  template: \`
-    <div class=\\"div\\">Hello world</div>
-  \`,
+  template: \` <div class=\\"div\\">Hello world</div> \`,
   styles: [
     \`
       :host {
@@ -5305,6 +5460,68 @@ export class NestedStylesModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-normalized-layer-names-component\\",
+  template: \`
+    <section>
+      <div>Emoji</div>
+      <div>Dashes</div>
+      <div>CamelCase</div>
+      <div>Special chars</div>
+      <div>Special chars with dashes</div>
+      <div class=\\"css-0\\">Single Number</div>
+      <div class=\\"css-123\\">Multiple Numbers</div>
+      <div class=\\"name-123\\">Chars with numbers at end</div>
+      <div class=\\"name\\">Chars with numbers at start</div>
+      <div class=\\"name-789\\">Numnbers separated by dash</div>
+      <div>Emoji</div>
+      <div data-name=\\"1\\" class=\\"div\\">Number</div>
+    </section>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+      .css-0 {
+        margin: 10px;
+      }
+      .css-123 {
+        padding: 10px;
+      }
+      .name-123 {
+        border: 1px solid;
+      }
+      .name {
+        color: red;
+      }
+      .name-789 {
+        background: blue;
+      }
+      .div {
+        background: blue;
+      }
+    \`,
+  ],
+})
+export default class MyNormalizedLayerNamesComponent {}
+
+@NgModule({
+  declarations: [MyNormalizedLayerNamesComponent],
+  imports: [CommonModule],
+  exports: [MyNormalizedLayerNamesComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyNormalizedLayerNamesComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Javascript Test > onEvent 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -5313,9 +5530,7 @@ import { Component, ViewChild, ElementRef } from \\"@angular/core\\";
 
 @Component({
   selector: \\"embed\\",
-  template: \`
-    <div class=\\"builder-embed\\" #elem><div>Test</div></div>
-  \`,
+  template: \` <div class=\\"builder-embed\\" #elem><div>Test</div></div> \`,
   styles: [
     \`
       :host {
@@ -5333,7 +5548,9 @@ export default class Embed {
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
-      this.elem.nativeElement.dispatchEvent(new CustomEvent(\\"initEditingBldr\\"));
+      this.elem?.nativeElement.dispatchEvent(
+        new CustomEvent(\\"initEditingBldr\\")
+      );
     }
   }
 }
@@ -5356,9 +5573,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-init\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5399,9 +5614,7 @@ export const defaultValues = {
 
 @Component({
   selector: \\"on-init\\",
-  template: \`
-    <div>Default name defined by parent {{name}}</div>
-  \`,
+  template: \` <div>Default name defined by parent {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -5439,9 +5652,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-init-plain\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5474,9 +5685,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"comp\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5515,9 +5724,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"comp\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5563,9 +5770,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-update\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5600,9 +5805,7 @@ import { Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-update-with-deps\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5696,9 +5899,7 @@ export function run(value) {}
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5749,6 +5950,44 @@ export default class MyBasicComponent {
   bootstrap: [SomeOtherComponent],
 })
 export class MyBasicComponentModule {}
+"
+`;
+
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > prettierInline 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"prettier-inline\\",
+  template: \`
+    <div>
+      <span class=\\"dolorum atque aspernatur\\"
+        >Est molestiae sunt facilis qui rem.</span
+      >
+      <div class=\\"voluptatem architecto at\\">
+        Architecto rerum architecto incidunt sint.
+      </div>
+    </div>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class PrettierInline {}
+
+@NgModule({
+  declarations: [PrettierInline],
+  imports: [CommonModule],
+  exports: [PrettierInline],
+  bootstrap: [SomeOtherComponent],
+})
+export class PrettierInlineModule {}
 "
 `;
 
@@ -5864,9 +6103,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-update\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -5935,45 +6172,44 @@ import RenderRepeatedBlockModule from \\"./render-repeated-block.lite/angular\\"
   selector: \\"render-block\\",
   template: \`
     <ng-template #rendercomponenttagTemplate></ng-template>
-    <ng-container *ngIf=\\"shouldWrap\\">
-      <ng-container *ngIf=\\"isEmptyHtmlElement(tag)\\">
-        <ng-container
+    <ng-container *ngIf=\\"shouldWrap\\"
+      ><ng-container *ngIf=\\"isEmptyHtmlElement(tag)\\"
+        ><ng-container
           *ngComponentOutlet=\\"
               tag;
               inputs: { attributes: attributes, actions: actions };
               content: myContent;
               \\"
-        ></ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && repeatItemData\\">
-        <ng-container
-          *ngFor=\\"let data of repeatItemData; index as index; trackBy: trackByData0\\"
         >
-          <render-repeated-block
+        </ng-container
+      ></ng-container>
+      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && repeatItemData\\"
+        ><ng-container
+          *ngFor=\\"let data of repeatItemData; index as index; trackBy: trackByData0\\"
+          ><render-repeated-block
             [repeatContext]=\\"data.context\\"
             [block]=\\"data.block\\"
-          ></render-repeated-block>
-        </ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && !repeatItemData\\">
-        <ng-container
+          ></render-repeated-block></ng-container
+      ></ng-container>
+      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && !repeatItemData\\"
+        ><ng-container
           *ngComponentOutlet=\\"
               tag;
               inputs: { attributes: attributes, actions: actions };
               content: myContent;
               \\"
-        ></ng-container>
-      </ng-container>
-    </ng-container>
-    <ng-container *ngIf=\\"!(shouldWrap)\\">
-      <ng-container
+        >
+        </ng-container></ng-container></ng-container
+    ><ng-container *ngIf=\\"!(shouldWrap)\\"
+      ><ng-container
         *ngComponentOutlet=\\"
               renderComponentTag;
               inputs: { renderComponentProps: renderComponentProps };
               content: myContent;
               \\"
-      ></ng-container>
-    </ng-container>
+      >
+      </ng-container
+    ></ng-container>
   \`,
   styles: [
     \`
@@ -6280,20 +6516,19 @@ import {
 @Component({
   selector: \\"button\\",
   template: \`
-    <ng-container>
-      <ng-container *ngIf=\\"link\\">
-        <a
+    <ng-container
+      ><ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
-          {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" #elRef1>{{text}}</button>
-      </ng-container>
-    </ng-container>
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" #elRef1>{{text}}</button></ng-container
+      ></ng-container
+    >
   \`,
   styles: [
     \`
@@ -6388,8 +6623,8 @@ import { Component, Input } from \\"@angular/core\\";
 @Component({
   selector: \\"render-styles\\",
   template: \`
-    <ng-container *ngIf=\\"foo === 'bar'\\"><div>Bar</div></ng-container>
-    <ng-container *ngIf=\\"!(foo === 'bar')\\"><div>Foo</div></ng-container>
+    <ng-container *ngIf=\\"foo === 'bar'\\"><div>Bar</div></ng-container
+    ><ng-container *ngIf=\\"!(foo === 'bar')\\"><div>Foo</div></ng-container>
   \`,
   styles: [
     \`
@@ -6413,6 +6648,42 @@ export class RenderStylesModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > sanitizeInnerHTML 1`] = `
+"/**
+          useMetadata:
+          {\\"angular\\":{\\"sanitizeInnerHTML\\":true}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-component\\",
+  template: \` <div [innerHTML]=\\"html\\"></div> \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class MyComponent {
+  @Input() html;
+}
+
+@NgModule({
+  declarations: [MyComponent],
+  imports: [CommonModule],
+  exports: [MyComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Javascript Test > self-referencing component 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -6424,9 +6695,9 @@ import { Component, Input } from \\"@angular/core\\";
   template: \`
     <div>
       {{name}}
-      <ng-container *ngIf=\\"name === 'Batman'\\">
-        <my-component name=\\"Bruce Wayne\\"></my-component>
-      </ng-container>
+      <ng-container *ngIf=\\"name === 'Batman'\\"
+        ><my-component name=\\"Bruce Wayne\\"></my-component
+      ></ng-container>
     </div>
   \`,
   styles: [
@@ -6463,9 +6734,11 @@ import { Component, Input } from \\"@angular/core\\";
     <div>
       {{name}}
       <ng-content></ng-content>
-      <ng-container *ngIf=\\"name === 'Batman'\\">
-        <my-component name=\\"Bruce\\"><div>Wayne</div></my-component>
-      </ng-container>
+      <ng-container *ngIf=\\"name === 'Batman'\\"
+        ><my-component name=\\"Bruce\\"
+          ><div>Wayne</div></my-component
+        ></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -6498,9 +6771,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"set-state\\",
-  template: \`
-    <div><button (click)=\\"someFn()\\">Click me</button></div>
-  \`,
+  template: \` <div><button (click)=\\"someFn()\\">Click me</button></div> \`,
   styles: [
     \`
       :host {
@@ -6536,51 +6807,54 @@ import { Component, Input } from \\"@angular/core\\";
   selector: \\"show-with-other-values\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"conditionA\\">Content0</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">Content0</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
       <ng-container *ngIf=\\"conditionA\\">ContentA</ng-container>
-      <ng-container *ngIf=\\"conditionA\\"></ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentB</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">{{undefined}}</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentB</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"></ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">ContentB</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">{{undefined}}</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentB</ng-container>
       <ng-container *ngIf=\\"conditionA\\">ContentC</ng-container>
-      <ng-container *ngIf=\\"conditionA\\"></ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentC</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"></ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentC</ng-container>
       <ng-container *ngIf=\\"conditionA\\">ContentD</ng-container>
-      <ng-container *ngIf=\\"conditionA\\"></ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentD</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentE</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">hello</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentE</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentF</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">123</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentF</ng-container>
-      <ng-container *ngIf=\\"conditionA === 'Default'\\">4mb</ng-container>
-      <ng-container *ngIf=\\"!(conditionA === 'Default')\\">
-        <ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container>
-        <ng-container *ngIf=\\"!(conditionB === 'Complete')\\">9mb</ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"conditionA === 'Default'\\">
-        <ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container>
-        <ng-container *ngIf=\\"!(conditionB === 'Complete')\\">9mb</ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!(conditionA === 'Default')\\">4mb</ng-container>
-      <ng-container *ngIf=\\"conditionA === 'Default'\\">
-        <ng-container *ngIf=\\"conditionB === 'Complete'\\">
-          <div>complete</div>
-        </ng-container>
-        <ng-container *ngIf=\\"!(conditionB === 'Complete')\\">9mb</ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!(conditionA === 'Default')\\">
-        <ng-container *ngIf=\\"conditionC === 'Complete'\\">dff</ng-container>
-        <ng-container *ngIf=\\"!(conditionC === 'Complete')\\">
-          <div>complete else</div>
-        </ng-container>
-      </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"></ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentD</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">ContentE</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">hello</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentE</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">ContentF</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">123</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentF</ng-container>
+      <ng-container *ngIf=\\"conditionA === 'Default'\\">4mb</ng-container
+      ><ng-container *ngIf=\\"!(conditionA === 'Default')\\"
+        ><ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container
+        ><ng-container *ngIf=\\"!(conditionB === 'Complete')\\"
+          >9mb</ng-container
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"conditionA === 'Default'\\"
+        ><ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container
+        ><ng-container *ngIf=\\"!(conditionB === 'Complete')\\"
+          >9mb</ng-container
+        ></ng-container
+      ><ng-container *ngIf=\\"!(conditionA === 'Default')\\">4mb</ng-container>
+      <ng-container *ngIf=\\"conditionA === 'Default'\\"
+        ><ng-container *ngIf=\\"conditionB === 'Complete'\\"
+          ><div>complete</div></ng-container
+        ><ng-container *ngIf=\\"!(conditionB === 'Complete')\\"
+          >9mb</ng-container
+        ></ng-container
+      ><ng-container *ngIf=\\"!(conditionA === 'Default')\\"
+        ><ng-container *ngIf=\\"conditionC === 'Complete'\\">dff</ng-container
+        ><ng-container *ngIf=\\"!(conditionC === 'Complete')\\"
+          ><div>complete else</div></ng-container
+        ></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -6616,16 +6890,14 @@ import { Component, Input } from \\"@angular/core\\";
 @Component({
   selector: \\"nested-show\\",
   template: \`
-    <ng-container *ngIf=\\"conditionA\\">
-      <ng-container
+    <ng-container *ngIf=\\"conditionA\\"
+      ><ng-container
         *ngFor=\\"let item of items; index as idx; trackBy: trackByItem0\\"
-      >
-        <div>{{item}}</div>
-      </ng-container>
-    </ng-container>
-    <ng-container *ngIf=\\"!(conditionA)\\">
-      <div>else-condition-A</div>
-    </ng-container>
+        ><div>{{item}}</div></ng-container
+      ></ng-container
+    ><ng-container *ngIf=\\"!(conditionA)\\"
+      ><div>else-condition-A</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -6664,15 +6936,15 @@ import { Component, Input } from \\"@angular/core\\";
   selector: \\"show-with-other-values\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"conditionA\\">ContentA</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentB</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentC</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentD</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentE</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentF</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentA </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentB </ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentC </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentD </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentE </ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentF </ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
     </div>
   \`,
   styles: [
@@ -6706,10 +6978,10 @@ import { Component, Input } from \\"@angular/core\\";
 @Component({
   selector: \\"show-root-text\\",
   template: \`
-    <ng-container *ngIf=\\"conditionA\\">ContentA</ng-container>
-    <ng-container *ngIf=\\"!(conditionA)\\">
-      <div>else-condition-A</div>
-    </ng-container>
+    <ng-container *ngIf=\\"conditionA\\"> ContentA </ng-container
+    ><ng-container *ngIf=\\"!(conditionA)\\"
+      ><div>else-condition-A</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -6733,6 +7005,87 @@ export class ShowRootTextModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > signals 1`] = `
+"/**
+          useMetadata:
+          {\\"angular\\":{\\"signals\\":{\\"writeable\\":[\\"disabled\\"],\\"required\\":[\\"label\\"]}}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import {
+  Output,
+  EventEmitter,
+  Component,
+  ViewChild,
+  ElementRef,
+  Input,
+} from \\"@angular/core\\";
+
+const defaultProps: any = { testInput: \\"Test\\", label: \\"Bla\\" };
+
+@Component({
+  selector: \\"signals-test-component\\",
+  template: \`
+    <button
+      [attr.aria-label]=\\"label\\"
+      #buttonRef
+      [attr.disabled]=\\"disabled\\"
+      (click)=\\"handleOutput()\\"
+    >
+      {{testInput}}
+    </button>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class SignalsTestComponent {
+  @Input() testInput = defaultProps[\\"testInput\\"];
+  @Input() label = defaultProps[\\"label\\"];
+  @Input() disabled;
+  @Output() onTestOutput = new EventEmitter<any>();
+
+  @ViewChild(\\"buttonRef\\") buttonRef;
+
+  _counter = 0;
+  _innerText = \\"a\\";
+  handleOutput() {
+    this._counter++;
+    this._innerText = \\"b\\";
+    console.log(this.testInput, this._counter);
+
+    if (this.onTestOutput) {
+      this.onTestOutput.emit();
+    }
+  }
+
+  ngOnChanges(changes) {
+    if (typeof window !== \\"undefined\\") {
+      console.log(this._counter, this.buttonRef?.nativeElement);
+      this.buttonRef?.nativeElement?.setAttribute(
+        \\"data-counter\\",
+        this._counter.toString()
+      );
+    }
+  }
+}
+
+@NgModule({
+  declarations: [SignalsTestComponent],
+  imports: [CommonModule],
+  exports: [SignalsTestComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class SignalsTestComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Javascript Test > signalsOnUpdate 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -6741,9 +7094,7 @@ import { Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <div class=\\"test div\\">{{id}} {{foo.value.bar.baz}}</div>
-  \`,
+  template: \` <div class=\\"test div\\">{{id}} {{foo.value.bar.baz}}</div> \`,
   styles: [
     \`
       :host {
@@ -6785,9 +7136,7 @@ import { Component, ViewChild, ElementRef, Renderer2 } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input #elRef0 />
-  \`,
+  template: \` <input #elRef0 /> \`,
   styles: [
     \`
       :host {
@@ -6874,9 +7223,7 @@ import {
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input #elRef0 />
-  \`,
+  template: \` <input #elRef0 /> \`,
   styles: [
     \`
       :host {
@@ -6959,9 +7306,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input />
-  \`,
+  template: \` <input /> \`,
   styles: [
     \`
       :host {
@@ -7051,9 +7396,8 @@ import { Component, Input } from \\"@angular/core\\";
     <Comp
       [val]=\\"useObjectWrapper( val
         )\\"
+      >{{val}}</Comp
     >
-      {{val}}
-    </Comp>
   \`,
   styles: [
     \`
@@ -7099,9 +7443,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"string-literal-store\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -7140,9 +7482,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"string-literal-store\\",
-  template: \`
-    <div>{{foo}}</div>
-  \`,
+  template: \` <div>{{foo}}</div> \`,
   styles: [
     \`
       :host {
@@ -7180,17 +7520,15 @@ import { Component } from '@angular/core';
 
 
 
+
 @Component({
   selector: 'string-literal-store',template: \`
 
-      <div>{{'foo-bar'}}</div>
+          <div>{{'foo-bar'}}</div>
 
-      \`,styles: [\`:host { display: contents; }\`]
+          \`,styles: [\`:host { display: contents; }\`]
 })
 export default class StringLiteralStore {
-
-
-
 
 
 
@@ -7323,9 +7661,7 @@ import FooModule from \\"./foo-sub-component.lite/angular\\";
 
 @Component({
   selector: \\"sub-component\\",
-  template: \`
-    <foo></foo>
-  \`,
+  template: \` <foo></foo> \`,
   styles: [
     \`
       :host {
@@ -7408,12 +7744,12 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem0\\">
-        <div>{{item}}</div>
-      </ng-container>
-      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem1\\">
-        <div>{{item}}</div>
-      </ng-container>
+      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem0\\"
+        ><div>{{item}}</div></ng-container
+      >
+      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem1\\"
+        ><div>{{item}}</div></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -7452,9 +7788,7 @@ import { Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"type-dependency\\",
-  template: \`
-    <div>{{foo}}</div>
-  \`,
+  template: \` <div>{{foo}}</div> \`,
   styles: [
     \`
       :host {
@@ -7477,6 +7811,37 @@ export class TypeDependencyModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Javascript Test > typeExternalProps 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"type-external-props\\",
+  template: \` <div>Hello {{name}} !</div> \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class TypeExternalProps {
+  @Input() name;
+}
+
+@NgModule({
+  declarations: [TypeExternalProps],
+  imports: [CommonModule],
+  exports: [TypeExternalProps],
+  bootstrap: [SomeOtherComponent],
+})
+export class TypeExternalPropsModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Javascript Test > typeExternalStore 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -7485,9 +7850,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"type-external-store\\",
-  template: \`
-    <div>Hello {{_name}} !</div>
-  \`,
+  template: \` <div>Hello {{_name}} !</div> \`,
   styles: [
     \`
       :host {
@@ -7518,9 +7881,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"type-getter-store\\",
-  template: \`
-    <div>Hello {{name}} !</div>
-  \`,
+  template: \` <div>Hello {{name}} !</div> \`,
   styles: [
     \`
       :host {
@@ -7561,9 +7922,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <button type=\\"button\\">Button</button>
-  \`,
+  template: \` <button type=\\"button\\">Button</button> \`,
   styles: [
     \`
       :host {
@@ -7598,9 +7957,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <button type=\\"button\\" class=\\"button\\">Button</button>
-  \`,
+  template: \` <button type=\\"button\\" class=\\"button\\">Button</button> \`,
   styles: [
     \`
       :host {
@@ -7638,9 +7995,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <button type=\\"button\\">Button</button>
-  \`,
+  template: \` <button type=\\"button\\">Button</button> \`,
   styles: [
     \`
       :host {
@@ -7753,9 +8108,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"use-target-component\\",
-  template: \`
-    <div>{{name}}</div>
-  \`,
+  template: \` <div>{{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -7801,11 +8154,11 @@ import { register } from \\"swiper/element/bundle\\";
 @Component({
   selector: \\"my-basic-web-component\\",
   template: \`
-    <swiper-container slides-per-view=\\"3\\" navigation=\\"true\\" pagination=\\"true\\">
-      <swiper-slide>Slide 1</swiper-slide>
+    <swiper-container slides-per-view=\\"3\\" navigation=\\"true\\" pagination=\\"true\\"
+      ><swiper-slide>Slide 1</swiper-slide>
       <swiper-slide>Slide 2</swiper-slide>
-      <swiper-slide>Slide 3</swiper-slide>
-    </swiper-container>
+      <swiper-slide>Slide 3</swiper-slide></swiper-container
+    >
   \`,
   styles: [
     \`
@@ -7874,12 +8227,12 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-basic-for-show-component\\",
   template: \`
     <main>
-      <ng-container *ngFor=\\"let person of names; index as i\\">
-        <div>{{i}} : {{person}}</div>
-      </ng-container>
-      <ng-container *ngFor=\\"let person of names\\">
-        <span>{{person}}</span>
-      </ng-container>
+      <ng-container *ngFor=\\"let person of names; index as i\\"
+        ><div>{{i}} : {{person}}</div></ng-container
+      >
+      <ng-container *ngFor=\\"let person of names\\"
+        ><span>{{person}}</span></ng-container
+      >
       <ng-container *ngFor=\\"let _ of names\\"><br /></ng-container>
       <ng-container
         *ngFor=\\"let _ of Array.from({
@@ -7892,29 +8245,26 @@ import { Component } from \\"@angular/core\\";
         *ngFor=\\"let _ of Array.from({
           length: 10
         })\\"
+        ><p>{{index}}</p></ng-container
       >
-        <p>{{index}}</p>
-      </ng-container>
-      <ng-container *ngFor=\\"let person of names; index as index\\">
-        <span>{{person}} {{index}}</span>
-      </ng-container>
+      <ng-container *ngFor=\\"let person of names; index as index\\"
+        ><span>{{person}} {{index}}</span></ng-container
+      >
       <ng-container
         *ngFor=\\"let person of Array.from({
           length: 10
         }); index as count\\"
+        ><span>{{person}} {{count}}</span></ng-container
       >
-        <span>{{person}} {{count}}</span>
-      </ng-container>
-      <ng-container *ngFor=\\"let person of names; index as i\\">
-        <span>{{person}} {{i}}</span>
-      </ng-container>
+      <ng-container *ngFor=\\"let person of names; index as i\\"
+        ><span>{{person}} {{i}}</span></ng-container
+      >
       <ng-container
         *ngFor=\\"let person of Array.from({
           length: 10
         }); index as index\\"
+        ><span>{{person}} {{index}}</span></ng-container
       >
-        <span>{{person}} {{index}}</span>
-      </ng-container>
     </main>
   \`,
   styles: [
@@ -7960,22 +8310,22 @@ export interface Props {
   selector: \\"my-basic-ref-component\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"showInput\\">
-        <ng-container>
-          <input
+      <ng-container *ngIf=\\"showInput\\"
+        ><ng-container
+          ><input
             class=\\"input\\"
             #inputRef
             [attr.value]=\\"name\\"
             (blur)=\\"onBlur()\\"
             (change)=\\"name = $event.target.value\\"
           />
-          <label for=\\"cars\\" #inputNoArgRef>Choose a car:</label>
+          <label for=\\"cars\\" #inputNoArgRef> Choose a car: </label>
           <select name=\\"cars\\" id=\\"cars\\">
             <option value=\\"supra\\">GR Supra</option>
             <option value=\\"86\\">GR 86</option>
-          </select>
-        </ng-container>
-      </ng-container>
+          </select></ng-container
+        ></ng-container
+      >
 
       Hello {{lowerCaseName()}} ! I can run in React, Qwik, Vue, Solid, or Web
       Component!
@@ -8001,7 +8351,7 @@ export default class MyBasicRefComponent {
   name = \\"PatrickJS\\";
   onBlur = function onBlur() {
     // Maintain focus
-    this.inputRef.nativeElement.focus();
+    this.inputRef?.nativeElement.focus();
   };
   lowerCaseName = function lowerCaseName() {
     return this.name.toLowerCase();
@@ -8092,9 +8442,9 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-basic-for-show-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let person of names\\">
-        <ng-container *ngIf=\\"person === name\\">
-          <input
+      <ng-container *ngFor=\\"let person of names\\"
+        ><ng-container *ngIf=\\"person === name\\"
+          ><input
             [attr.value]=\\"name\\"
             (change)=\\"
           name = $event.target.value + ' and ' + person;
@@ -8103,8 +8453,8 @@ import { Component } from \\"@angular/core\\";
 
           Hello {{person}} ! I can run in Qwik, Web Component, React, Vue,
           Solid, or Liquid!
-        </ng-container>
-      </ng-container>
+        </ng-container></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -8145,7 +8495,7 @@ import { Injector, MyService, createInjector } from \\"@dummy/injection-js\\";
       {{myService.method('hello') + name}} Hello! I can run in React, Vue,
       Solid, or Liquid!
 
-      <input (change)=\\"onChange\\" />
+      <input (change)=\\"onChange()\\" />
     </div>
   \`,
   styles: [
@@ -8199,9 +8549,7 @@ export interface Props {
 
 @Component({
   selector: \\"my-basic-on-mount-update-component\\",
-  template: \`
-    <div>Hello {{name}}</div>
-  \`,
+  template: \` <div>Hello {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -8244,9 +8592,7 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-outputs-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -8257,15 +8603,14 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 })
 export default class MyBasicOutputsComponent {
   @Input() message!: any;
-
-  @Output() onMessage = new EventEmitter();
-  @Output() onEvent = new EventEmitter();
+  @Output() onMessageChange = new EventEmitter<any>();
+  @Output() onEvent = new EventEmitter<any>();
 
   name = \\"PatrickJS\\";
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
-      this.onMessage.emit(this.name);
+      this.onMessageChange.emit(this.name);
       this.onEvent.emit(this.message);
     }
   }
@@ -8294,9 +8639,7 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-outputs-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -8307,15 +8650,15 @@ import { Output, EventEmitter, Component, Input } from \\"@angular/core\\";
 })
 export default class MyBasicOutputsComponent {
   @Input() message!: any;
-
-  @Output() onMessage = new EventEmitter();
-  @Output() onEvent = new EventEmitter();
+  @Output() onMessage = new EventEmitter<any>();
+  @Output() onEvent = new EventEmitter<any>();
+  @Output() onMessageChange = new EventEmitter<any>();
 
   name = \\"PatrickJS\\";
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
-      this.onMessage.emit(this.name);
+      this.onMessageChange.emit(this.name);
       this.onEvent.emit(this.message);
     }
   }
@@ -8379,10 +8722,9 @@ import MyBooleanAttributeComponentModule from \\"./basic-boolean-attribute-compo
   selector: \\"my-boolean-attribute\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"children\\">
-        <ng-content></ng-content>
-        {{type}}
-      </ng-container>
+      <ng-container *ngIf=\\"children\\"
+        ><ng-content></ng-content> {{type}}</ng-container
+      >
       <my-boolean-attribute-component
         [toggle]=\\"true\\"
       ></my-boolean-attribute-component>
@@ -8423,6 +8765,7 @@ import { CommonModule } from \\"@angular/common\\";
 import { Component } from \\"@angular/core\\";
 
 import MyBasicOnMountUpdateComponentModule from \\"./basic-onMount-update.raw/angular\\";
+import MyBasicOutputsComponentModule from \\"./basic-outputs.raw/angular\\";
 import MyBasicComponentModule from \\"./basic.raw/angular\\";
 
 @Component({
@@ -8435,6 +8778,11 @@ import MyBasicComponentModule from \\"./basic.raw/angular\\";
           [hi]=\\"name\\"
           [bye]=\\"dev\\"
         ></my-basic-on-mount-update-component>
+        <my-basic-outputs-component
+          message=\\"Test\\"
+          (messageChange)=\\"$event = $event\\"
+          (event)=\\"log('Test')\\"
+        ></my-basic-outputs-component>
       </div>
     </div>
   \`,
@@ -8449,6 +8797,9 @@ import MyBasicComponentModule from \\"./basic.raw/angular\\";
 export default class MyBasicChildComponent {
   name = \\"Steve\\";
   dev = \\"PatrickJS\\";
+  log = function log(message: string) {
+    console.log(message);
+  };
 }
 
 @NgModule({
@@ -8457,6 +8808,7 @@ export default class MyBasicChildComponent {
     CommonModule,
     MyBasicComponentModule,
     MyBasicOnMountUpdateComponentModule,
+    MyBasicOutputsComponentModule,
   ],
   exports: [MyBasicChildComponent],
   bootstrap: [SomeOtherComponent],
@@ -8475,9 +8827,9 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-basic-for-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let person of names\\">
-        <ng-container>
-          <input
+      <ng-container *ngFor=\\"let person of names\\"
+        ><ng-container
+          ><input
             [attr.value]=\\"name\\"
             (change)=\\"
           name = $event.target.value + ' and ' + person;
@@ -8486,8 +8838,8 @@ import { Component } from \\"@angular/core\\";
 
           Hello {{person}} ! I can run in Qwik, Web Component, React, Vue,
           Solid, or Liquid!
-        </ng-container>
-      </ng-container>
+        </ng-container></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -8533,22 +8885,22 @@ export interface Props {
   selector: \\"my-basic-ref-component\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"showInput\\">
-        <ng-container>
-          <input
+      <ng-container *ngIf=\\"showInput\\"
+        ><ng-container
+          ><input
             class=\\"input\\"
             #inputRef
             [attr.value]=\\"name\\"
             (blur)=\\"onBlur()\\"
             (change)=\\"name = $event.target.value\\"
           />
-          <label for=\\"cars\\" #inputNoArgRef>Choose a car:</label>
+          <label for=\\"cars\\" #inputNoArgRef> Choose a car: </label>
           <select name=\\"cars\\" id=\\"cars\\">
             <option value=\\"supra\\">GR Supra</option>
             <option value=\\"86\\">GR 86</option>
-          </select>
-        </ng-container>
-      </ng-container>
+          </select></ng-container
+        ></ng-container
+      >
 
       Hello {{lowerCaseName()}} ! I can run in React, Qwik, Vue, Solid, or Web
       Component!
@@ -8574,7 +8926,7 @@ export default class MyBasicRefComponent {
   name = \\"PatrickJS\\";
   onBlur = function onBlur() {
     // Maintain focus
-    this.inputRef.nativeElement?.focus();
+    this.inputRef?.nativeElement?.focus();
   };
   lowerCaseName = function lowerCaseName() {
     return this.name.toLowerCase();
@@ -8719,18 +9071,17 @@ export interface ButtonProps {
   selector: \\"button\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"link\\">
-        <a
+      <ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
-          {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" #elRef1>{{text}}</button>
-      </ng-container>
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" #elRef1>{{text}}</button></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -8842,9 +9193,11 @@ export interface ColumnProps {
   selector: \\"column\\",
   template: \`
     <div class=\\"builder-columns div\\">
-      <ng-container *ngFor=\\"let column of columns; index as index\\">
-        <div class=\\"builder-column div-2\\">{{column.content}} {{index}}</div>
-      </ng-container>
+      <ng-container *ngFor=\\"let column of columns; index as index\\"
+        ><div class=\\"builder-column div-2\\">
+          {{column.content}} {{index}}
+        </div></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -8936,7 +9289,9 @@ import { JSX } from \\"../../../../jsx-runtime\\";
     \`,
   ],
 })
-export default class ContentSlotCode {}
+export default class ContentSlotCode {
+  @Input() slotTesting!: Props[\\"slotTesting\\"];
+}
 
 @NgModule({
   declarations: [ContentSlotCode],
@@ -8964,7 +9319,7 @@ import {
 type Props = {
   [key: string]: string | JSX.Element;
 };
-const defaultProps = {
+const defaultProps: any = {
   content: \\"\\",
   slotReference: undefined,
   slotContent: undefined,
@@ -8975,21 +9330,20 @@ import { JSX } from \\"../../../../jsx-runtime\\";
 @Component({
   selector: \\"content-slot-jsx-code\\",
   template: \`
-    <ng-container *ngIf=\\"slotReference\\">
-      <div
+    <ng-container *ngIf=\\"slotReference\\"
+      ><div
         [attr.name]=\\"slotContent ? 'name1' : 'name2'\\"
         [attr.title]=\\"slotContent ? 'title1' : 'title2'\\"
         (click)=\\"show()\\"
         [class]=\\"cls\\"
         #elRef0
       >
-        <ng-container *ngIf=\\"showContent && slotContent\\">
-          <ng-content select=\\"[content]\\">{{content}}</ng-content>
-        </ng-container>
+        <ng-container *ngIf=\\"showContent && slotContent\\"
+          ><ng-content select=\\"[content]\\">{{content}}</ng-content></ng-container
+        >
         <div><hr /></div>
-        <div><ng-content></ng-content></div>
-      </div>
-    </ng-container>
+        <div><ng-content></ng-content></div></div
+    ></ng-container>
   \`,
   styles: [
     \`
@@ -9000,6 +9354,9 @@ import { JSX } from \\"../../../../jsx-runtime\\";
   ],
 })
 export default class ContentSlotJsxCode {
+  @Input() slotContent: Props[\\"slotContent\\"] = defaultProps[\\"slotContent\\"];
+  @Input() slotReference: Props[\\"slotReference\\"] =
+    defaultProps[\\"slotReference\\"];
   @Input() attributes!: Props[\\"attributes\\"];
   @Input() content: Props[\\"content\\"] = defaultProps[\\"content\\"];
 
@@ -9079,6 +9436,7 @@ exports[`Angular with Import Mapper Tests > jsx > Typescript Test > CustomCode 1
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 export interface CustomCodeProps {
   code: string;
@@ -9091,7 +9449,7 @@ export interface CustomCodeProps {
     <div
       #elem
       [class]=\\"'builder-custom-code' + (replaceNodes ? ' replace-nodes' : '')\\"
-      [innerHTML]=\\"code\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(code)\\"
     ></div>
   \`,
   styles: [
@@ -9112,9 +9470,9 @@ export default class CustomCode {
   scriptsRun = [];
   findAndRunScripts() {
     // TODO: Move this function to standalone one in '@builder.io/utils'
-    if (this.elem.nativeElement && typeof window !== \\"undefined\\") {
+    if (this.elem?.nativeElement && typeof window !== \\"undefined\\") {
       /** @type {HTMLScriptElement[]} */
-      const scripts = this.elem.nativeElement.getElementsByTagName(\\"script\\");
+      const scripts = this.elem?.nativeElement.getElementsByTagName(\\"script\\");
 
       for (let i = 0; i < scripts.length; i++) {
         const script = scripts[i];
@@ -9151,6 +9509,8 @@ export default class CustomCode {
       }
     }
   }
+
+  constructor(protected sanitizer: DomSanitizer) {}
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
@@ -9174,6 +9534,7 @@ exports[`Angular with Import Mapper Tests > jsx > Typescript Test > Embed 1`] = 
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, ViewChild, ElementRef, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 export interface CustomCodeProps {
   code: string;
@@ -9186,7 +9547,7 @@ export interface CustomCodeProps {
     <div
       #elem
       [class]=\\"'builder-custom-code' + (replaceNodes ? ' replace-nodes' : '')\\"
-      [innerHTML]=\\"code\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(code)\\"
     ></div>
   \`,
   styles: [
@@ -9207,9 +9568,9 @@ export default class CustomCode {
   scriptsRun = [];
   findAndRunScripts() {
     // TODO: Move this function to standalone one in '@builder.io/utils'
-    if (this.elem.nativeElement && typeof window !== \\"undefined\\") {
+    if (this.elem?.nativeElement && typeof window !== \\"undefined\\") {
       /** @type {HTMLScriptElement[]} */
-      const scripts = this.elem.nativeElement.getElementsByTagName(\\"script\\");
+      const scripts = this.elem?.nativeElement.getElementsByTagName(\\"script\\");
 
       for (let i = 0; i < scripts.length; i++) {
         const script = scripts[i];
@@ -9246,6 +9607,8 @@ export default class CustomCode {
       }
     }
   }
+
+  constructor(protected sanitizer: DomSanitizer) {}
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
@@ -9321,37 +9684,35 @@ import {
       (submit)=\\"onSubmit($event)\\"
       #elRef0
     >
-      <ng-container *ngIf=\\"builderBlock && builderBlock.children\\">
-        <ng-container
+      <ng-container *ngIf=\\"builderBlock && builderBlock.children\\"
+        ><ng-container
           *ngFor=\\"let block of builderBlock?.children; index as index; trackBy: trackByBlock0\\"
-        >
-          <builder-block-component
+          ><builder-block-component
             [block]=\\"block\\"
             [index]=\\"index\\"
-          ></builder-block-component>
-        </ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"submissionState === 'error'\\">
-        <builder-blocks
+          ></builder-block-component></ng-container
+      ></ng-container>
+      <ng-container *ngIf=\\"submissionState === 'error'\\"
+        ><builder-blocks
           dataPath=\\"errorMessage\\"
           [blocks]=\\"errorMessage!\\"
-        ></builder-blocks>
-      </ng-container>
-      <ng-container *ngIf=\\"submissionState === 'sending'\\">
-        <builder-blocks
+        ></builder-blocks
+      ></ng-container>
+      <ng-container *ngIf=\\"submissionState === 'sending'\\"
+        ><builder-blocks
           dataPath=\\"sendingMessage\\"
           [blocks]=\\"sendingMessage!\\"
-        ></builder-blocks>
-      </ng-container>
+        ></builder-blocks
+      ></ng-container>
       <ng-container *ngIf=\\"submissionState === 'error' && responseData\\">
         <pre class=\\"builder-form-error-text pre\\">{{responseData | json}}</pre>
       </ng-container>
-      <ng-container *ngIf=\\"submissionState === 'success'\\">
-        <builder-blocks
+      <ng-container *ngIf=\\"submissionState === 'success'\\"
+        ><builder-blocks
           dataPath=\\"successMessage\\"
           [blocks]=\\"successMessage!\\"
-        ></builder-blocks>
-      </ng-container>
+        ></builder-blocks
+      ></ng-container>
     </form>
   \`,
   styles: [
@@ -9390,7 +9751,6 @@ export default class FormComponent {
   @Input() successMessage!: FormProps[\\"successMessage\\"];
 
   @ViewChild(\\"formRef\\") formRef!: ElementRef;
-
   @ViewChild(\\"elRef0\\") elRef0!: ElementRef;
 
   _listenerFns = new Map<string, () => void>();
@@ -9509,8 +9869,8 @@ export default class FormComponent {
         },
       });
 
-      if (this.formRef.nativeElement) {
-        this.formRef.nativeElement.dispatchEvent(presubmitEvent);
+      if (this.formRef?.nativeElement) {
+        this.formRef?.nativeElement.dispatchEvent(presubmitEvent);
 
         if (presubmitEvent.defaultPrevented) {
           return;
@@ -9568,8 +9928,8 @@ export default class FormComponent {
               },
             });
 
-            if (this.formRef.nativeElement) {
-              this.formRef.nativeElement.dispatchEvent(submitSuccessEvent);
+            if (this.formRef?.nativeElement) {
+              this.formRef?.nativeElement.dispatchEvent(submitSuccessEvent);
 
               if (submitSuccessEvent.defaultPrevented) {
                 return;
@@ -9577,19 +9937,19 @@ export default class FormComponent {
               /* TODO: option to turn this on/off? */
 
               if (this.resetFormOnSubmit !== false) {
-                this.formRef.nativeElement.reset();
+                this.formRef?.nativeElement.reset();
               }
             }
             /* TODO: client side route event first that can be preventDefaulted */
 
             if (this.successUrl) {
-              if (this.formRef.nativeElement) {
+              if (this.formRef?.nativeElement) {
                 const event = new CustomEvent(\\"route\\", {
                   detail: {
                     url: this.successUrl,
                   },
                 });
-                this.formRef.nativeElement.dispatchEvent(event);
+                this.formRef?.nativeElement.dispatchEvent(event);
 
                 if (!event.defaultPrevented) {
                   location.href = this.successUrl;
@@ -9607,8 +9967,8 @@ export default class FormComponent {
             },
           });
 
-          if (this.formRef.nativeElement) {
-            this.formRef.nativeElement.dispatchEvent(submitErrorEvent);
+          if (this.formRef?.nativeElement) {
+            this.formRef?.nativeElement.dispatchEvent(submitErrorEvent);
 
             if (submitErrorEvent.defaultPrevented) {
               return;
@@ -9712,9 +10072,9 @@ export interface ImageProps {
   selector: \\"image\\",
   template: \`
     <div>
-      <picture #pictureRef>
-        <ng-container *ngIf=\\"!useLazyLoading() || load\\">
-          <img
+      <picture #pictureRef
+        ><ng-container *ngIf=\\"!useLazyLoading() || load\\"
+          ><img
             [attr.alt]=\\"altText\\"
             [attr.aria-role]=\\"altText ? 'presentation' : undefined\\"
             [class]=\\"'builder-image' + (_class ? ' ' + _class : '') + ' img'\\"
@@ -9722,10 +10082,9 @@ export interface ImageProps {
             (load)=\\"setLoaded()\\"
             [attr.srcset]=\\"srcset\\"
             [attr.sizes]=\\"sizes\\"
-          />
-        </ng-container>
-        <source [attr.srcset]=\\"srcset\\" />
-      </picture>
+        /></ng-container>
+        <source [attr.srcset]=\\"srcset\\"
+      /></picture>
       <ng-content></ng-content>
     </div>
   \`,
@@ -9774,8 +10133,8 @@ export default class Image {
       if (this.useLazyLoading()) {
         // throttled scroll capture listener
         const listener = () => {
-          if (this.pictureRef.nativeElement) {
-            const rect = this.pictureRef.nativeElement.getBoundingClientRect();
+          if (this.pictureRef?.nativeElement) {
+            const rect = this.pictureRef?.nativeElement.getBoundingClientRect();
             const buffer = window.innerHeight / 2;
 
             if (rect.top < window.innerHeight + buffer) {
@@ -9823,11 +10182,10 @@ import { Component } from \\"@angular/core\\";
   selector: \\"img-state-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let item of images; index as itemIndex\\">
-        <ng-container>
-          <img class=\\"custom-class\\" [attr.src]=\\"item\\" />
-        </ng-container>
-      </ng-container>
+      <ng-container *ngFor=\\"let item of images; index as itemIndex\\"
+        ><ng-container
+          ><img class=\\"custom-class\\" [attr.src]=\\"item\\" /></ng-container
+      ></ng-container>
     </div>
   \`,
   styles: [
@@ -10190,6 +10548,7 @@ exports[`Angular with Import Mapper Tests > jsx > Typescript Test > RawText 1`] 
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 export interface RawTextProps {
   attributes?: any;
@@ -10201,7 +10560,7 @@ export interface RawTextProps {
   template: \`
     <span
       [class]=\\"attributes?.class || attributes?.className\\"
-      [innerHTML]=\\"text || ''\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(text || '')\\"
     ></span>
   \`,
   styles: [
@@ -10215,6 +10574,8 @@ export interface RawTextProps {
 export default class RawText {
   @Input() attributes!: RawTextProps[\\"attributes\\"];
   @Input() text!: RawTextProps[\\"text\\"];
+
+  constructor(protected sanitizer: DomSanitizer) {}
 }
 
 @NgModule({
@@ -10355,18 +10716,16 @@ export interface SectionProps {
 @Component({
   selector: \\"section-state-component\\",
   template: \`
-    <ng-container *ngIf=\\"max\\">
-      <ng-container *ngFor=\\"let item of items\\">
-        <section
+    <ng-container *ngIf=\\"max\\"
+      ><ng-container *ngFor=\\"let item of items\\"
+        ><section
           [ngStyle]=\\"{
           maxWidth: item + max
         }\\"
           #elRef0
         >
-          <ng-content></ng-content>
-        </section>
-      </ng-container>
-    </ng-container>
+          <ng-content></ng-content></section></ng-container
+    ></ng-container>
   \`,
   styles: [
     \`
@@ -10479,11 +10838,11 @@ import { Builder } from \\"@builder.io/sdk\\";
       [attr.name]=\\"name\\"
       #elRef0
     >
-      <ng-container *ngFor=\\"let option of options; index as index\\">
-        <option [attr.value]=\\"option.value\\" [attr.data-index]=\\"index\\">
+      <ng-container *ngFor=\\"let option of options; index as index\\"
+        ><option [attr.value]=\\"option.value\\" [attr.data-index]=\\"index\\">
           {{option.name || option.value}}
-        </option>
-      </ng-container>
+        </option></ng-container
+      >
     </select>
   \`,
   styles: [
@@ -10617,9 +10976,9 @@ import ContentSlotCodeModule from \\"./content-slot-jsx.raw/angular\\";
   selector: \\"slot-code\\",
   template: \`
     <div>
-      <content-slot-code>
-        <ng-content><div>Hello</div></ng-content>
-      </content-slot-code>
+      <content-slot-code
+        ><ng-content><div>Hello</div></ng-content></content-slot-code
+      >
     </div>
   \`,
   styles: [
@@ -10739,8 +11098,8 @@ import { kebabCase, snakeCase } from \\"lodash\\";
   template: \`
     <div [attr.data-user]=\\"name\\">
       <button (click)=\\"showReviewPrompt = true\\">Write a review</button>
-      <ng-container *ngIf=\\"showReviewPrompt || 'asdf'\\">
-        <input placeholder=\\"Email\\" />
+      <ng-container *ngIf=\\"showReviewPrompt || 'asdf'\\"
+        ><input placeholder=\\"Email\\" />
         <input placeholder=\\"Title\\" class=\\"input\\" />
         <textarea
           placeholder=\\"How was your experience?\\"
@@ -10754,20 +11113,19 @@ import { kebabCase, snakeCase } from \\"lodash\\";
         \\"
         >
           Submit
-        </button>
-      </ng-container>
+        </button></ng-container
+      >
       <ng-container
         *ngFor=\\"let review of reviews; index as index; trackBy: trackByReview0\\"
-      >
-        <div class=\\"review\\">
+        ><div class=\\"review\\">
           <img class=\\"img\\" [attr.src]=\\"review.avatar\\" />
           <div [class]=\\"showReviewPrompt ? 'bg-primary' : 'bg-secondary'\\">
             <div>N: {{index}}</div>
             <div>{{review.author}}</div>
             <div>{{review.reviewMessage}}</div>
           </div>
-        </div>
-      </ng-container>
+        </div></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -10851,9 +11209,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"string-literal-store\\",
-  template: \`
-    <ng-container>{{foo}}</ng-container>
-  \`,
+  template: \` <ng-container>{{foo}}</ng-container> \`,
   styles: [
     \`
       :host {
@@ -10885,9 +11241,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <ng-container>{{foo(errors)}}</ng-container>
-  \`,
+  template: \` <ng-container>{{foo(errors)}}</ng-container> \`,
   styles: [
     \`
       :host {
@@ -10921,9 +11275,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <ng-container>{{bar()}}</ng-container>
-  \`,
+  template: \` <ng-container>{{bar()}}</ng-container> \`,
   styles: [
     \`
       :host {
@@ -10969,9 +11321,7 @@ export interface ButtonProps {
 
 @Component({
   selector: \\"submit-button\\",
-  template: \`
-    <button type=\\"submit\\" #elRef0>{{text}}</button>
-  \`,
+  template: \` <button type=\\"submit\\" #elRef0>{{text}}</button> \`,
   styles: [
     \`
       :host {
@@ -11052,6 +11402,7 @@ exports[`Angular with Import Mapper Tests > jsx > Typescript Test > Text 1`] = `
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component, Input } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 export interface TextProps {
   attributes?: any;
@@ -11071,7 +11422,7 @@ import { Builder } from \\"@builder.io/sdk\\";
       [attr.data-name]=\\"{
           test: name || 'any name'
         }\\"
-      [innerHTML]=\\"text || content || name || '<p class=&quot;text-lg&quot;>my name</p>'\\"
+      [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(text || content || name || '<p class=&quot;text-lg&quot;>my name</p>')\\"
     ></div>
   \`,
   styles: [
@@ -11087,6 +11438,8 @@ export default class Text {
   @Input() content!: TextProps[\\"content\\"];
 
   name = \\"Decadef20\\";
+
+  constructor(protected sanitizer: DomSanitizer) {}
 }
 
 @NgModule({
@@ -11226,9 +11579,7 @@ type MyStore = {
 
 @Component({
   selector: \\"use-value-and-fn-from-store\\",
-  template: \`
-    <div>Test</div>
-  \`,
+  template: \` <div>Test</div> \`,
   styles: [
     \`
       :host {
@@ -11238,7 +11589,7 @@ type MyStore = {
   ],
 })
 export default class UseValueAndFnFromStore {
-  @Output() onChange = new EventEmitter();
+  @Output() onChange = new EventEmitter<any>();
 
   _id: MyStore[\\"_id\\"] = \\"abc\\";
   _active: MyStore[\\"_active\\"] = false;
@@ -11562,9 +11913,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div>Hello {{name}}</div>
-  \`,
+  template: \` <div>Hello {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -11605,24 +11954,21 @@ import { Component } from \\"@angular/core\\";
     <div>
       <ng-container
         *ngFor=\\"let option of ['a', 'b', 'c']; trackBy: trackByOption0\\"
+        ><ng-container
+          ><div>{{option}}</div></ng-container
+        ></ng-container
       >
-        <ng-container>
-          <div>{{option}}</div>
-        </ng-container>
-      </ng-container>
       <ng-container
         *ngFor=\\"let option of ['a', 'b', 'c']; trackBy: trackByOption1\\"
+        ><ng-container
+          ><div>{{option}}</div></ng-container
+        ></ng-container
       >
-        <ng-container>
-          <div>{{option}}</div>
-        </ng-container>
-      </ng-container>
       <select>
         <ng-container
           *ngFor=\\"let option of ['d', 'e', 'f']; trackBy: trackByOption2\\"
+          ><option [attr.value]=\\"option\\">{{option}}</option></ng-container
         >
-          <option [attr.value]=\\"option\\">{{option}}</option>
-        </ng-container>
       </select>
     </div>
   \`,
@@ -11680,7 +12026,8 @@ import {
               inputs: {  };
               content: myContent;
               \\"
-    ></ng-container>
+    >
+    </ng-container>
   \`,
   styles: [
     \`
@@ -11839,9 +12186,7 @@ import { Component, SimpleChanges } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-on-update-return-component\\",
-  template: \`
-    <div>Hello! {{name}}</div>
-  \`,
+  template: \` <div>Hello! {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -11896,9 +12241,7 @@ import { Component, ViewChild, ElementRef } from \\"@angular/core\\";
 
 @Component({
   selector: \\"basic-ref-attribute-passing-component\\",
-  template: \`
-    <button #buttonRef #_root>Attribute Passing</button>
-  \`,
+  template: \` <button #buttonRef #_root>Attribute Passing</button> \`,
   styles: [
     \`
       :host {
@@ -11922,9 +12265,9 @@ export default class BasicRefAttributePassingComponent {
   ) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -11948,6 +12291,12 @@ export default class BasicRefAttributePassingComponent {
           }
         }
       }
+    }
+  }
+
+  ngOnInit() {
+    if (typeof window !== \\"undefined\\") {
+      console.log(\\"onMount\\");
     }
   }
 
@@ -11983,9 +12332,7 @@ import { Component, ViewChild, ElementRef } from \\"@angular/core\\";
 
 @Component({
   selector: \\"basic-ref-attribute-passing-custom-ref-component\\",
-  template: \`
-    <div><button #buttonRef>Attribute Passing</button></div>
-  \`,
+  template: \` <div><button #buttonRef>Attribute Passing</button></div> \`,
   styles: [
     \`
       :host {
@@ -12008,9 +12355,9 @@ export default class BasicRefAttributePassingCustomRefComponent {
   ) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -12053,6 +12400,43 @@ export default class BasicRefAttributePassingCustomRefComponent {
   bootstrap: [SomeOtherComponent],
 })
 export class BasicRefAttributePassingCustomRefComponentModule {}
+"
+`;
+
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > changeDetection 1`] = `
+"/**
+          useMetadata:
+          {\\"angular\\":{\\"changeDetection\\":\\"OnPush\\"}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input, ChangeDetectionStrategy } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-component\\",
+  template: \` <div>{{count}}</div> \`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class MyComponent {
+  @Input() count!: any;
+}
+
+@NgModule({
+  declarations: [MyComponent],
+  imports: [CommonModule],
+  exports: [MyComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyComponentModule {}
 "
 `;
 
@@ -12255,6 +12639,54 @@ export class MyBasicComponentModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input } from \\"@angular/core\\";
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+@Component({
+  selector: \\"my-basic-component\\",
+  template: \`
+    <div [class]=\\"className\\">
+      <ng-content></ng-content>
+      {{type}} Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class MyBasicComponent {
+  @Input() className!: Props[\\"className\\"];
+  @Input() type!: Props[\\"type\\"];
+}
+
+@NgModule({
+  declarations: [MyBasicComponent],
+  imports: [CommonModule],
+  exports: [MyBasicComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyBasicComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Typescript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -12268,9 +12700,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"complex-meta-raw\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -12307,9 +12737,9 @@ import Context2 from \\"@dummy/2\\";
 @Component({
   selector: \\"component-with-context\\",
   template: \`
-    <ng-container>
-      <ng-container>{{foo.value}}</ng-container>
-    </ng-container>
+    <ng-container
+      ><ng-container>{{foo.value}}</ng-container></ng-container
+    >
   \`,
   styles: [
     \`
@@ -12351,10 +12781,10 @@ import Context2 from \\"@dummy/2\\";
 @Component({
   selector: \\"component-with-context\\",
   template: \`
-    <ng-container>
-      <ng-container>{{foo.value}}</ng-container>
-      <div>other</div>
-    </ng-container>
+    <ng-container
+      ><ng-container>{{foo.value}}</ng-container>
+      <div>other</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -12390,9 +12820,7 @@ import BuilderContext from \\"@dummy/context.lite\\";
 
 @Component({
   selector: \\"render-content\\",
-  template: \`
-    <div>setting context</div>
-  \`,
+  template: \` <div>setting context</div> \`,
   styles: [
     \`
       :host {
@@ -12429,9 +12857,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"not-my-component\\",
-  template: \`
-    <span>My selector shouldn't be my-component!</span>
-  \`,
+  template: \` <span>My selector shouldn't be my-component!</span> \`,
   styles: [
     \`
       :host {
@@ -12476,7 +12902,7 @@ export interface ButtonProps {
   openLinkInNewTab?: boolean;
   onClick?: () => void;
 }
-const defaultProps = {
+const defaultProps: any = {
   text: \\"default text\\",
   link: \\"https://builder.io/\\",
   openLinkInNewTab: false,
@@ -12489,20 +12915,19 @@ const defaultProps = {
   selector: \\"button\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"link\\">
-        <a
+      <ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
-          {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" (click)=\\"this.onClick.emit()\\" #elRef1>
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" (click)=\\"this.onClick.emit()\\" #elRef1>
           {{buttonText}}
-        </button>
-      </ng-container>
+        </button></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -12520,8 +12945,7 @@ export default class Button {
     defaultProps[\\"openLinkInNewTab\\"];
   @Input() text: ButtonProps[\\"text\\"] = defaultProps[\\"text\\"];
   @Input() buttonText!: ButtonProps[\\"buttonText\\"];
-
-  @Output() onClick = new EventEmitter();
+  @Output() onClick = new EventEmitter<any>();
 
   @ViewChild(\\"elRef0\\") elRef0!: ElementRef;
   @ViewChild(\\"elRef1\\") elRef1!: ElementRef;
@@ -12615,7 +13039,7 @@ export interface ButtonProps {
   openLinkInNewTab?: boolean;
   onClick: () => void;
 }
-const defaultProps = {
+const defaultProps: any = {
   text: \\"default text\\",
   link: \\"https://builder.io/\\",
   openLinkInNewTab: false,
@@ -12626,20 +13050,19 @@ const defaultProps = {
   selector: \\"button\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"link\\">
-        <a
+      <ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" (click)=\\"this.onClick.emit($event)\\" #elRef1>
           {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" (click)=\\"this.onClick.emit($event)\\" #elRef1>
-          {{text}}
-        </button>
-      </ng-container>
+        </button></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -12656,8 +13079,7 @@ export default class Button {
   @Input() openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"] =
     defaultProps[\\"openLinkInNewTab\\"];
   @Input() text: ButtonProps[\\"text\\"] = defaultProps[\\"text\\"];
-
-  @Output() onClick = new EventEmitter();
+  @Output() onClick = new EventEmitter<any>();
 
   @ViewChild(\\"elRef0\\") elRef0!: ElementRef;
   @ViewChild(\\"elRef1\\") elRef1!: ElementRef;
@@ -12745,9 +13167,7 @@ const DEFAULT_VALUES: Props = {
 
 @Component({
   selector: \\"component-with-types\\",
-  template: \`
-    <div>Hello {{name || DEFAULT_VALUES.name}}</div>
-  \`,
+  template: \` <div>Hello {{name || DEFAULT_VALUES.name}}</div> \`,
   styles: [
     \`
       :host {
@@ -12776,18 +13196,31 @@ exports[`Angular with Import Mapper Tests > jsx > Typescript Test > dynamicCompo
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
 
-import { Component, Input } from \\"@angular/core\\";
+import {
+  Component,
+  ViewChild,
+  ElementRef,
+  Input,
+  ViewContainerRef,
+  TemplateRef,
+} from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
   template: \`
+    <ng-template #objTemplate>
+      hello
+
+      <ng-content></ng-content
+    ></ng-template>
     <ng-container
       *ngComponentOutlet=\\"
               obj.Component;
               inputs: { hello: 'world', onClick: onClick.bind(this), attributes: attributes, something: something };
               content: myContent;
               \\"
-    ></ng-container>
+    >
+    </ng-container>
   \`,
   styles: [
     \`
@@ -12801,6 +13234,10 @@ export default class MyComponent {
   @Input() attributes!: any;
   @Input() something!: any;
 
+  @ViewChild(\\"objTemplate\\", { static: true }) objTemplateRef!: TemplateRef<any>;
+
+  myContent?: any[][];
+
   obj = {
     name: \\"foo\\",
     Component: FooComponent,
@@ -12808,6 +13245,14 @@ export default class MyComponent {
   onClick = function onClick() {
     console.log(\\"hello\\");
   };
+
+  constructor(private vcRef: ViewContainerRef) {}
+
+  ngOnInit() {
+    this.myContent = [
+      this.vcRef.createEmbeddedView(this.objTemplateRef).rootNodes,
+    ];
+  }
 }
 
 @NgModule({
@@ -12836,14 +13281,15 @@ import {
 @Component({
   selector: \\"my-component\\",
   template: \`
-    <ng-template #componentTemplate>hello</ng-template>
+    <ng-template #componentTemplate> hello </ng-template>
     <ng-container
       *ngComponentOutlet=\\"
               Component;
               inputs: { hello: 'world', onClick: onClick.bind(this), attributes: attributes, something: something };
               content: myContent;
               \\"
-    ></ng-container>
+    >
+    </ng-container>
   \`,
   styles: [
     \`
@@ -12931,6 +13377,55 @@ export class EventInputAndChangeModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > eventProps 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Output, EventEmitter, Component } from \\"@angular/core\\";
+
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+@Component({
+  selector: \\"event-props-component\\",
+  template: \` <button (click)=\\"handleClick()\\">Test</button> \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class EventPropsComponent {
+  @Output() onGetVoid = new EventEmitter<any>();
+  @Output() onEnter = new EventEmitter<any>();
+  @Output() onPass = new EventEmitter<any>();
+
+  handleClick(): ReturnType<EventState[\\"handleClick\\"]> {
+    if (this.onGetVoid) {
+      this.onGetVoid.emit();
+    }
+
+    if (this.onEnter) {
+      console.log(this.onEnter.emit());
+    }
+
+    if (this.onPass) {
+      this.onPass.emit(\\"test\\");
+    }
+  }
+}
+
+@NgModule({
+  declarations: [EventPropsComponent],
+  imports: [CommonModule],
+  exports: [EventPropsComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class EventPropsComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Typescript Test > expressionState 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -12939,9 +13434,7 @@ import { Component, Input } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div>{{refToUse}}</div>
-  \`,
+  template: \` <div>{{refToUse}}</div> \`,
   styles: [
     \`
       :host {
@@ -13143,9 +13636,7 @@ import RenderBlockModule, {
 
 @Component({
   selector: \\"render-content\\",
-  template: \`
-    <render-block></render-block>
-  \`,
+  template: \` <render-block></render-block> \`,
   styles: [
     \`
       :host {
@@ -13183,9 +13674,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-import-component\\",
-  template: \`
-    <div>Testing which imports get excluded!</div>
-  \`,
+  template: \` <div>Testing which imports get excluded!</div> \`,
   styles: [
     \`
       :host {
@@ -13206,6 +13695,44 @@ export class MyImportComponentModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > layerName 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-layer-name-component\\",
+  template: \`
+    <section>
+      <div class=\\"layer-name\\">
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+      .layer-name {
+        padding: 10px;
+      }
+    \`,
+  ],
+})
+export default class MyLayerNameComponent {}
+
+@NgModule({
+  declarations: [MyLayerNameComponent],
+  imports: [CommonModule],
+  exports: [MyLayerNameComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyLayerNameComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -13214,9 +13741,7 @@ import { Component, SimpleChanges } from \\"@angular/core\\";
 
 @Component({
   selector: \\"multiple-on-update\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13252,9 +13777,7 @@ import { Component, SimpleChanges } from \\"@angular/core\\";
 
 @Component({
   selector: \\"multiple-on-update-with-deps\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13309,9 +13832,7 @@ import {
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input #elRef0 />
-  \`,
+  template: \` <input #elRef0 /> \`,
   styles: [
     \`
       :host {
@@ -13444,17 +13965,15 @@ interface Props {
 @Component({
   selector: \\"nested-show\\",
   template: \`
-    <ng-container *ngIf=\\"conditionA\\">
-      <ng-container *ngIf=\\"!conditionB\\">
-        <div>if condition A and condition B</div>
-      </ng-container>
-      <ng-container *ngIf=\\"!(!conditionB)\\">
-        <div>else-condition-B</div>
-      </ng-container>
-    </ng-container>
-    <ng-container *ngIf=\\"!(conditionA)\\">
-      <div>else-condition-A</div>
-    </ng-container>
+    <ng-container *ngIf=\\"conditionA\\"
+      ><ng-container *ngIf=\\"!conditionB\\"
+        ><div>if condition A and condition B</div></ng-container
+      ><ng-container *ngIf=\\"!(!conditionB)\\"
+        ><div>else-condition-B</div></ng-container
+      ></ng-container
+    ><ng-container *ngIf=\\"!(conditionA)\\"
+      ><div>else-condition-A</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -13487,9 +14006,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"nested-styles\\",
-  template: \`
-    <div class=\\"div\\">Hello world</div>
-  \`,
+  template: \` <div class=\\"div\\">Hello world</div> \`,
   styles: [
     \`
       :host {
@@ -13535,6 +14052,72 @@ export class NestedStylesModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component } from \\"@angular/core\\";
+
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+@Component({
+  selector: \\"my-normalized-layer-names-component\\",
+  template: \`
+    <section>
+      <div>Emoji</div>
+      <div>Dashes</div>
+      <div>CamelCase</div>
+      <div>Special chars</div>
+      <div>Special chars with dashes</div>
+      <div class=\\"css-0\\">Single Number</div>
+      <div class=\\"css-123\\">Multiple Numbers</div>
+      <div class=\\"name-123\\">Chars with numbers at end</div>
+      <div class=\\"name\\">Chars with numbers at start</div>
+      <div class=\\"name-789\\">Numnbers separated by dash</div>
+      <div>Emoji</div>
+      <div data-name=\\"1\\" class=\\"div\\">Number</div>
+    </section>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+      .css-0 {
+        margin: 10px;
+      }
+      .css-123 {
+        padding: 10px;
+      }
+      .name-123 {
+        border: 1px solid;
+      }
+      .name {
+        color: red;
+      }
+      .name-789 {
+        background: blue;
+      }
+      .div {
+        background: blue;
+      }
+    \`,
+  ],
+})
+export default class MyNormalizedLayerNamesComponent {}
+
+@NgModule({
+  declarations: [MyNormalizedLayerNamesComponent],
+  imports: [CommonModule],
+  exports: [MyNormalizedLayerNamesComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyNormalizedLayerNamesComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Typescript Test > onEvent 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -13543,9 +14126,7 @@ import { Component, ViewChild, ElementRef } from \\"@angular/core\\";
 
 @Component({
   selector: \\"embed\\",
-  template: \`
-    <div class=\\"builder-embed\\" #elem><div>Test</div></div>
-  \`,
+  template: \` <div class=\\"builder-embed\\" #elem><div>Test</div></div> \`,
   styles: [
     \`
       :host {
@@ -13563,7 +14144,9 @@ export default class Embed {
 
   ngOnInit() {
     if (typeof window !== \\"undefined\\") {
-      this.elem.nativeElement.dispatchEvent(new CustomEvent(\\"initEditingBldr\\"));
+      this.elem?.nativeElement.dispatchEvent(
+        new CustomEvent(\\"initEditingBldr\\")
+      );
     }
   }
 }
@@ -13586,9 +14169,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-init\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13633,9 +14214,7 @@ export const defaultValues = {
 
 @Component({
   selector: \\"on-init\\",
-  template: \`
-    <div>Default name defined by parent {{name}}</div>
-  \`,
+  template: \` <div>Default name defined by parent {{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -13673,9 +14252,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-init-plain\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13708,9 +14285,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"comp\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13749,9 +14324,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"comp\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13797,9 +14370,7 @@ import { Component, SimpleChanges } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-update\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13838,9 +14409,7 @@ type Props = {
 
 @Component({
   selector: \\"on-update-with-deps\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -13944,9 +14513,7 @@ export function run<T>(value: T) {}
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -14010,6 +14577,44 @@ export default class MyBasicComponent {
   bootstrap: [SomeOtherComponent],
 })
 export class MyBasicComponentModule {}
+"
+`;
+
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > prettierInline 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"prettier-inline\\",
+  template: \`
+    <div>
+      <span class=\\"dolorum atque aspernatur\\"
+        >Est molestiae sunt facilis qui rem.</span
+      >
+      <div class=\\"voluptatem architecto at\\">
+        Architecto rerum architecto incidunt sint.
+      </div>
+    </div>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class PrettierInline {}
+
+@NgModule({
+  declarations: [PrettierInline],
+  imports: [CommonModule],
+  exports: [PrettierInline],
+  bootstrap: [SomeOtherComponent],
+})
+export class PrettierInlineModule {}
 "
 `;
 
@@ -14140,9 +14745,7 @@ import { Component, SimpleChanges } from \\"@angular/core\\";
 
 @Component({
   selector: \\"on-update\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -14224,45 +14827,44 @@ import { RepeatData } from \\"./types.js\\";
   selector: \\"render-block\\",
   template: \`
     <ng-template #rendercomponenttagTemplate></ng-template>
-    <ng-container *ngIf=\\"shouldWrap\\">
-      <ng-container *ngIf=\\"isEmptyHtmlElement(tag)\\">
-        <ng-container
+    <ng-container *ngIf=\\"shouldWrap\\"
+      ><ng-container *ngIf=\\"isEmptyHtmlElement(tag)\\"
+        ><ng-container
           *ngComponentOutlet=\\"
               tag;
               inputs: { attributes: attributes, actions: actions };
               content: myContent;
               \\"
-        ></ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && repeatItemData\\">
-        <ng-container
-          *ngFor=\\"let data of repeatItemData; index as index; trackBy: trackByData0\\"
         >
-          <render-repeated-block
+        </ng-container
+      ></ng-container>
+      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && repeatItemData\\"
+        ><ng-container
+          *ngFor=\\"let data of repeatItemData; index as index; trackBy: trackByData0\\"
+          ><render-repeated-block
             [repeatContext]=\\"data.context\\"
             [block]=\\"data.block\\"
-          ></render-repeated-block>
-        </ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && !repeatItemData\\">
-        <ng-container
+          ></render-repeated-block></ng-container
+      ></ng-container>
+      <ng-container *ngIf=\\"!isEmptyHtmlElement(tag) && !repeatItemData\\"
+        ><ng-container
           *ngComponentOutlet=\\"
               tag;
               inputs: { attributes: attributes, actions: actions };
               content: myContent;
               \\"
-        ></ng-container>
-      </ng-container>
-    </ng-container>
-    <ng-container *ngIf=\\"!(shouldWrap)\\">
-      <ng-container
+        >
+        </ng-container></ng-container></ng-container
+    ><ng-container *ngIf=\\"!(shouldWrap)\\"
+      ><ng-container
         *ngComponentOutlet=\\"
               renderComponentTag;
               inputs: { renderComponentProps: renderComponentProps };
               content: myContent;
               \\"
-      ></ng-container>
-    </ng-container>
+      >
+      </ng-container
+    ></ng-container>
   \`,
   styles: [
     \`
@@ -14585,20 +15187,19 @@ export interface ButtonProps {
 @Component({
   selector: \\"button\\",
   template: \`
-    <ng-container>
-      <ng-container *ngIf=\\"link\\">
-        <a
+    <ng-container
+      ><ng-container *ngIf=\\"link\\"
+        ><a
           [attr.href]=\\"link\\"
           [attr.target]=\\"openLinkInNewTab ? '_blank' : undefined\\"
           #elRef0
-        >
-          {{text}}
-        </a>
-      </ng-container>
-      <ng-container *ngIf=\\"!link\\">
-        <button type=\\"button\\" #elRef1>{{text}}</button>
-      </ng-container>
-    </ng-container>
+          >{{text}}</a
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"!link\\"
+        ><button type=\\"button\\" #elRef1>{{text}}</button></ng-container
+      ></ng-container
+    >
   \`,
   styles: [
     \`
@@ -14697,8 +15298,8 @@ export interface RenderStylesProps {
 @Component({
   selector: \\"render-styles\\",
   template: \`
-    <ng-container *ngIf=\\"foo === 'bar'\\"><div>Bar</div></ng-container>
-    <ng-container *ngIf=\\"!(foo === 'bar')\\"><div>Foo</div></ng-container>
+    <ng-container *ngIf=\\"foo === 'bar'\\"><div>Bar</div></ng-container
+    ><ng-container *ngIf=\\"!(foo === 'bar')\\"><div>Foo</div></ng-container>
   \`,
   styles: [
     \`
@@ -14722,6 +15323,42 @@ export class RenderStylesModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > sanitizeInnerHTML 1`] = `
+"/**
+          useMetadata:
+          {\\"angular\\":{\\"sanitizeInnerHTML\\":true}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input } from \\"@angular/core\\";
+
+@Component({
+  selector: \\"my-component\\",
+  template: \` <div [innerHTML]=\\"html\\"></div> \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class MyComponent {
+  @Input() html!: any;
+}
+
+@NgModule({
+  declarations: [MyComponent],
+  imports: [CommonModule],
+  exports: [MyComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class MyComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Typescript Test > self-referencing component 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -14733,9 +15370,9 @@ import { Component, Input } from \\"@angular/core\\";
   template: \`
     <div>
       {{name}}
-      <ng-container *ngIf=\\"name === 'Batman'\\">
-        <my-component name=\\"Bruce Wayne\\"></my-component>
-      </ng-container>
+      <ng-container *ngIf=\\"name === 'Batman'\\"
+        ><my-component name=\\"Bruce Wayne\\"></my-component
+      ></ng-container>
     </div>
   \`,
   styles: [
@@ -14772,9 +15409,11 @@ import { Component, Input } from \\"@angular/core\\";
     <div>
       {{name}}
       <ng-content></ng-content>
-      <ng-container *ngIf=\\"name === 'Batman'\\">
-        <my-component name=\\"Bruce\\"><div>Wayne</div></my-component>
-      </ng-container>
+      <ng-container *ngIf=\\"name === 'Batman'\\"
+        ><my-component name=\\"Bruce\\"
+          ><div>Wayne</div></my-component
+        ></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -14807,9 +15446,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"set-state\\",
-  template: \`
-    <div><button (click)=\\"someFn()\\">Click me</button></div>
-  \`,
+  template: \` <div><button (click)=\\"someFn()\\">Click me</button></div> \`,
   styles: [
     \`
       :host {
@@ -14850,51 +15487,54 @@ interface Props {
   selector: \\"show-with-other-values\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"conditionA\\">Content0</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">Content0</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
       <ng-container *ngIf=\\"conditionA\\">ContentA</ng-container>
-      <ng-container *ngIf=\\"conditionA\\"></ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentB</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">{{undefined}}</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentB</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"></ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentA</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">ContentB</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">{{undefined}}</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentB</ng-container>
       <ng-container *ngIf=\\"conditionA\\">ContentC</ng-container>
-      <ng-container *ngIf=\\"conditionA\\"></ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentC</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"></ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentC</ng-container>
       <ng-container *ngIf=\\"conditionA\\">ContentD</ng-container>
-      <ng-container *ngIf=\\"conditionA\\"></ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentD</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentE</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">hello</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentE</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentF</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">123</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">ContentF</ng-container>
-      <ng-container *ngIf=\\"conditionA === 'Default'\\">4mb</ng-container>
-      <ng-container *ngIf=\\"!(conditionA === 'Default')\\">
-        <ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container>
-        <ng-container *ngIf=\\"!(conditionB === 'Complete')\\">9mb</ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"conditionA === 'Default'\\">
-        <ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container>
-        <ng-container *ngIf=\\"!(conditionB === 'Complete')\\">9mb</ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!(conditionA === 'Default')\\">4mb</ng-container>
-      <ng-container *ngIf=\\"conditionA === 'Default'\\">
-        <ng-container *ngIf=\\"conditionB === 'Complete'\\">
-          <div>complete</div>
-        </ng-container>
-        <ng-container *ngIf=\\"!(conditionB === 'Complete')\\">9mb</ng-container>
-      </ng-container>
-      <ng-container *ngIf=\\"!(conditionA === 'Default')\\">
-        <ng-container *ngIf=\\"conditionC === 'Complete'\\">dff</ng-container>
-        <ng-container *ngIf=\\"!(conditionC === 'Complete')\\">
-          <div>complete else</div>
-        </ng-container>
-      </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"></ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentD</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">ContentE</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">hello</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentE</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">ContentF</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
+      <ng-container *ngIf=\\"conditionA\\">123</ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">ContentF</ng-container>
+      <ng-container *ngIf=\\"conditionA === 'Default'\\">4mb</ng-container
+      ><ng-container *ngIf=\\"!(conditionA === 'Default')\\"
+        ><ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container
+        ><ng-container *ngIf=\\"!(conditionB === 'Complete')\\"
+          >9mb</ng-container
+        ></ng-container
+      >
+      <ng-container *ngIf=\\"conditionA === 'Default'\\"
+        ><ng-container *ngIf=\\"conditionB === 'Complete'\\">20mb</ng-container
+        ><ng-container *ngIf=\\"!(conditionB === 'Complete')\\"
+          >9mb</ng-container
+        ></ng-container
+      ><ng-container *ngIf=\\"!(conditionA === 'Default')\\">4mb</ng-container>
+      <ng-container *ngIf=\\"conditionA === 'Default'\\"
+        ><ng-container *ngIf=\\"conditionB === 'Complete'\\"
+          ><div>complete</div></ng-container
+        ><ng-container *ngIf=\\"!(conditionB === 'Complete')\\"
+          >9mb</ng-container
+        ></ng-container
+      ><ng-container *ngIf=\\"!(conditionA === 'Default')\\"
+        ><ng-container *ngIf=\\"conditionC === 'Complete'\\">dff</ng-container
+        ><ng-container *ngIf=\\"!(conditionC === 'Complete')\\"
+          ><div>complete else</div></ng-container
+        ></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -14935,16 +15575,14 @@ interface Props {
 @Component({
   selector: \\"nested-show\\",
   template: \`
-    <ng-container *ngIf=\\"conditionA\\">
-      <ng-container
+    <ng-container *ngIf=\\"conditionA\\"
+      ><ng-container
         *ngFor=\\"let item of items; index as idx; trackBy: trackByItem0\\"
-      >
-        <div>{{item}}</div>
-      </ng-container>
-    </ng-container>
-    <ng-container *ngIf=\\"!(conditionA)\\">
-      <div>else-condition-A</div>
-    </ng-container>
+        ><div>{{item}}</div></ng-container
+      ></ng-container
+    ><ng-container *ngIf=\\"!(conditionA)\\"
+      ><div>else-condition-A</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -14987,15 +15625,15 @@ interface Props {
   selector: \\"show-with-other-values\\",
   template: \`
     <div>
-      <ng-container *ngIf=\\"conditionA\\">ContentA</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentB</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentC</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentD</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentE</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
-      <ng-container *ngIf=\\"conditionA\\">ContentF</ng-container>
-      <ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentA </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentB </ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">{{undefined}}</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentC </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentD </ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentE </ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">hello</ng-container>
+      <ng-container *ngIf=\\"conditionA\\"> ContentF </ng-container
+      ><ng-container *ngIf=\\"!(conditionA)\\">123</ng-container>
     </div>
   \`,
   styles: [
@@ -15033,10 +15671,10 @@ interface Props {
 @Component({
   selector: \\"show-root-text\\",
   template: \`
-    <ng-container *ngIf=\\"conditionA\\">ContentA</ng-container>
-    <ng-container *ngIf=\\"!(conditionA)\\">
-      <div>else-condition-A</div>
-    </ng-container>
+    <ng-container *ngIf=\\"conditionA\\"> ContentA </ng-container
+    ><ng-container *ngIf=\\"!(conditionA)\\"
+      ><div>else-condition-A</div></ng-container
+    >
   \`,
   styles: [
     \`
@@ -15060,6 +15698,99 @@ export class ShowRootTextModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > signals 1`] = `
+"/**
+          useMetadata:
+          {\\"angular\\":{\\"signals\\":{\\"writeable\\":[\\"disabled\\"],\\"required\\":[\\"label\\"]}}}
+          */
+
+import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import {
+  Output,
+  EventEmitter,
+  Component,
+  ViewChild,
+  ElementRef,
+  Input,
+  SimpleChanges,
+} from \\"@angular/core\\";
+
+type Props = {
+  label: string;
+  testInput: string;
+  onTestOutput?: () => void;
+  disabled?: boolean;
+};
+type Store = {
+  _counter: number;
+  _innerText: string;
+  handleOutput: () => void;
+};
+const defaultProps: any = { testInput: \\"Test\\", label: \\"Bla\\" };
+
+@Component({
+  selector: \\"signals-test-component\\",
+  template: \`
+    <button
+      [attr.aria-label]=\\"label\\"
+      #buttonRef
+      [attr.disabled]=\\"disabled\\"
+      (click)=\\"handleOutput()\\"
+    >
+      {{testInput}}
+    </button>
+  \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class SignalsTestComponent {
+  @Input() testInput: Props[\\"testInput\\"] = defaultProps[\\"testInput\\"];
+  @Input() label: Props[\\"label\\"] = defaultProps[\\"label\\"];
+  @Input() disabled!: Props[\\"disabled\\"];
+  @Output() onTestOutput = new EventEmitter<any>();
+
+  @ViewChild(\\"buttonRef\\") buttonRef!: ElementRef;
+
+  _counter: Store[\\"_counter\\"] = 0;
+  _innerText: Store[\\"_innerText\\"] = \\"a\\";
+  handleOutput(): ReturnType<Store[\\"handleOutput\\"]> {
+    this._counter++;
+    this._innerText = \\"b\\";
+    console.log(this.testInput, this._counter);
+
+    if (this.onTestOutput) {
+      this.onTestOutput.emit();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (typeof window !== \\"undefined\\") {
+      console.log(this._counter, this.buttonRef?.nativeElement);
+      this.buttonRef?.nativeElement?.setAttribute(
+        \\"data-counter\\",
+        this._counter.toString()
+      );
+    }
+  }
+}
+
+@NgModule({
+  declarations: [SignalsTestComponent],
+  imports: [CommonModule],
+  exports: [SignalsTestComponent],
+  bootstrap: [SomeOtherComponent],
+})
+export class SignalsTestComponentModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Typescript Test > signalsOnUpdate 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -15077,9 +15808,7 @@ type Props = {
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <div class=\\"test div\\">{{id}} {{foo.bar.baz}}</div>
-  \`,
+  template: \` <div class=\\"test div\\">{{id}} {{foo.bar.baz}}</div> \`,
   styles: [
     \`
       :host {
@@ -15127,9 +15856,7 @@ import {
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input #elRef0 />
-  \`,
+  template: \` <input #elRef0 /> \`,
   styles: [
     \`
       :host {
@@ -15217,9 +15944,7 @@ import {
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input #elRef0 />
-  \`,
+  template: \` <input #elRef0 /> \`,
   styles: [
     \`
       :host {
@@ -15302,9 +16027,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-basic-component\\",
-  template: \`
-    <input />
-  \`,
+  template: \` <input /> \`,
   styles: [
     \`
       :host {
@@ -15394,9 +16117,8 @@ import { Component, Input } from \\"@angular/core\\";
     <Comp
       [val]=\\"useObjectWrapper( val
         )\\"
+      >{{val}}</Comp
     >
-      {{val}}
-    </Comp>
   \`,
   styles: [
     \`
@@ -15442,9 +16164,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"string-literal-store\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -15483,9 +16203,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"string-literal-store\\",
-  template: \`
-    <div>{{foo}}</div>
-  \`,
+  template: \` <div>{{foo}}</div> \`,
   styles: [
     \`
       :host {
@@ -15523,17 +16241,15 @@ import { Component } from '@angular/core';
 
 
 
+
 @Component({
   selector: 'string-literal-store',template: \`
 
-      <div>{{'foo-bar'}}</div>
+          <div>{{'foo-bar'}}</div>
 
-      \`,styles: [\`:host { display: contents; }\`]
+          \`,styles: [\`:host { display: contents; }\`]
 })
 export default class StringLiteralStore {
-
-
-
 
 
 
@@ -15666,9 +16382,7 @@ import FooModule from \\"./foo-sub-component.lite/angular\\";
 
 @Component({
   selector: \\"sub-component\\",
-  template: \`
-    <foo></foo>
-  \`,
+  template: \` <foo></foo> \`,
   styles: [
     \`
       :host {
@@ -15751,12 +16465,12 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-component\\",
   template: \`
     <div>
-      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem0\\">
-        <div>{{item}}</div>
-      </ng-container>
-      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem1\\">
-        <div>{{item}}</div>
-      </ng-container>
+      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem0\\"
+        ><div>{{item}}</div></ng-container
+      >
+      <ng-container *ngFor=\\"let item of items; trackBy: trackByItem1\\"
+        ><div>{{item}}</div></ng-container
+      >
     </div>
   \`,
   styles: [
@@ -15803,9 +16517,7 @@ import { Foo as Foo2 } from \\"./type-export.lite\\";
 
 @Component({
   selector: \\"type-dependency\\",
-  template: \`
-    <div>{{foo}}</div>
-  \`,
+  template: \` <div>{{foo}}</div> \`,
   styles: [
     \`
       :host {
@@ -15828,6 +16540,39 @@ export class TypeDependencyModule {}
 "
 `;
 
+exports[`Angular with Import Mapper Tests > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { NgModule } from \\"@angular/core\\";
+import { CommonModule } from \\"@angular/common\\";
+
+import { Component, Input } from \\"@angular/core\\";
+
+import { FooProps } from \\"./foo-props\\";
+
+@Component({
+  selector: \\"type-external-props\\",
+  template: \` <div>Hello {{name}} !</div> \`,
+  styles: [
+    \`
+      :host {
+        display: contents;
+      }
+    \`,
+  ],
+})
+export default class TypeExternalProps {
+  @Input() name!: FooProps[\\"name\\"];
+}
+
+@NgModule({
+  declarations: [TypeExternalProps],
+  imports: [CommonModule],
+  exports: [TypeExternalProps],
+  bootstrap: [SomeOtherComponent],
+})
+export class TypeExternalPropsModule {}
+"
+`;
+
 exports[`Angular with Import Mapper Tests > jsx > Typescript Test > typeExternalStore 1`] = `
 "import { NgModule } from \\"@angular/core\\";
 import { CommonModule } from \\"@angular/common\\";
@@ -15838,9 +16583,7 @@ import { FooStore } from \\"./foo-store\\";
 
 @Component({
   selector: \\"type-external-store\\",
-  template: \`
-    <div>Hello {{_name}} !</div>
-  \`,
+  template: \` <div>Hello {{_name}} !</div> \`,
   styles: [
     \`
       :host {
@@ -15877,9 +16620,7 @@ type GetterStore = {
 
 @Component({
   selector: \\"type-getter-store\\",
-  template: \`
-    <div>Hello {{name}} !</div>
-  \`,
+  template: \` <div>Hello {{name}} !</div> \`,
   styles: [
     \`
       :host {
@@ -15920,9 +16661,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <button type=\\"button\\">Button</button>
-  \`,
+  template: \` <button type=\\"button\\">Button</button> \`,
   styles: [
     \`
       :host {
@@ -15957,9 +16696,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <button type=\\"button\\" class=\\"button\\">Button</button>
-  \`,
+  template: \` <button type=\\"button\\" class=\\"button\\">Button</button> \`,
   styles: [
     \`
       :host {
@@ -15997,9 +16734,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <button type=\\"button\\">Button</button>
-  \`,
+  template: \` <button type=\\"button\\">Button</button> \`,
   styles: [
     \`
       :host {
@@ -16112,9 +16847,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"use-target-component\\",
-  template: \`
-    <div>{{name}}</div>
-  \`,
+  template: \` <div>{{name}}</div> \`,
   styles: [
     \`
       :host {
@@ -16160,11 +16893,11 @@ import { register } from \\"swiper/element/bundle\\";
 @Component({
   selector: \\"my-basic-web-component\\",
   template: \`
-    <swiper-container slides-per-view=\\"3\\" navigation=\\"true\\" pagination=\\"true\\">
-      <swiper-slide>Slide 1</swiper-slide>
+    <swiper-container slides-per-view=\\"3\\" navigation=\\"true\\" pagination=\\"true\\"
+      ><swiper-slide>Slide 1</swiper-slide>
       <swiper-slide>Slide 2</swiper-slide>
-      <swiper-slide>Slide 3</swiper-slide>
-    </swiper-container>
+      <swiper-slide>Slide 3</swiper-slide></swiper-container
+    >
   \`,
   styles: [
     \`
@@ -16316,9 +17049,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <input [attr.value]=\\"value\\" />
-  \`,
+  template: \` <input [attr.value]=\\"value\\" /> \`,
   styles: [
     \`
       :host {
@@ -16347,7 +17078,7 @@ import { CommonModule } from \\"@angular/common\\";
 
 import { Component, Input } from \\"@angular/core\\";
 
-const defaultProps = {};
+const defaultProps: any = {};
 
 @Component({
   selector: \\"my-component\\",
@@ -16388,9 +17119,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div>{{activeTab}}</div>
-  \`,
+  template: \` <div>{{activeTab}}</div> \`,
   styles: [
     \`
       :host {
@@ -16425,9 +17154,9 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-component\\",
   template: \`
     <ul>
-      <ng-container *ngFor=\\"let num of numbers\\">
-        <li>{{num}}</li>
-      </ng-container>
+      <ng-container *ngFor=\\"let num of numbers\\"
+        ><li>{{num}}</li></ng-container
+      >
     </ul>
   \`,
   styles: [
@@ -16496,11 +17225,12 @@ exports[`Angular with Import Mapper Tests > svelte > Javascript Test > html 1`] 
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 @Component({
   selector: \\"my-component\\",
   template: \`
-    <div [innerHTML]=\\"html\\"></div>
+    <div [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(html)\\"></div>
   \`,
   styles: [
     \`
@@ -16512,6 +17242,8 @@ import { Component } from \\"@angular/core\\";
 })
 export default class MyComponent {
   html = \\"<b>bold</b>\\";
+
+  constructor(protected sanitizer) {}
 }
 
 @NgModule({
@@ -16533,12 +17265,11 @@ import { Component } from \\"@angular/core\\";
 @Component({
   selector: \\"my-component\\",
   template: \`
-    <ng-container *ngIf=\\"show\\">
-      <button (click)=\\"toggle($event)\\">Hide</button>
-    </ng-container>
-    <ng-container *ngIf=\\"!(show)\\">
-      <button (click)=\\"toggle($event)\\">Show</button>
-    </ng-container>
+    <ng-container *ngIf=\\"show\\"
+      ><button (click)=\\"toggle($event)\\">Hide</button></ng-container
+    ><ng-container *ngIf=\\"!(show)\\"
+      ><button (click)=\\"toggle($event)\\">Show</button></ng-container
+    >
   \`,
   styles: [
     \`
@@ -16612,9 +17343,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -16790,9 +17519,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <input class=\\"form-input\\" />
-  \`,
+  template: \` <input class=\\"form-input\\" /> \`,
   styles: [
     \`
       :host {
@@ -16986,9 +17713,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <input [attr.value]=\\"value\\" />
-  \`,
+  template: \` <input [attr.value]=\\"value\\" /> \`,
   styles: [
     \`
       :host {
@@ -17017,7 +17742,7 @@ import { CommonModule } from \\"@angular/common\\";
 
 import { Component, Input } from \\"@angular/core\\";
 
-const defaultProps = {};
+const defaultProps: any = {};
 
 @Component({
   selector: \\"my-component\\",
@@ -17058,9 +17783,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div>{{activeTab}}</div>
-  \`,
+  template: \` <div>{{activeTab}}</div> \`,
   styles: [
     \`
       :host {
@@ -17095,9 +17818,9 @@ import { Component } from \\"@angular/core\\";
   selector: \\"my-component\\",
   template: \`
     <ul>
-      <ng-container *ngFor=\\"let num of numbers\\">
-        <li>{{num}}</li>
-      </ng-container>
+      <ng-container *ngFor=\\"let num of numbers\\"
+        ><li>{{num}}</li></ng-container
+      >
     </ul>
   \`,
   styles: [
@@ -17166,11 +17889,12 @@ exports[`Angular with Import Mapper Tests > svelte > Typescript Test > html 1`] 
 import { CommonModule } from \\"@angular/common\\";
 
 import { Component } from \\"@angular/core\\";
+import { DomSanitizer } from \\"@angular/platform-browser\\";
 
 @Component({
   selector: \\"my-component\\",
   template: \`
-    <div [innerHTML]=\\"html\\"></div>
+    <div [innerHTML]=\\"sanitizer.bypassSecurityTrustHtml(html)\\"></div>
   \`,
   styles: [
     \`
@@ -17182,6 +17906,8 @@ import { Component } from \\"@angular/core\\";
 })
 export default class MyComponent {
   html = \\"<b>bold</b>\\";
+
+  constructor(protected sanitizer: DomSanitizer) {}
 }
 
 @NgModule({
@@ -17203,12 +17929,11 @@ import { Component } from \\"@angular/core\\";
 @Component({
   selector: \\"my-component\\",
   template: \`
-    <ng-container *ngIf=\\"show\\">
-      <button (click)=\\"toggle($event)\\">Hide</button>
-    </ng-container>
-    <ng-container *ngIf=\\"!(show)\\">
-      <button (click)=\\"toggle($event)\\">Show</button>
-    </ng-container>
+    <ng-container *ngIf=\\"show\\"
+      ><button (click)=\\"toggle($event)\\">Hide</button></ng-container
+    ><ng-container *ngIf=\\"!(show)\\"
+      ><button (click)=\\"toggle($event)\\">Show</button></ng-container
+    >
   \`,
   styles: [
     \`
@@ -17282,9 +18007,7 @@ import { Component, SimpleChanges } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <div></div>
-  \`,
+  template: \` <div></div> \`,
   styles: [
     \`
       :host {
@@ -17460,9 +18183,7 @@ import { Component } from \\"@angular/core\\";
 
 @Component({
   selector: \\"my-component\\",
-  template: \`
-    <input class=\\"form-input\\" />
-  \`,
+  template: \` <input class=\\"form-input\\" /> \`,
   styles: [
     \`
       :host {

@@ -227,7 +227,7 @@ export default class MyBasicComponent extends LitElement {
           \${
             myService.method(\\"hello\\") + this.name
           } Hello! I can run in React, Vue,
-          Solid, or Liquid! <input @change=\${(event) => this.onChange} />
+          Solid, or Liquid! <input @change=\${(event) => this.onChange()} />
         </div>
 
         \`;
@@ -277,14 +277,14 @@ export default class MyBasicOutputsComponent extends LitElement {
     return this;
   }
 
-  @property() onMessage: any;
+  @property() onMessageChange: any;
   @property() onEvent: any;
   @property() message: any;
 
   @state() name = \\"PatrickJS\\";
 
   connectedCallback() {
-    this.onMessage(this.name);
+    this.onMessageChange(this.name);
     this.onEvent(this.message);
   }
 
@@ -314,14 +314,14 @@ export default class MyBasicOutputsComponent extends LitElement {
     return this;
   }
 
-  @property() onMessage: any;
+  @property() onMessageChange: any;
   @property() onEvent: any;
   @property() message: any;
 
   @state() name = \\"PatrickJS\\";
 
   connectedCallback() {
-    this.onMessage(this.name);
+    this.onMessageChange(this.name);
     this.onEvent(this.message);
   }
 
@@ -396,6 +396,7 @@ export default class MyBooleanAttribute extends LitElement {
 
 exports[`Lit > jsx > Javascript Test > BasicChildComponent 1`] = `
 "import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 import { LitElement, html, css } from \\"lit\\";
@@ -410,19 +411,20 @@ export default class MyBasicChildComponent extends LitElement {
   @state() name = \\"Steve\\";
   @state() dev = \\"PatrickJS\\";
 
+  log = function log(message) {
+    console.log(message);
+  };
+
   render() {
     return html\`
 
-          <div>
-          <my-basic-component .id=\\"\${this.dev}\\"></my-basic-component>
-          <div>
-            <my-basic-on-mount-update-component
-              .hi=\\"\${this.name}\\"
-              .bye=\\"\${this.dev}\\"
-            ></my-basic-on-mount-update-component>
-          </div>
-        </div>
-
+          <div ><my-basic-component  .id=\${this.dev} ></my-basic-component>
+        <div ><my-basic-on-mount-update-component  .hi=\${this.name}  .bye=\${
+      this.dev
+    } ></my-basic-on-mount-update-component>
+        <my-basic-outputs-component  message=\\"Test\\"  @messagechange=\${(name) =>
+          (this.name = name)}  @event=\${(event) =>
+      this.log(\\"Test\\")} ></my-basic-outputs-component></div></div>
         \`;
   }
 }
@@ -2399,6 +2401,10 @@ export default class BasicRefAttributePassingComponent extends LitElement {
   @query('[ref=\\"buttonRef\\"]')
   buttonRef!: HTMLElement;
 
+  connectedCallback() {
+    console.log(\\"onMount\\");
+  }
+
   render() {
     return html\`
 
@@ -2566,6 +2572,39 @@ export default class MyBasicComponent extends LitElement {
           <div  class={state.classState + ' div'}  .style=\${this.styleState} >
               Hello! I can run in React, Vue, Solid, or Liquid!
             </div>
+        \`;
+  }
+}
+"
+`;
+
+exports[`Lit > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"my-basic-component\\")
+export default class MyBasicComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  @property() className: any;
+  @property() children: any;
+  @property() type: any;
+
+  render() {
+    return html\`
+
+          <div class=\\"{props.className}\\">
+          \${this.children} \${this.type} Hello! I can run in React, Vue, Solid, or
+          Liquid!
+        </div>
+
         \`;
   }
 }
@@ -2841,6 +2880,44 @@ export default class EventInputAndChange extends LitElement {
 "
 `;
 
+exports[`Lit > jsx > Javascript Test > eventProps 1`] = `
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"event-props-component\\")
+export default class EventPropsComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  @property() onGetVoid: any;
+  @property() onEnter: any;
+  @property() onPass: any;
+
+  handleClick() {
+    if (this.onGetVoid) {
+      this.onGetVoid();
+    }
+
+    if (this.onEnter) {
+      console.log(this.onEnter());
+    }
+
+    if (this.onPass) {
+      this.onPass(\\"test\\");
+    }
+  }
+
+  render() {
+    return html\`
+
+          <button  @click=\${(event) => this.handleClick()} >Test</button>
+        \`;
+  }
+}
+"
+`;
+
 exports[`Lit > jsx > Javascript Test > expressionState 1`] = `
 "import { LitElement, html, css } from \\"lit\\";
 import { customElement, property, state, query } from \\"lit/decorators.js\\";
@@ -3011,6 +3088,30 @@ export default class RenderContent extends LitElement {
             state.getRenderContentProps(props.renderContentProps.block, 0)
           )}
         ></render-block>
+
+        \`;
+  }
+}
+"
+`;
+
+exports[`Lit > jsx > Javascript Test > layerName 1`] = `
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"my-layer-name-component\\")
+export default class MyLayerNameComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  render() {
+    return html\`
+          <style>.layer-name {
+  padding: 10px;
+}
+</style>
+          <section><div>Hello! I can run in React, Vue, Solid, or Liquid!</div></section>
 
         \`;
   }
@@ -3195,6 +3296,58 @@ export default class NestedStyles extends LitElement {
 }
 </style>
           <div>Hello world</div>
+
+        \`;
+  }
+}
+"
+`;
+
+exports[`Lit > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"my-normalized-layer-names-component\\")
+export default class MyNormalizedLayerNamesComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  render() {
+    return html\`
+          <style>.css-0 {
+  margin: 10px;
+}
+.css-123 {
+  padding: 10px;
+}
+.name-123 {
+  border: 1px solid;
+}
+.name {
+  color: red;
+}
+.name-789 {
+  background: blue;
+}
+.div {
+  background: blue;
+}
+</style>
+          <section>
+          <div>Emoji</div>
+          <div>Dashes</div>
+          <div>CamelCase</div>
+          <div>Special chars</div>
+          <div>Special chars with dashes</div>
+          <div>Single Number</div>
+          <div>Multiple Numbers</div>
+          <div>Chars with numbers at end</div>
+          <div>Chars with numbers at start</div>
+          <div>Numnbers separated by dash</div>
+          <div>Emoji</div>
+          <div data-name=\\"1\\">Number</div>
+        </section>
 
         \`;
   }
@@ -4536,6 +4689,29 @@ export default class TypeDependency extends LitElement {
 "
 `;
 
+exports[`Lit > jsx > Javascript Test > typeExternalProps 1`] = `
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"type-external-props\\")
+export default class TypeExternalProps extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  @property() name: any;
+
+  render() {
+    return html\`
+
+          <div>Hello \${this.name} !</div>
+
+        \`;
+  }
+}
+"
+`;
+
 exports[`Lit > jsx > Javascript Test > typeExternalStore 1`] = `
 "import { LitElement, html, css } from \\"lit\\";
 import { customElement, property, state, query } from \\"lit/decorators.js\\";
@@ -4996,7 +5172,7 @@ export default class MyBasicComponent extends LitElement {
           \${
             myService.method(\\"hello\\") + this.name
           } Hello! I can run in React, Vue,
-          Solid, or Liquid! <input @change=\${(event) => this.onChange} />
+          Solid, or Liquid! <input @change=\${(event) => this.onChange()} />
         </div>
 
         \`;
@@ -5051,14 +5227,14 @@ export default class MyBasicOutputsComponent extends LitElement {
     return this;
   }
 
-  @property() onMessage: any;
+  @property() onMessageChange: any;
   @property() onEvent: any;
   @property() message: any;
 
   @state() name = \\"PatrickJS\\";
 
   connectedCallback() {
-    this.onMessage(this.name);
+    this.onMessageChange(this.name);
     this.onEvent(this.message);
   }
 
@@ -5088,14 +5264,14 @@ export default class MyBasicOutputsComponent extends LitElement {
     return this;
   }
 
-  @property() onMessage: any;
+  @property() onMessageChange: any;
   @property() onEvent: any;
   @property() message: any;
 
   @state() name = \\"PatrickJS\\";
 
   connectedCallback() {
-    this.onMessage(this.name);
+    this.onMessageChange(this.name);
     this.onEvent(this.message);
   }
 
@@ -5175,6 +5351,7 @@ export default class MyBooleanAttribute extends LitElement {
 
 exports[`Lit > jsx > Typescript Test > BasicChildComponent 1`] = `
 "import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 import { LitElement, html, css } from \\"lit\\";
@@ -5189,19 +5366,20 @@ export default class MyBasicChildComponent extends LitElement {
   @state() name = \\"Steve\\";
   @state() dev = \\"PatrickJS\\";
 
+  log = function log(message: string) {
+    console.log(message);
+  };
+
   render() {
     return html\`
 
-          <div>
-          <my-basic-component .id=\\"\${this.dev}\\"></my-basic-component>
-          <div>
-            <my-basic-on-mount-update-component
-              .hi=\\"\${this.name}\\"
-              .bye=\\"\${this.dev}\\"
-            ></my-basic-on-mount-update-component>
-          </div>
-        </div>
-
+          <div ><my-basic-component  .id=\${this.dev} ></my-basic-component>
+        <div ><my-basic-on-mount-update-component  .hi=\${this.name}  .bye=\${
+      this.dev
+    } ></my-basic-on-mount-update-component>
+        <my-basic-outputs-component  message=\\"Test\\"  @messagechange=\${(name) =>
+          (this.name = name)}  @event=\${(event) =>
+      this.log(\\"Test\\")} ></my-basic-outputs-component></div></div>
         \`;
   }
 }
@@ -7436,6 +7614,10 @@ export default class BasicRefAttributePassingComponent extends LitElement {
   @query('[ref=\\"buttonRef\\"]')
   buttonRef!: HTMLElement;
 
+  connectedCallback() {
+    console.log(\\"onMount\\");
+  }
+
   render() {
     return html\`
 
@@ -7610,6 +7792,45 @@ export default class MyBasicComponent extends LitElement {
           <div  class={state.classState + ' div'}  .style=\${this.styleState} >
               Hello! I can run in React, Vue, Solid, or Liquid!
             </div>
+        \`;
+  }
+}
+"
+`;
+
+exports[`Lit > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+@customElement(\\"my-basic-component\\")
+export default class MyBasicComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  @property() className: any;
+  @property() children: any;
+  @property() type: any;
+
+  render() {
+    return html\`
+
+          <div class=\\"{props.className}\\">
+          \${this.children} \${this.type} Hello! I can run in React, Vue, Solid, or
+          Liquid!
+        </div>
+
         \`;
   }
 }
@@ -7915,6 +8136,46 @@ export default class EventInputAndChange extends LitElement {
 "
 `;
 
+exports[`Lit > jsx > Typescript Test > eventProps 1`] = `
+"import { EventProps, EventState } from \\"./event-props.type\\";
+
+import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"event-props-component\\")
+export default class EventPropsComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  @property() onGetVoid: any;
+  @property() onEnter: any;
+  @property() onPass: any;
+
+  handleClick() {
+    if (this.onGetVoid) {
+      this.onGetVoid();
+    }
+
+    if (this.onEnter) {
+      console.log(this.onEnter());
+    }
+
+    if (this.onPass) {
+      this.onPass(\\"test\\");
+    }
+  }
+
+  render() {
+    return html\`
+
+          <button  @click=\${(event) => this.handleClick()} >Test</button>
+        \`;
+  }
+}
+"
+`;
+
 exports[`Lit > jsx > Typescript Test > expressionState 1`] = `
 "import { LitElement, html, css } from \\"lit\\";
 import { customElement, property, state, query } from \\"lit/decorators.js\\";
@@ -8107,6 +8368,30 @@ export default class RenderContent extends LitElement {
 "
 `;
 
+exports[`Lit > jsx > Typescript Test > layerName 1`] = `
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"my-layer-name-component\\")
+export default class MyLayerNameComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  render() {
+    return html\`
+          <style>.layer-name {
+  padding: 10px;
+}
+</style>
+          <section><div>Hello! I can run in React, Vue, Solid, or Liquid!</div></section>
+
+        \`;
+  }
+}
+"
+`;
+
 exports[`Lit > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "import { LitElement, html, css } from \\"lit\\";
 import { customElement, property, state, query } from \\"lit/decorators.js\\";
@@ -8289,6 +8574,62 @@ export default class NestedStyles extends LitElement {
 }
 </style>
           <div>Hello world</div>
+
+        \`;
+  }
+}
+"
+`;
+
+exports[`Lit > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+@customElement(\\"my-normalized-layer-names-component\\")
+export default class MyNormalizedLayerNamesComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  render() {
+    return html\`
+          <style>.css-0 {
+  margin: 10px;
+}
+.css-123 {
+  padding: 10px;
+}
+.name-123 {
+  border: 1px solid;
+}
+.name {
+  color: red;
+}
+.name-789 {
+  background: blue;
+}
+.div {
+  background: blue;
+}
+</style>
+          <section>
+          <div>Emoji</div>
+          <div>Dashes</div>
+          <div>CamelCase</div>
+          <div>Special chars</div>
+          <div>Special chars with dashes</div>
+          <div>Single Number</div>
+          <div>Multiple Numbers</div>
+          <div>Chars with numbers at end</div>
+          <div>Chars with numbers at start</div>
+          <div>Numnbers separated by dash</div>
+          <div>Emoji</div>
+          <div data-name=\\"1\\">Number</div>
+        </section>
 
         \`;
   }
@@ -9736,6 +10077,31 @@ export default class TypeDependency extends LitElement {
     return html\`
 
           <div>\${this.foo}</div>
+
+        \`;
+  }
+}
+"
+`;
+
+exports[`Lit > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
+
+@customElement(\\"type-external-props\\")
+export default class TypeExternalProps extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
+
+  @property() name: any;
+
+  render() {
+    return html\`
+
+          <div>Hello \${this.name} !</div>
 
         \`;
   }

@@ -1,5 +1,348 @@
 # @builder.io/mitosis-cli
 
+## 0.14.4
+
+### Patch Changes
+
+- Updated dependencies [a1de232]
+  - @builder.io/mitosis@0.14.4
+
+## 0.14.3
+
+### Patch Changes
+
+- Updated dependencies [9fd3825]
+- Updated dependencies [55cab7e]
+  - @builder.io/mitosis@0.14.3
+
+## 0.14.2
+
+### Patch Changes
+
+- Updated dependencies [4359fef]
+  - @builder.io/mitosis@0.14.2
+
+## 0.14.1
+
+### Patch Changes
+
+- Updated dependencies [447919b]
+  - @builder.io/mitosis@0.14.1
+
+## 0.14.0
+
+### Patch Changes
+
+- Updated dependencies [da57ccd]
+- Updated dependencies [e7b1aba]
+- Updated dependencies [1dbe6b9]
+- Updated dependencies [77354f7]
+  - @builder.io/mitosis@0.14.0
+
+## 0.13.2
+
+### Patch Changes
+
+- Updated dependencies [f08c686]
+  - @builder.io/mitosis@0.13.2
+
+## 0.13.1
+
+### Patch Changes
+
+- Updated dependencies [819c56d]
+  - @builder.io/mitosis@0.13.1
+
+## 0.13.0
+
+### Patch Changes
+
+- Updated dependencies [720e30b]
+  - @builder.io/mitosis@0.13.0
+
+## 0.12.1
+
+### Patch Changes
+
+- Updated dependencies [072c095]
+  - @builder.io/mitosis@0.12.1
+
+## 0.12.0
+
+### Minor Changes
+
+- 2bd0070: feat: Builder Text node is no longer stripped away by default when converting to Mitosis
+
+### Patch Changes
+
+- Updated dependencies [2bd0070]
+  - @builder.io/mitosis@0.12.0
+
+## 0.11.6
+
+### Patch Changes
+
+- 314b396: Builder: improve accuracy of invalid binding detection
+- f442a8c: fix: support for builder custom component with a colon in their name
+- Updated dependencies [314b396]
+- Updated dependencies [f442a8c]
+  - @builder.io/mitosis@0.11.6
+
+## 0.11.5
+
+### Patch Changes
+
+- 7ca7290: remove Circular References for `componentToBuilder` generator
+- 22ba7c0: Correct the conversion of MitosisJSX `For` component to Builder JSON `repeat.collection`
+- Updated dependencies [7ca7290]
+- Updated dependencies [22ba7c0]
+  - @builder.io/mitosis@0.11.5
+
+## 0.11.4
+
+### Patch Changes
+
+- Updated dependencies [b405755]
+  - @builder.io/mitosis@0.11.4
+
+## 0.11.3
+
+### Patch Changes
+
+- Updated dependencies [95cf7e0]
+  - @builder.io/mitosis@0.11.3
+
+## 0.11.2
+
+### Patch Changes
+
+- Updated dependencies [9d47e1a]
+  - @builder.io/mitosis@0.11.2
+
+## 0.11.1
+
+### Patch Changes
+
+- Updated dependencies [9052eb6]
+  - @builder.io/mitosis@0.11.1
+
+## 0.11.0
+
+### Minor Changes
+
+- 3baeefe: [cli] add `cosmiconfig` to load different configs:
+
+  - `mitosis.config.js`
+  - `mitosis.config.ts`
+  - `mitosis.config.mjs`
+  - `mitosis.config.cjs`
+  - `mitosis.config.json`
+
+### Patch Changes
+
+- 843814f: fix: do not generate empty expressions with slots
+- Updated dependencies [843814f]
+- Updated dependencies [3ac5f63]
+  - @builder.io/mitosis@0.11.0
+
+## 0.10.0
+
+### Patch Changes
+
+- Updated dependencies [dee8a62]
+  - @builder.io/mitosis@0.10.0
+
+## 0.9.5
+
+### Patch Changes
+
+- Updated dependencies [df7c51b]
+  - @builder.io/mitosis@0.9.5
+
+## 0.9.4
+
+### Patch Changes
+
+- Updated dependencies [dc3de1e]
+  - @builder.io/mitosis@0.9.4
+
+## 0.9.3
+
+### Patch Changes
+
+- Updated dependencies [ada6d73]
+- Updated dependencies [de198af]
+- Updated dependencies [1eb4d28]
+  - @builder.io/mitosis@0.9.3
+
+## 0.9.2
+
+### Patch Changes
+
+- Updated dependencies [d3502a7]
+  - @builder.io/mitosis@0.9.2
+
+## 0.9.1
+
+### Patch Changes
+
+- Updated dependencies [329e754]
+  - @builder.io/mitosis@0.9.1
+
+## 0.9.0
+
+### Patch Changes
+
+- a65e72b: JSX generator properly escapes single character > and <
+- Updated dependencies [8ad66fd]
+- Updated dependencies [a65e72b]
+  - @builder.io/mitosis@0.9.0
+
+## 0.8.0
+
+### Patch Changes
+
+- Updated dependencies [0fe1fdb]
+  - @builder.io/mitosis@0.8.0
+
+## 0.7.6
+
+### Patch Changes
+
+- Updated dependencies [cb7be32]
+  - @builder.io/mitosis@0.7.6
+
+## 0.7.5
+
+### Patch Changes
+
+- Updated dependencies [5dd61e2]
+- Updated dependencies [0a49334]
+  - @builder.io/mitosis@0.7.5
+
+## 0.7.4
+
+### Patch Changes
+
+- Updated dependencies [559cf86]
+  - @builder.io/mitosis@0.7.4
+
+## 0.7.3
+
+### Patch Changes
+
+- Updated dependencies [8d94333]
+- Updated dependencies [2ad4262]
+  - @builder.io/mitosis@0.7.3
+
+## 0.7.2
+
+### Patch Changes
+
+- Updated dependencies [f87bd64]
+  - @builder.io/mitosis@0.7.2
+
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies [3d44b65]
+  - @builder.io/mitosis@0.7.1
+
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies [de31a91]
+- Updated dependencies [d5f3eea]
+  - @builder.io/mitosis@0.7.0
+
+## 0.6.8
+
+### Patch Changes
+
+- Updated dependencies [db70010]
+  - @builder.io/mitosis@0.6.8
+
+## 0.6.7
+
+### Patch Changes
+
+- Updated dependencies [781ad7b]
+  - @builder.io/mitosis@0.6.7
+
+## 0.6.6
+
+### Patch Changes
+
+- Updated dependencies [997f673]
+  - @builder.io/mitosis@0.6.6
+
+## 0.6.5
+
+### Patch Changes
+
+- Updated dependencies [3a6216e]
+  - @builder.io/mitosis@0.6.5
+
+## 0.6.4
+
+### Patch Changes
+
+- Updated dependencies [8e9e3c3]
+  - @builder.io/mitosis@0.6.4
+
+## 0.6.3
+
+### Patch Changes
+
+- Updated dependencies [05257f2]
+  - @builder.io/mitosis@0.6.3
+
+## 0.6.2
+
+### Patch Changes
+
+- Updated dependencies [0b55dc3]
+  - @builder.io/mitosis@0.6.2
+
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [74b1a19]
+- Updated dependencies [74b1a19]
+  - @builder.io/mitosis@0.6.1
+
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies [93575b5]
+  - @builder.io/mitosis@0.6.0
+
+## 0.5.38
+
+### Patch Changes
+
+- Updated dependencies [469394f]
+  - @builder.io/mitosis@0.5.38
+
+## 0.5.37
+
+### Patch Changes
+
+- Updated dependencies [f208f94]
+  - @builder.io/mitosis@0.5.37
+
+## 0.5.36
+
+### Patch Changes
+
+- Updated dependencies [a68bd42]
+- Updated dependencies [b91dfa7]
+  - @builder.io/mitosis@0.5.36
+
 ## 0.5.35
 
 ### Patch Changes

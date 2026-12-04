@@ -181,7 +181,11 @@ exports[`Svelte > jsx > Javascript Test > Basic Context 1`] = `
 <div>
   {myService.method(\\"hello\\") + name}
   Hello! I can run in React, Vue, Solid, or Liquid!
-  <input on:change={onChange} />
+  <input
+    on:change={(event) => {
+      onChange();
+    }}
+  />
 </div>"
 `;
 
@@ -208,14 +212,14 @@ exports[`Svelte > jsx > Javascript Test > Basic Outputs 1`] = `
 "<script>
   import { onMount } from \\"svelte\\";
 
-  export let onMessage;
+  export let onMessageChange;
   export let onEvent;
   export let message;
 
   let name = \\"PatrickJS\\";
 
   onMount(() => {
-    onMessage(name);
+    onMessageChange(name);
     onEvent(message);
   });
 </script>
@@ -240,7 +244,7 @@ exports[`Svelte > jsx > Javascript Test > Basic Outputs Meta 1`] = `
 
 
 
-  export let onMessage;
+  export let onMessageChange;
 export let onEvent;
 export let message;
 
@@ -254,7 +258,7 @@ export let message;
   let name = 'PatrickJS';
 
 
-  onMount(() => { onMessage(name);
+  onMount(() => { onMessageChange(name);
 onEvent(message); });
 
 
@@ -289,7 +293,12 @@ exports[`Svelte > jsx > Javascript Test > BasicBooleanAttribute 1`] = `
 exports[`Svelte > jsx > Javascript Test > BasicChildComponent 1`] = `
 "<script>
   import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+  import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
   import MyBasicComponent from \\"./basic.raw\\";
+
+  function log(message) {
+    console.log(message);
+  }
 
   let name = \\"Steve\\";
   let dev = \\"PatrickJS\\";
@@ -297,7 +306,16 @@ exports[`Svelte > jsx > Javascript Test > BasicChildComponent 1`] = `
 
 <div>
   <MyBasicComponent id={dev} />
-  <div><MyBasicOnMountUpdateComponent hi={name} bye={dev} /></div>
+  <div>
+    <MyBasicOnMountUpdateComponent
+      hi={name}
+      bye={dev}
+    /><MyBasicOutputsComponent
+      message=\\"Test\\"
+      onMessageChange={(name) => (name = name)}
+      onEvent={(event) => log(\\"Test\\")}
+    />
+  </div>
 </div>"
 `;
 
@@ -1079,7 +1097,9 @@ exports[`Svelte > jsx > Javascript Test > Image State 1`] = `
 
 <div>
   {#each images as item, itemIndex}
-    <img class=\\"custom-class\\" src={item} key={itemIndex} />
+    {#key itemIndex}
+      <img class=\\"custom-class\\" src={item} />
+    {/key}
   {/each}
 </div>"
 `;
@@ -1105,16 +1125,17 @@ exports[`Svelte > jsx > Javascript Test > Img 1`] = `
   }
 </script>
 
-<img
-  style={stringifyStyles({
-    objectFit: backgroundSize || \\"cover\\",
-    objectPosition: backgroundPosition || \\"center\\",
-  })}
-  {...attributes}
-  key={(Builder.isEditing && imgSrc) || \\"default-key\\"}
-  alt={altText}
-  src={imgSrc}
-/>"
+{#key (Builder.isEditing && imgSrc) || \\"default-key\\"}
+  <img
+    style={stringifyStyles({
+      objectFit: backgroundSize || \\"cover\\",
+      objectPosition: backgroundPosition || \\"center\\",
+    })}
+    {...attributes}
+    alt={altText}
+    src={imgSrc}
+  />
+{/key}"
 `;
 
 exports[`Svelte > jsx > Javascript Test > Input 1`] = `
@@ -1131,19 +1152,20 @@ exports[`Svelte > jsx > Javascript Test > Input 1`] = `
   export let onChange;
 </script>
 
-<input
-  {...attributes}
-  key={Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
-  {placeholder}
-  {type}
-  {name}
-  {value}
-  {defaultValue}
-  {required}
-  on:change={(event) => {
-    onChange?.(event.target.value);
-  }}
-/>"
+{#key Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
+  <input
+    {...attributes}
+    {placeholder}
+    {type}
+    {name}
+    {value}
+    {defaultValue}
+    {required}
+    on:change={(event) => {
+      onChange?.(event.target.value);
+    }}
+  />
+{/key}"
 `;
 
 exports[`Svelte > jsx > Javascript Test > InputParent 1`] = `
@@ -1261,19 +1283,15 @@ exports[`Svelte > jsx > Javascript Test > Select 1`] = `
   export let options;
 </script>
 
-<select
-  {...attributes}
-  {value}
-  key={Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
-  {defaultValue}
-  {name}
->
-  {#each options as option, index}
-    <option value={option.value} data-index={index}
-      >{option.name || option.value}</option
-    >
-  {/each}
-</select>"
+{#key Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
+  <select {...attributes} {value} {defaultValue} {name}>
+    {#each options as option, index}
+      <option value={option.value} data-index={index}
+        >{option.name || option.value}</option
+      >
+    {/each}
+  </select>
+{/key}"
 `;
 
 exports[`Svelte > jsx > Javascript Test > SlotDefault 1`] = `"<div><slot><div class=\\"default-slot\\">Default content</div></slot></div>"`;
@@ -1554,26 +1572,27 @@ exports[`Svelte > jsx > Javascript Test > Video 1`] = `
   }
 </script>
 
-<video
-  style={stringifyStyles({
-    width: \\"100%\\",
-    height: \\"100%\\",
-    ...attributes?.style,
-    objectFit: fit,
-    objectPosition: position,
-    // Hack to get object fit to work as expected and
-    // not have the video overflow
-    borderRadius: 1,
-  })}
-  preload=\\"none\\"
-  {...attributes}
-  key={video || \\"no-src\\"}
-  poster={posterImage}
-  autoplay={autoPlay}
-  {muted}
-  {controls}
-  {loop}
-/>"
+{#key video || \\"no-src\\"}
+  <video
+    style={stringifyStyles({
+      width: \\"100%\\",
+      height: \\"100%\\",
+      ...attributes?.style,
+      objectFit: fit,
+      objectPosition: position,
+      // Hack to get object fit to work as expected and
+      // not have the video overflow
+      borderRadius: 1,
+    })}
+    preload=\\"none\\"
+    {...attributes}
+    poster={posterImage}
+    autoplay={autoPlay}
+    {muted}
+    {controls}
+    {loop}
+  />
+{/key}"
 `;
 
 exports[`Svelte > jsx > Javascript Test > arrowFunctionInUseStore 1`] = `
@@ -1734,7 +1753,7 @@ exports[`Svelte > jsx > Javascript Test > basicRefAttributePassing 1`] = `
           */
 
           <script >
-
+  import { onMount } from 'svelte'
 
 
 
@@ -1756,7 +1775,7 @@ exports[`Svelte > jsx > Javascript Test > basicRefAttributePassing 1`] = `
 
 
 
-
+  onMount(() => { console.log('onMount'); });
 
 
 
@@ -1889,6 +1908,51 @@ exports[`Svelte > jsx > Javascript Test > classState 1`] = `
     padding: 10px;
   }
 </style>"
+`;
+
+exports[`Svelte > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+          <script >
+
+
+
+
+
+
+
+
+
+
+  export let className;
+
+export let type;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+<div  class={className} ><slot></slot>{type}
+  Hello! I can run in React, Vue, Solid, or Liquid!
+</div>"
 `;
 
 exports[`Svelte > jsx > Javascript Test > complexMeta 1`] = `
@@ -2099,6 +2163,34 @@ exports[`Svelte > jsx > Javascript Test > eventInputAndChange 1`] = `
 </style>"
 `;
 
+exports[`Svelte > jsx > Javascript Test > eventProps 1`] = `
+"<script>
+  export let onGetVoid;
+  export let onEnter;
+  export let onPass;
+
+  function handleClick() {
+    if (onGetVoid) {
+      onGetVoid();
+    }
+
+    if (onEnter) {
+      console.log(onEnter());
+    }
+
+    if (onPass) {
+      onPass(\\"test\\");
+    }
+  }
+</script>
+
+<button
+  on:click={(event) => {
+    handleClick();
+  }}>Test</button
+>"
+`;
+
 exports[`Svelte > jsx > Javascript Test > expressionState 1`] = `
 "<script>
   export let componentRef;
@@ -2215,6 +2307,20 @@ exports[`Svelte > jsx > Javascript Test > import types 1`] = `
 <RenderBlock {...getRenderContentProps(renderContentProps.block, 0)} />"
 `;
 
+exports[`Svelte > jsx > Javascript Test > layerName 1`] = `
+"<section>
+  <div class=\\"layer-name\\">
+    Hello! I can run in React, Vue, Solid, or Liquid!
+  </div>
+</section>
+
+<style>
+  .layer-name {
+    padding: 10px;
+  }
+</style>"
+`;
+
 exports[`Svelte > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "<script>
   import { afterUpdate } from \\"svelte\\";
@@ -2316,6 +2422,44 @@ exports[`Svelte > jsx > Javascript Test > nestedStyles 1`] = `
   }
   .div.nested-selector:active {
     display: inline-block;
+  }
+</style>"
+`;
+
+exports[`Svelte > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"<section>
+  <div>Emoji</div>
+  <div>Dashes</div>
+  <div>CamelCase</div>
+  <div>Special chars</div>
+  <div>Special chars with dashes</div>
+  <div class=\\"css-0\\">Single Number</div>
+  <div class=\\"css-123\\">Multiple Numbers</div>
+  <div class=\\"name-123\\">Chars with numbers at end</div>
+  <div class=\\"name\\">Chars with numbers at start</div>
+  <div class=\\"name-789\\">Numnbers separated by dash</div>
+  <div>Emoji</div>
+  <div data-name=\\"1\\" class=\\"div\\">Number</div>
+</section>
+
+<style>
+  .css-0 {
+    margin: 10px;
+  }
+  .css-123 {
+    padding: 10px;
+  }
+  .name-123 {
+    border: 1px solid;
+  }
+  .name {
+    color: red;
+  }
+  .name-789 {
+    background: blue;
+  }
+  .div {
+    background: blue;
   }
 </style>"
 `;
@@ -3204,6 +3348,14 @@ exports[`Svelte > jsx > Javascript Test > typeDependency 1`] = `
 <div>{foo}</div>"
 `;
 
+exports[`Svelte > jsx > Javascript Test > typeExternalProps 1`] = `
+"<script>
+  export let name;
+</script>
+
+<div>Hello {name}!</div>"
+`;
+
 exports[`Svelte > jsx > Javascript Test > typeExternalStore 1`] = `
 "<script>
   let _name = \\"test\\";
@@ -3514,7 +3666,11 @@ exports[`Svelte > jsx > Typescript Test > Basic Context 1`] = `
 <div>
   {myService.method(\\"hello\\") + name}
   Hello! I can run in React, Vue, Solid, or Liquid!
-  <input on:change={onChange} />
+  <input
+    on:change={(event) => {
+      onChange();
+    }}
+  />
 </div>"
 `;
 
@@ -3548,14 +3704,14 @@ exports[`Svelte > jsx > Typescript Test > Basic Outputs 1`] = `
 "<script lang=\\"ts\\">
   import { onMount } from \\"svelte\\";
 
-  export let onMessage;
+  export let onMessageChange;
   export let onEvent;
   export let message;
 
   let name = \\"PatrickJS\\";
 
   onMount(() => {
-    onMessage(name);
+    onMessageChange(name);
     onEvent(message);
   });
 </script>
@@ -3580,7 +3736,7 @@ exports[`Svelte > jsx > Typescript Test > Basic Outputs Meta 1`] = `
 
 
 
-  export let onMessage;
+  export let onMessageChange;
 export let onEvent;
 export let message;
 
@@ -3594,7 +3750,7 @@ export let message;
   let name = 'PatrickJS';
 
 
-  onMount(() => { onMessage(name);
+  onMount(() => { onMessageChange(name);
 onEvent(message); });
 
 
@@ -3641,7 +3797,12 @@ exports[`Svelte > jsx > Typescript Test > BasicBooleanAttribute 1`] = `
 exports[`Svelte > jsx > Typescript Test > BasicChildComponent 1`] = `
 "<script lang=\\"ts\\">
   import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+  import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
   import MyBasicComponent from \\"./basic.raw\\";
+
+  function log(message: string) {
+    console.log(message);
+  }
 
   let name = \\"Steve\\";
   let dev = \\"PatrickJS\\";
@@ -3649,7 +3810,16 @@ exports[`Svelte > jsx > Typescript Test > BasicChildComponent 1`] = `
 
 <div>
   <MyBasicComponent id={dev} />
-  <div><MyBasicOnMountUpdateComponent hi={name} bye={dev} /></div>
+  <div>
+    <MyBasicOnMountUpdateComponent
+      hi={name}
+      bye={dev}
+    /><MyBasicOutputsComponent
+      message=\\"Test\\"
+      onMessageChange={(name) => (name = name)}
+      onEvent={(event) => log(\\"Test\\")}
+    />
+  </div>
 </div>"
 `;
 
@@ -4565,7 +4735,9 @@ exports[`Svelte > jsx > Typescript Test > Image State 1`] = `
 
 <div>
   {#each images as item, itemIndex}
-    <img class=\\"custom-class\\" src={item} key={itemIndex} />
+    {#key itemIndex}
+      <img class=\\"custom-class\\" src={item} />
+    {/key}
   {/each}
 </div>"
 `;
@@ -4610,16 +4782,17 @@ exports[`Svelte > jsx > Typescript Test > Img 1`] = `
   }
 </script>
 
-<img
-  style={stringifyStyles({
-    objectFit: backgroundSize || \\"cover\\",
-    objectPosition: backgroundPosition || \\"center\\",
-  })}
-  {...attributes}
-  key={(Builder.isEditing && imgSrc) || \\"default-key\\"}
-  alt={altText}
-  src={imgSrc}
-/>"
+{#key (Builder.isEditing && imgSrc) || \\"default-key\\"}
+  <img
+    style={stringifyStyles({
+      objectFit: backgroundSize || \\"cover\\",
+      objectPosition: backgroundPosition || \\"center\\",
+    })}
+    {...attributes}
+    alt={altText}
+    src={imgSrc}
+  />
+{/key}"
 `;
 
 exports[`Svelte > jsx > Typescript Test > Input 1`] = `
@@ -4649,19 +4822,20 @@ exports[`Svelte > jsx > Typescript Test > Input 1`] = `
   export let onChange: FormInputProps[\\"onChange\\"] = undefined;
 </script>
 
-<input
-  {...attributes}
-  key={Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
-  {placeholder}
-  {type}
-  {name}
-  {value}
-  {defaultValue}
-  {required}
-  on:change={(event) => {
-    onChange?.(event.target.value);
-  }}
-/>"
+{#key Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
+  <input
+    {...attributes}
+    {placeholder}
+    {type}
+    {name}
+    {value}
+    {defaultValue}
+    {required}
+    on:change={(event) => {
+      onChange?.(event.target.value);
+    }}
+  />
+{/key}"
 `;
 
 exports[`Svelte > jsx > Typescript Test > InputParent 1`] = `
@@ -4822,19 +4996,15 @@ exports[`Svelte > jsx > Typescript Test > Select 1`] = `
   export let options: FormSelectProps[\\"options\\"] = undefined;
 </script>
 
-<select
-  {...attributes}
-  {value}
-  key={Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
-  {defaultValue}
-  {name}
->
-  {#each options as option, index}
-    <option value={option.value} data-index={index}
-      >{option.name || option.value}</option
-    >
-  {/each}
-</select>"
+{#key Builder.isEditing && defaultValue ? defaultValue : \\"default-key\\"}
+  <select {...attributes} {value} {defaultValue} {name}>
+    {#each options as option, index}
+      <option value={option.value} data-index={index}
+        >{option.name || option.value}</option
+      >
+    {/each}
+  </select>
+{/key}"
 `;
 
 exports[`Svelte > jsx > Typescript Test > SlotDefault 1`] = `
@@ -5224,26 +5394,27 @@ exports[`Svelte > jsx > Typescript Test > Video 1`] = `
   }
 </script>
 
-<video
-  style={stringifyStyles({
-    width: \\"100%\\",
-    height: \\"100%\\",
-    ...attributes?.style,
-    objectFit: fit,
-    objectPosition: position,
-    // Hack to get object fit to work as expected and
-    // not have the video overflow
-    borderRadius: 1,
-  })}
-  preload=\\"none\\"
-  {...attributes}
-  key={video || \\"no-src\\"}
-  poster={posterImage}
-  autoplay={autoPlay}
-  {muted}
-  {controls}
-  {loop}
-/>"
+{#key video || \\"no-src\\"}
+  <video
+    style={stringifyStyles({
+      width: \\"100%\\",
+      height: \\"100%\\",
+      ...attributes?.style,
+      objectFit: fit,
+      objectPosition: position,
+      // Hack to get object fit to work as expected and
+      // not have the video overflow
+      borderRadius: 1,
+    })}
+    preload=\\"none\\"
+    {...attributes}
+    poster={posterImage}
+    autoplay={autoPlay}
+    {muted}
+    {controls}
+    {loop}
+  />
+{/key}"
 `;
 
 exports[`Svelte > jsx > Typescript Test > arrowFunctionInUseStore 1`] = `
@@ -5421,7 +5592,7 @@ exports[`Svelte > jsx > Typescript Test > basicRefAttributePassing 1`] = `
           */
 
           <script lang='ts'>
-
+  import { onMount } from 'svelte'
 
 
 
@@ -5443,7 +5614,7 @@ exports[`Svelte > jsx > Typescript Test > basicRefAttributePassing 1`] = `
 
 
 
-
+  onMount(() => { console.log('onMount'); });
 
 
 
@@ -5593,6 +5764,62 @@ exports[`Svelte > jsx > Typescript Test > classState 1`] = `
 </style>"
 `;
 
+exports[`Svelte > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+          <script context='module' lang='ts'>
+      type Props = {
+children: any;
+className: string;
+type: string;
+}
+
+    </script>
+    
+
+    
+<script lang='ts'>
+
+
+
+
+
+
+
+
+
+
+  export let className: Props['className'];
+
+export let type: Props['type'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+<div  class={className} ><slot></slot>{type}
+  Hello! I can run in React, Vue, Solid, or Liquid!
+</div>"
+`;
+
 exports[`Svelte > jsx > Typescript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -5731,14 +5958,13 @@ exports[`Svelte > jsx > Typescript Test > defaultProps 1`] = `
 </script>
 
 <script lang=\\"ts\\">
-  export let link: ButtonProps[\\"link\\"] = (undefined = \\"https://builder.io/\\");
+  export let link: ButtonProps[\\"link\\"] = \\"https://builder.io/\\";
   export let attributes: ButtonProps[\\"attributes\\"] = undefined;
-  export let openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"] = (undefined =
-    false);
-  export let text: ButtonProps[\\"text\\"] = (undefined = \\"default text\\");
-  export let onClick: ButtonProps[\\"onClick\\"] = (undefined = () => {
+  export let openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"] = false;
+  export let text: ButtonProps[\\"text\\"] = \\"default text\\";
+  export let onClick: ButtonProps[\\"onClick\\"] = () => {
     console.log(\\"hi\\");
-  });
+  };
   export let buttonText: ButtonProps[\\"buttonText\\"] = undefined;
 </script>
 
@@ -5774,11 +6000,10 @@ exports[`Svelte > jsx > Typescript Test > defaultPropsOutsideComponent 1`] = `
 </script>
 
 <script lang=\\"ts\\">
-  export let link: ButtonProps[\\"link\\"] = (undefined = \\"https://builder.io/\\");
+  export let link: ButtonProps[\\"link\\"] = \\"https://builder.io/\\";
   export let attributes: ButtonProps[\\"attributes\\"] = undefined;
-  export let openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"] = (undefined =
-    false);
-  export let text: ButtonProps[\\"text\\"] = (undefined = \\"default text\\");
+  export let openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"] = false;
+  export let text: ButtonProps[\\"text\\"] = \\"default text\\";
   export let onClick: ButtonProps[\\"onClick\\"] = () => {};
 </script>
 
@@ -5841,6 +6066,36 @@ exports[`Svelte > jsx > Typescript Test > eventInputAndChange 1`] = `
     color: red;
   }
 </style>"
+`;
+
+exports[`Svelte > jsx > Typescript Test > eventProps 1`] = `
+"<script lang=\\"ts\\">
+  import { EventProps, EventState } from \\"./event-props.type\\";
+
+  export let onGetVoid: EventProps[\\"onGetVoid\\"];
+  export let onEnter: EventProps[\\"onEnter\\"];
+  export let onPass: EventProps[\\"onPass\\"];
+
+  function handleClick() {
+    if (onGetVoid) {
+      onGetVoid();
+    }
+
+    if (onEnter) {
+      console.log(onEnter());
+    }
+
+    if (onPass) {
+      onPass(\\"test\\");
+    }
+  }
+</script>
+
+<button
+  on:click={(event) => {
+    handleClick();
+  }}>Test</button
+>"
 `;
 
 exports[`Svelte > jsx > Typescript Test > expressionState 1`] = `
@@ -5983,6 +6238,23 @@ exports[`Svelte > jsx > Typescript Test > import types 1`] = `
 <RenderBlock {...getRenderContentProps(renderContentProps.block, 0)} />"
 `;
 
+exports[`Svelte > jsx > Typescript Test > layerName 1`] = `
+"<script lang=\\"ts\\">
+</script>
+
+<section>
+  <div class=\\"layer-name\\">
+    Hello! I can run in React, Vue, Solid, or Liquid!
+  </div>
+</section>
+
+<style>
+  .layer-name {
+    padding: 10px;
+  }
+</style>"
+`;
+
 exports[`Svelte > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "<script lang=\\"ts\\">
   import { afterUpdate } from \\"svelte\\";
@@ -6094,6 +6366,53 @@ exports[`Svelte > jsx > Typescript Test > nestedStyles 1`] = `
   }
   .div.nested-selector:active {
     display: inline-block;
+  }
+</style>"
+`;
+
+exports[`Svelte > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"<script context=\\"module\\" lang=\\"ts\\">
+  export interface MyNormalizedLayerNamesComponentProps {
+    id: string;
+  }
+</script>
+
+<script lang=\\"ts\\">
+</script>
+
+<section>
+  <div>Emoji</div>
+  <div>Dashes</div>
+  <div>CamelCase</div>
+  <div>Special chars</div>
+  <div>Special chars with dashes</div>
+  <div class=\\"css-0\\">Single Number</div>
+  <div class=\\"css-123\\">Multiple Numbers</div>
+  <div class=\\"name-123\\">Chars with numbers at end</div>
+  <div class=\\"name\\">Chars with numbers at start</div>
+  <div class=\\"name-789\\">Numnbers separated by dash</div>
+  <div>Emoji</div>
+  <div data-name=\\"1\\" class=\\"div\\">Number</div>
+</section>
+
+<style>
+  .css-0 {
+    margin: 10px;
+  }
+  .css-123 {
+    padding: 10px;
+  }
+  .name-123 {
+    border: 1px solid;
+  }
+  .name {
+    color: red;
+  }
+  .name-789 {
+    background: blue;
+  }
+  .div {
+    background: blue;
   }
 </style>"
 `;
@@ -7148,6 +7467,16 @@ exports[`Svelte > jsx > Typescript Test > typeDependency 1`] = `
 </script>
 
 <div>{foo}</div>"
+`;
+
+exports[`Svelte > jsx > Typescript Test > typeExternalProps 1`] = `
+"<script lang=\\"ts\\">
+  import { FooProps } from \\"./foo-props\\";
+
+  export let name: FooProps[\\"name\\"] = undefined;
+</script>
+
+<div>Hello {name}!</div>"
 `;
 
 exports[`Svelte > jsx > Typescript Test > typeExternalStore 1`] = `

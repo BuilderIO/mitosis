@@ -1,18 +1,20 @@
 import { stringifySingleScopeOnMount } from '@/generators/helpers/on-mount';
 import { blockToStencil } from '@/generators/stencil/blocks';
 import {
+  getDepsAsArray,
+  getExportsAndLocal,
   getImports,
   getPropsAsCode,
   getStencilCoreImportsAsString,
   getTagName,
-  isEvent,
   needsWrap,
-  ProcessBindingOptions,
 } from '@/generators/stencil/helpers';
 import { getCodeProcessorPlugins } from '@/generators/stencil/plugins/get-code-processor-plugins';
-import { ToStencilOptions } from '@/generators/stencil/types';
+import { StencilPropOption, ToStencilOptions } from '@/generators/stencil/types';
+import { ProcessBindingOptions } from '@/helpers/class-components';
 import { dashCase } from '@/helpers/dash-case';
 import { dedent } from '@/helpers/dedent';
+import { checkIsEvent } from '@/helpers/event-handlers';
 import { fastClone } from '@/helpers/fast-clone';
 import { getChildComponents } from '@/helpers/get-child-components';
 import { getProps } from '@/helpers/get-props';
@@ -23,9 +25,9 @@ import { initializeOptions } from '@/helpers/merge-options';
 import { stripMetaProperties } from '@/helpers/strip-meta-properties';
 import { collectCss } from '@/helpers/styles/collect-css';
 import {
+  ROOT_REF,
   getAddAttributePassingRef,
   getAttributePassingString,
-  ROOT_REF,
   shouldAddAttributePassing,
 } from '@/helpers/web-components/attribute-passing';
 import {
@@ -34,17 +36,16 @@ import {
   runPreCodePlugins,
   runPreJsonPlugins,
 } from '@/modules/plugins';
-import { MitosisState } from '@/types/mitosis-component';
+import { BaseHook, MitosisState } from '@/types/mitosis-component';
 import { TranspilerGenerator } from '@/types/transpiler';
 import { format } from 'prettier/standalone';
 
-export const componentToStencil: TranspilerGenerator<ToStencilOptions> =
-  (
-    _options = {
-      typescript: true, // Stencil is uses .tsx always
-    },
-  ) =>
-  ({ component }) => {
+export const componentToStencil: TranspilerGenerator<ToStencilOptions> = (
+  _options = {
+    typescript: true, // Stencil is uses .tsx always
+  },
+) => {
+  return ({ component }) => {
     let json = fastClone(component);
     const options: ToStencilOptions = initializeOptions({
       target: 'stencil',
@@ -58,13 +59,18 @@ export const componentToStencil: TranspilerGenerator<ToStencilOptions> =
 
     mapRefs(json, (refName) => `this.${refName}`);
     let css = collectCss(json);
-    const props: string[] = Array.from(getProps(json));
-    const events: string[] = props.filter((prop) => isEvent(prop));
+    let props: string[] = Array.from(getProps(json));
+    const events: string[] = props.filter((prop) => checkIsEvent(prop));
     const defaultProps: MitosisState | undefined = json.defaultProps;
     const childComponents: string[] = getChildComponents(json);
-    const processBindingOptions: ProcessBindingOptions = { events };
 
-    options.plugins = getCodeProcessorPlugins(options, processBindingOptions);
+    props = props.filter((prop) => {
+      // Stencil doesn't need children as a prop
+      return prop !== 'children';
+    });
+    const processBindingOptions: ProcessBindingOptions = { events, props, target: 'stencil' };
+
+    options.plugins = getCodeProcessorPlugins(json, options, processBindingOptions);
 
     if (options.plugins) {
       json = runPostJsonPlugins({ json, plugins: options.plugins });
@@ -116,71 +122,110 @@ export const componentToStencil: TranspilerGenerator<ToStencilOptions> =
       tagName = json.meta.useMetadata?.tagName;
     }
 
-    const coreImports = getStencilCoreImportsAsString(wrap, events, props, dataString);
+    const noDependencyOnUpdateHooks = json.hooks.onUpdate?.filter((hook) => !hook.deps) ?? [];
+    /*
+     * We want to create a function for every onUpdate hook that has dependencies.
+     * We call the function once in "componentDidLoad"
+     * And we create "Watch" decorators for every dependency
+     */
+    const dependencyOnUpdateHooks = json.hooks.onUpdate?.filter((hook) => hook.deps) ?? [];
+
+    const coreImports = getStencilCoreImportsAsString({
+      wrap,
+      events,
+      props,
+      dataString,
+      watch: Boolean(dependencyOnUpdateHooks?.length),
+    });
+
+    const propOptions: Record<string, StencilPropOption> = {
+      ...options.propOptions,
+      ...json.meta.useMetadata?.stencil?.propOptions,
+    };
 
     let str = dedent`
-    ${getImports(json, options, childComponents)}
-    
-    import { ${coreImports} } from '@stencil/core';
-        
-    ${json.types ? json.types.join('\n') : ''}
-    
-    @Component({
-      tag: '${tagName}',
-      ${json.meta.useMetadata?.isAttachedToShadowDom ? 'shadow: true,' : ''}
-      ${
-        css.length
-          ? `styles: \`
-        ${indent(css, 8)}\`,`
-          : ''
-      }
-    })
-    export class ${json.name} {
-        ${refs}
-        ${getPropsAsCode(props, defaultProps, json.propsTypeRef)}
-        ${dataString}
-        ${methodsString}
-        
-        ${withAttributePassing ? getAttributePassingString(true) : ''}
-
-        ${`componentDidLoad() { 
-            ${
-              withAttributePassing
-                ? `this.enableAttributePassing(this.${rootRef}, "${dashCase(json.name)}");`
-                : ''
+      ${getImports(json, options, childComponents)}
+      
+      import { ${coreImports} } from '@stencil/core';
+      
+      @Component({
+        tag: '${tagName}',
+        ${json.meta.useMetadata?.isAttachedToShadowDom ? 'shadow: true,' : ''}
+        ${
+          css.length
+            ? `styles: \`
+          ${indent(css, 8)}\`,`
+            : ''
+        }
+      })
+      export class ${json.name} {
+          ${refs}
+          ${getPropsAsCode({ props, json, defaultProps, propOptions })}
+          ${dataString}
+          ${methodsString}
+          ${getExportsAndLocal(json)}
+          ${withAttributePassing ? getAttributePassingString(true) : ''}
+          
+          ${dependencyOnUpdateHooks
+            .map((hook: BaseHook, index: number) => {
+              return `
+            watch${index}Fn() { 
+              ${hook.code} 
             }
-            ${json.hooks.onMount.length ? stringifySingleScopeOnMount(json) : ''} 
-            }`}
-        ${
-          !json.hooks.onUnMount?.code
-            ? ''
-            : `disconnectedCallback() { ${json.hooks.onUnMount.code} }`
-        }
-        ${
-          !json.hooks.onUpdate?.length
-            ? ''
-            : `componentDidUpdate() { ${json.hooks.onUpdate.map((hook) => hook.code).join('\n')} }`
-        }
-
-      render() {
-        return (${wrap ? '<Host>' : ''}
-
-          ${json.children
-            .map((item) =>
-              blockToStencil({
-                json: item,
-                options,
-                insideJsx: true,
-                childComponents,
-                rootRef: withAttributePassing && rootRef === ROOT_REF ? rootRef : undefined, // only pass rootRef if it's not the default
-              }),
-            )
+            
+            ${getDepsAsArray(hook.deps!)
+              .map((dep) => `@Watch("${dep}")`)
+              .join('\n')}
+              watch${index}(){
+                this.watch${index}Fn();
+              }            
+            `;
+            })
             .join('\n')}
-
-        ${wrap ? '</Host>' : ''})
+  
+          ${`componentDidLoad() { 
+              ${
+                withAttributePassing
+                  ? `this.enableAttributePassing(this.${rootRef}, "${dashCase(json.name)}");`
+                  : ''
+              }
+              ${json.hooks.onMount.length ? stringifySingleScopeOnMount(json) : ''} 
+              ${dependencyOnUpdateHooks
+                .map((_, index: number) => `this.watch${index}Fn();`)
+                .join('\n')}
+              }`}
+          ${
+            !json.hooks.onUnMount?.code
+              ? ''
+              : `disconnectedCallback() { ${json.hooks.onUnMount.code} }`
+          }
+          ${
+            noDependencyOnUpdateHooks.length
+              ? `componentDidUpdate() { ${noDependencyOnUpdateHooks
+                  .map((hook) => hook.code)
+                  .join('\n')} }`
+              : ''
+          }
+  
+        render() {
+          return (${wrap ? '<Host>' : ''}
+  
+            ${json.children
+              .map((item) =>
+                blockToStencil({
+                  json: item,
+                  options,
+                  insideJsx: true,
+                  childComponents,
+                  rootRef: withAttributePassing && rootRef === ROOT_REF ? rootRef : undefined, // only pass rootRef if it's not the default
+                }),
+              )
+              .join('\n')}
+  
+          ${wrap ? '</Host>' : ''})
+        }
       }
-    }
-  `;
+    `;
 
     if (options.plugins) {
       str = runPreCodePlugins({ json, code: str, plugins: options.plugins });
@@ -196,3 +241,4 @@ export const componentToStencil: TranspilerGenerator<ToStencilOptions> =
     }
     return str;
   };
+};

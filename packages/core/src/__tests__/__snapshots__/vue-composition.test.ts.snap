@@ -178,7 +178,7 @@ exports[`Vue > jsx > Javascript Test > Basic Context 1`] = `
   <div>
     {{ myService.method(\\"hello\\") + name }}
     Hello! I can run in React, Vue, Solid, or Liquid!
-    <input @change=\\"async (event) => onChange\\" />
+    <input @change=\\"async (event) => onChange()\\" />
   </div>
 </template>
 
@@ -234,11 +234,11 @@ exports[`Vue > jsx > Javascript Test > Basic Outputs 1`] = `
 <script setup>
 import { onMounted, ref } from \\"vue\\";
 
-const props = defineProps([\\"onMessage\\", \\"onEvent\\", \\"message\\"]);
+const props = defineProps([\\"onMessageChange\\", \\"onEvent\\", \\"message\\"]);
 const name = ref(\\"PatrickJS\\");
 
 onMounted(() => {
-  props.onMessage(name.value);
+  props.onMessageChange(name.value);
   props.onEvent(props.message);
 });
 </script>"
@@ -255,11 +255,11 @@ component\\"} */
 <script setup>
 import { onMounted, ref } from \\"vue\\";
 
-const props = defineProps([\\"onMessage\\", \\"onEvent\\", \\"message\\"]);
+const props = defineProps([\\"onMessageChange\\", \\"onEvent\\", \\"message\\"]);
 const name = ref(\\"PatrickJS\\");
 
 onMounted(() => {
-  props.onMessage(name.value);
+  props.onMessageChange(name.value);
   props.onEvent(props.message);
 });
 </script>"
@@ -300,7 +300,12 @@ exports[`Vue > jsx > Javascript Test > BasicChildComponent 1`] = `
       <MyBasicOnMountUpdateComponent
         :hi=\\"name\\"
         :bye=\\"dev\\"
-      ></MyBasicOnMountUpdateComponent>
+      ></MyBasicOnMountUpdateComponent
+      ><MyBasicOutputsComponent
+        message=\\"Test\\"
+        :onMessageChange=\\"(name) => (name = name)\\"
+        :onEvent=\\"(event) => log('Test')\\"
+      ></MyBasicOutputsComponent>
     </div>
   </div>
 </template>
@@ -309,10 +314,15 @@ exports[`Vue > jsx > Javascript Test > BasicChildComponent 1`] = `
 import { ref } from \\"vue\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 const name = ref(\\"Steve\\");
 const dev = ref(\\"PatrickJS\\");
+
+function log(message) {
+  console.log(message);
+}
 </script>"
 `;
 
@@ -1822,9 +1832,13 @@ exports[`Vue > jsx > Javascript Test > basicRefAttributePassing 1`] = `
 </template>
 
 <script setup>
-import { ref } from \\"vue\\";
+import { onMounted, ref } from \\"vue\\";
 
 const buttonRef = ref(null);
+
+onMounted(() => {
+  console.log(\\"onMount\\");
+});
 </script>"
 `;
 
@@ -1930,6 +1944,23 @@ const styleState = ref({
   padding: 10px;
 }
 </style>"
+`;
+
+exports[`Vue > jsx > Javascript Test > classnameProps 1`] = `
+"/** useMetadata:
+{\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+*/
+
+<template>
+  <div :class=\\"className\\">
+    <slot />{{ type }}
+    Hello! I can run in React, Vue, Solid, or Liquid!
+  </div>
+</template>
+
+<script setup>
+const props = defineProps([\\"className\\", \\"children\\", \\"type\\"]);
+</script>"
 `;
 
 exports[`Vue > jsx > Javascript Test > complexMeta 1`] = `
@@ -2125,6 +2156,30 @@ const name = ref(\\"Steve\\");
 </style>"
 `;
 
+exports[`Vue > jsx > Javascript Test > eventProps 1`] = `
+"<template>
+  <button @click=\\"async (event) => handleClick()\\">Test</button>
+</template>
+
+<script setup>
+const props = defineProps([\\"onGetVoid\\", \\"onEnter\\", \\"onPass\\"]);
+
+function handleClick() {
+  if (props.onGetVoid) {
+    props.onGetVoid();
+  }
+
+  if (props.onEnter) {
+    console.log(props.onEnter());
+  }
+
+  if (props.onPass) {
+    props.onPass(\\"test\\");
+  }
+}
+</script>"
+`;
+
 exports[`Vue > jsx > Javascript Test > expressionState 1`] = `
 "<template>
   <div>{{ refToUse }}</div>
@@ -2253,6 +2308,24 @@ function getRenderContentProps(block, index) {
 </script>"
 `;
 
+exports[`Vue > jsx > Javascript Test > layerName 1`] = `
+"<template>
+  <section>
+    <div class=\\"layer-name\\">
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  </section>
+</template>
+
+
+
+<style scoped>
+.layer-name {
+  padding: 10px;
+}
+</style>"
+`;
+
 exports[`Vue > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "<template>
   <div></div>
@@ -2376,6 +2449,48 @@ exports[`Vue > jsx > Javascript Test > nestedStyles 1`] = `
 }
 .div.nested-selector:active {
   display: inline-block;
+}
+</style>"
+`;
+
+exports[`Vue > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"<template>
+  <section>
+    <div>Emoji</div>
+    <div>Dashes</div>
+    <div>CamelCase</div>
+    <div>Special chars</div>
+    <div>Special chars with dashes</div>
+    <div class=\\"css-0\\">Single Number</div>
+    <div class=\\"css-123\\">Multiple Numbers</div>
+    <div class=\\"name-123\\">Chars with numbers at end</div>
+    <div class=\\"name\\">Chars with numbers at start</div>
+    <div class=\\"name-789\\">Numnbers separated by dash</div>
+    <div>Emoji</div>
+    <div data-name=\\"1\\" class=\\"div\\">Number</div>
+  </section>
+</template>
+
+
+
+<style scoped>
+.css-0 {
+  margin: 10px;
+}
+.css-123 {
+  padding: 10px;
+}
+.name-123 {
+  border: 1px solid;
+}
+.name {
+  color: red;
+}
+.name-789 {
+  background: blue;
+}
+.div {
+  background: blue;
 }
 </style>"
 `;
@@ -3329,6 +3444,16 @@ const props = defineProps([\\"foo\\"]);
 </script>"
 `;
 
+exports[`Vue > jsx > Javascript Test > typeExternalProps 1`] = `
+"<template>
+  <div>Hello {{ name }}!</div>
+</template>
+
+<script setup>
+const props = defineProps([\\"name\\"]);
+</script>"
+`;
+
 exports[`Vue > jsx > Javascript Test > typeExternalStore 1`] = `
 "<template>
   <div>Hello {{ _name }}!</div>
@@ -3655,7 +3780,7 @@ exports[`Vue > jsx > Typescript Test > Basic Context 1`] = `
   <div>
     {{ myService.method(\\"hello\\") + name }}
     Hello! I can run in React, Vue, Solid, or Liquid!
-    <input @change=\\"async (event) => onChange\\" />
+    <input @change=\\"async (event) => onChange()\\" />
   </div>
 </template>
 
@@ -3716,11 +3841,11 @@ exports[`Vue > jsx > Typescript Test > Basic Outputs 1`] = `
 <script setup lang=\\"ts\\">
 import { onMounted, ref } from \\"vue\\";
 
-const props = defineProps([\\"onMessage\\", \\"onEvent\\", \\"message\\"]);
+const props = defineProps([\\"onMessageChange\\", \\"onEvent\\", \\"message\\"]);
 const name = ref(\\"PatrickJS\\");
 
 onMounted(() => {
-  props.onMessage(name.value);
+  props.onMessageChange(name.value);
   props.onEvent(props.message);
 });
 </script>"
@@ -3737,11 +3862,11 @@ component\\"} */
 <script setup lang=\\"ts\\">
 import { onMounted, ref } from \\"vue\\";
 
-const props = defineProps([\\"onMessage\\", \\"onEvent\\", \\"message\\"]);
+const props = defineProps([\\"onMessageChange\\", \\"onEvent\\", \\"message\\"]);
 const name = ref(\\"PatrickJS\\");
 
 onMounted(() => {
-  props.onMessage(name.value);
+  props.onMessageChange(name.value);
   props.onEvent(props.message);
 });
 </script>"
@@ -3787,7 +3912,12 @@ exports[`Vue > jsx > Typescript Test > BasicChildComponent 1`] = `
       <MyBasicOnMountUpdateComponent
         :hi=\\"name\\"
         :bye=\\"dev\\"
-      ></MyBasicOnMountUpdateComponent>
+      ></MyBasicOnMountUpdateComponent
+      ><MyBasicOutputsComponent
+        message=\\"Test\\"
+        :onMessageChange=\\"(name) => (name = name)\\"
+        :onEvent=\\"(event) => log('Test')\\"
+      ></MyBasicOutputsComponent>
     </div>
   </div>
 </template>
@@ -3796,10 +3926,15 @@ exports[`Vue > jsx > Typescript Test > BasicChildComponent 1`] = `
 import { ref } from \\"vue\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 const name = ref(\\"Steve\\");
 const dev = ref(\\"PatrickJS\\");
+
+function log(message: string) {
+  console.log(message);
+}
 </script>"
 `;
 
@@ -5504,9 +5639,13 @@ exports[`Vue > jsx > Typescript Test > basicRefAttributePassing 1`] = `
 </template>
 
 <script setup lang=\\"ts\\">
-import { ref } from \\"vue\\";
+import { onMounted, ref } from \\"vue\\";
 
 const buttonRef = ref<HTMLButtonElement | null>(null);
+
+onMounted(() => {
+  console.log(\\"onMount\\");
+});
 </script>"
 `;
 
@@ -5619,6 +5758,29 @@ const styleState = ref({
   padding: 10px;
 }
 </style>"
+`;
+
+exports[`Vue > jsx > Typescript Test > classnameProps 1`] = `
+"/** useMetadata:
+{\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+*/
+
+<template>
+  <div :class=\\"className\\">
+    <slot />{{ type }}
+    Hello! I can run in React, Vue, Solid, or Liquid!
+  </div>
+</template>
+
+<script setup lang=\\"ts\\">
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+const props = defineProps<Props>();
+</script>"
 `;
 
 exports[`Vue > jsx > Typescript Test > complexMeta 1`] = `
@@ -5844,6 +6006,32 @@ const name = ref(\\"Steve\\");
 </style>"
 `;
 
+exports[`Vue > jsx > Typescript Test > eventProps 1`] = `
+"<template>
+  <button @click=\\"async (event) => handleClick()\\">Test</button>
+</template>
+
+<script setup lang=\\"ts\\">
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+const props = defineProps<EventProps>();
+
+function handleClick(): ReturnType<EventState[\\"handleClick\\"]> {
+  if (props.onGetVoid) {
+    props.onGetVoid();
+  }
+
+  if (props.onEnter) {
+    console.log(props.onEnter());
+  }
+
+  if (props.onPass) {
+    props.onPass(\\"test\\");
+  }
+}
+</script>"
+`;
+
 exports[`Vue > jsx > Typescript Test > expressionState 1`] = `
 "<template>
   <div>{{ refToUse }}</div>
@@ -5989,6 +6177,24 @@ function getRenderContentProps(block, index) {
 </script>"
 `;
 
+exports[`Vue > jsx > Typescript Test > layerName 1`] = `
+"<template>
+  <section>
+    <div class=\\"layer-name\\">
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  </section>
+</template>
+
+
+
+<style scoped>
+.layer-name {
+  padding: 10px;
+}
+</style>"
+`;
+
 exports[`Vue > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "<template>
   <div></div>
@@ -6117,6 +6323,52 @@ exports[`Vue > jsx > Typescript Test > nestedStyles 1`] = `
 }
 .div.nested-selector:active {
   display: inline-block;
+}
+</style>"
+`;
+
+exports[`Vue > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"<template>
+  <section>
+    <div>Emoji</div>
+    <div>Dashes</div>
+    <div>CamelCase</div>
+    <div>Special chars</div>
+    <div>Special chars with dashes</div>
+    <div class=\\"css-0\\">Single Number</div>
+    <div class=\\"css-123\\">Multiple Numbers</div>
+    <div class=\\"name-123\\">Chars with numbers at end</div>
+    <div class=\\"name\\">Chars with numbers at start</div>
+    <div class=\\"name-789\\">Numnbers separated by dash</div>
+    <div>Emoji</div>
+    <div data-name=\\"1\\" class=\\"div\\">Number</div>
+  </section>
+</template>
+
+<script setup lang=\\"ts\\">
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+</script>
+
+<style scoped>
+.css-0 {
+  margin: 10px;
+}
+.css-123 {
+  padding: 10px;
+}
+.name-123 {
+  border: 1px solid;
+}
+.name {
+  color: red;
+}
+.name-789 {
+  background: blue;
+}
+.div {
+  background: blue;
 }
 </style>"
 `;
@@ -7180,6 +7432,18 @@ export type TypeDependencyProps = {
 };
 
 const props = defineProps<TypeDependencyProps>();
+</script>"
+`;
+
+exports[`Vue > jsx > Typescript Test > typeExternalProps 1`] = `
+"<template>
+  <div>Hello {{ name }}!</div>
+</template>
+
+<script setup lang=\\"ts\\">
+import { FooProps } from \\"./foo-props\\";
+
+const props = defineProps<FooProps>();
 </script>"
 `;
 

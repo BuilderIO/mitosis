@@ -135,7 +135,7 @@ function MyBasicComponent(props) {
       <div>
         {myService.method(\\"hello\\") + state.name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => state.onChange} />
+        <input onChange={(event) => state.onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -182,7 +182,7 @@ function MyBasicOutputsComponent(props) {
   const state = useBuilderState({ name: \\"PatrickJS\\" });
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -207,7 +207,7 @@ function MyBasicOutputsComponent(props) {
   const state = useBuilderState({ name: \\"PatrickJS\\" });
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -261,16 +261,28 @@ exports[`React - stateType: builder > jsx > Javascript Test > BasicChildComponen
 "\\"use client\\";
 import * as React from \\"react\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props) {
-  const state = useBuilderState({ name: \\"Steve\\", dev: \\"PatrickJS\\" });
+  const state = useBuilderState({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message) {
+      console.log(message);
+    },
+  });
 
   return (
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -565,6 +577,12 @@ exports[`React - stateType: builder > jsx > Javascript Test > ContentSlotJSX 1`]
 import * as React from \\"react\\";
 
 function ContentSlotJsxCode(props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const state = useBuilderState({
     name: \\"king\\",
     showContent: false,
@@ -600,12 +618,6 @@ function ContentSlotJsxCode(props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -1879,11 +1891,15 @@ exports[`React - stateType: builder > jsx > Javascript Test > basicRefAttributeP
 
 \\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 
 function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
   const state = useBuilderState({});
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -2044,6 +2060,30 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`React - stateType: builder > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import * as React from \\"react\\";
+
+function MyBasicComponent(props) {
+  const state = useBuilderState({});
+
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`React - stateType: builder > jsx > Javascript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -2169,6 +2209,15 @@ exports[`React - stateType: builder > jsx > Javascript Test > defaultProps 1`] =
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   const state = useBuilderState({});
 
   return (
@@ -2195,15 +2244,6 @@ function Button(props) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -2213,6 +2253,13 @@ exports[`React - stateType: builder > jsx > Javascript Test > defaultPropsOutsid
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   const state = useBuilderState({});
 
   return (
@@ -2238,13 +2285,6 @@ function Button(props) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -2295,6 +2335,34 @@ function EventInputAndChange(props) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`React - stateType: builder > jsx > Javascript Test > eventProps 1`] = `
+"\\"use client\\";
+import * as React from \\"react\\";
+
+function EventPropsComponent(props) {
+  const state = useBuilderState({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  });
+
+  return <button onClick={(event) => state.handleClick()}>Test</button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -2426,6 +2494,32 @@ function RenderContent(props) {
 }
 
 export default RenderContent;
+"
+`;
+
+exports[`React - stateType: builder > jsx > Javascript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+
+function MyLayerNameComponent(props) {
+  const state = useBuilderState({});
+
+  return (
+    <>
+      <section>
+        <div className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
 "
 `;
 
@@ -2567,6 +2661,58 @@ function NestedStyles(props) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`React - stateType: builder > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+
+function MyNormalizedLayerNamesComponent(props) {
+  const state = useBuilderState({});
+
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div className=\\"css-0\\">Single Number</div>
+        <div className=\\"css-123\\">Multiple Numbers</div>
+        <div className=\\"name-123\\">Chars with numbers at end</div>
+        <div className=\\"name\\">Chars with numbers at start</div>
+        <div className=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" className=\\"div\\">
+          Number
+        </div>
+      </section>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -3147,7 +3293,6 @@ function RenderContent(props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -3628,6 +3773,19 @@ export default TypeDependency;
 "
 `;
 
+exports[`React - stateType: builder > jsx > Javascript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+
+function TypeExternalProps(props) {
+  const state = useBuilderState({});
+
+  return <div>Hello {props.name}! </div>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`React - stateType: builder > jsx > Javascript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -3967,7 +4125,7 @@ function MyBasicComponent(props: any) {
       <div>
         {myService.method(\\"hello\\") + state.name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => state.onChange} />
+        <input onChange={(event) => state.onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -4019,7 +4177,7 @@ function MyBasicOutputsComponent(props: any) {
   const state = useBuilderState({ name: \\"PatrickJS\\" });
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -4044,7 +4202,7 @@ function MyBasicOutputsComponent(props: any) {
   const state = useBuilderState({ name: \\"PatrickJS\\" });
 
   useEffect(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   }, []);
 
@@ -4103,16 +4261,28 @@ exports[`React - stateType: builder > jsx > Typescript Test > BasicChildComponen
 "\\"use client\\";
 import * as React from \\"react\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props: any) {
-  const state = useBuilderState({ name: \\"Steve\\", dev: \\"PatrickJS\\" });
+  const state = useBuilderState({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message: string) {
+      console.log(message);
+    },
+  });
 
   return (
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -4452,6 +4622,12 @@ type Props = {
 import type { JSX } from \\"../../../../jsx-runtime\\";
 
 function ContentSlotJsxCode(props: Props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const state = useBuilderState({
     name: \\"king\\",
     showContent: false,
@@ -4487,12 +4663,6 @@ function ContentSlotJsxCode(props: Props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -5972,11 +6142,15 @@ exports[`React - stateType: builder > jsx > Typescript Test > basicRefAttributeP
 
 \\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 
 function BasicRefAttributePassingComponent(props: any) {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const state = useBuilderState({});
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -6143,6 +6317,36 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`React - stateType: builder > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import * as React from \\"react\\";
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+function MyBasicComponent(props: Props) {
+  const state = useBuilderState({});
+
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`React - stateType: builder > jsx > Typescript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -6288,6 +6492,15 @@ export interface ButtonProps {
 }
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   const state = useBuilderState({});
 
   return (
@@ -6314,15 +6527,6 @@ function Button(props: ButtonProps) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -6340,6 +6544,13 @@ export interface ButtonProps {
 }
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   const state = useBuilderState({});
 
   return (
@@ -6365,13 +6576,6 @@ function Button(props: ButtonProps) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -6426,6 +6630,35 @@ function EventInputAndChange(props: any) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`React - stateType: builder > jsx > Typescript Test > eventProps 1`] = `
+"\\"use client\\";
+import * as React from \\"react\\";
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+function EventPropsComponent(props: EventProps) {
+  const state = useBuilderState({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  });
+
+  return <button onClick={(event) => state.handleClick()}>Test</button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -6575,6 +6808,32 @@ export default RenderContent;
 "
 `;
 
+exports[`React - stateType: builder > jsx > Typescript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+
+function MyLayerNameComponent(props: any) {
+  const state = useBuilderState({});
+
+  return (
+    <>
+      <section>
+        <div className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
+"
+`;
+
 exports[`React - stateType: builder > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -6718,6 +6977,64 @@ function NestedStyles(props: any) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`React - stateType: builder > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+function MyNormalizedLayerNamesComponent(
+  props: MyNormalizedLayerNamesComponentProps
+) {
+  const state = useBuilderState({});
+
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div className=\\"css-0\\">Single Number</div>
+        <div className=\\"css-123\\">Multiple Numbers</div>
+        <div className=\\"name-123\\">Chars with numbers at end</div>
+        <div className=\\"name\\">Chars with numbers at start</div>
+        <div className=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" className=\\"div\\">
+          Number
+        </div>
+      </section>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -7365,7 +7682,6 @@ function RenderContent(props: Props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -7891,6 +8207,20 @@ export default TypeDependency;
 "
 `;
 
+exports[`React - stateType: builder > jsx > Typescript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+import { FooProps } from \\"./foo-props\\";
+
+function TypeExternalProps(props: FooProps) {
+  const state = useBuilderState({});
+
+  return <div>Hello {props.name}! </div>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`React - stateType: builder > jsx > Typescript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -8191,21 +8521,19 @@ function MyComponent(props) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`React - stateType: builder > svelte > Javascript Test > context 1`] = `
-"'>' expected. (35:13)
-  33 | return (
-  34 |
-> 35 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
+"'>' expected. (33:13)
+  31 |
+  32 |
+> 33 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
      |             ^
-  36 |
-  37 |
-  38 |"
+  34 |
+  35 |
+  36 | );"
 `;
 
 exports[`React - stateType: builder > svelte > Javascript Test > each 1`] = `
@@ -8327,11 +8655,9 @@ function MyComponent(props) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");
@@ -8591,21 +8917,19 @@ function MyComponent(props: any) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`React - stateType: builder > svelte > Typescript Test > context 1`] = `
-"'>' expected. (35:13)
-  33 | return (
-  34 |
-> 35 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
+"'>' expected. (33:13)
+  31 |
+  32 |
+> 33 | <'activeTab'.Provider  value={state.activeTab}><div>{state.activeTab}</div></'activeTab'.Provider>
      |             ^
-  36 |
-  37 |
-  38 |"
+  34 |
+  35 |
+  36 | );"
 `;
 
 exports[`React - stateType: builder > svelte > Typescript Test > each 1`] = `
@@ -8727,11 +9051,9 @@ function MyComponent(props: any) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");

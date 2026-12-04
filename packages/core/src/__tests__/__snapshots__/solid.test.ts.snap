@@ -264,7 +264,7 @@ function MyBasicRefComponent(props) {
         <Show when={props.showInput}>
           <>
             <input
-              class=\\"input-5f05cdb2\\"
+              class=\\"input-7ce4aba6\\"
               ref={inputRef}
               value={name()}
               onBlur={(event) => onBlur()}
@@ -283,7 +283,7 @@ function MyBasicRefComponent(props) {
         {lowerCaseName()}! I can run in React, Qwik, Vue, Solid, or Web
         Component!
       </div>
-      <style>{\`.input-5f05cdb2 {
+      <style>{\`.input-7ce4aba6 {
   color: red;
 }\`}</style>
     </>
@@ -330,7 +330,7 @@ function MyBasicRefComponent(props) {
         <Show when={props.showInput}>
           <>
             <input
-              class=\\"input-5f05cdb2\\"
+              class=\\"input-7ce4aba6\\"
               ref={inputRef}
               value={name()}
               onBlur={(event) => onBlur()}
@@ -349,7 +349,7 @@ function MyBasicRefComponent(props) {
         {lowerCaseName()}! I can run in React, Qwik, Vue, Solid, or Web
         Component!
       </div>
-      <style>{\`.input-5f05cdb2 {
+      <style>{\`.input-7ce4aba6 {
   color: red;
 }\`}</style>
     </>
@@ -541,7 +541,7 @@ function MyBasicComponent(props) {
         <div>
           {myService.method(\\"hello\\") + name()}
           Hello! I can run in React, Vue, Solid, or Liquid!
-          <input onInput={(event) => onChange} />
+          <input onInput={(event) => onChange()} />
         </div>
       </Injector.Provider>
     </>
@@ -581,7 +581,7 @@ function MyBasicComponent(props) {
         <div>
           {myService.method(\\"hello\\") + name()}
           Hello! I can run in React, Vue, Solid, or Liquid!
-          <input onInput={(event) => onChange} />
+          <input onInput={(event) => onChange()} />
         </div>
       </Injector.Provider>
     </>
@@ -655,7 +655,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -677,7 +677,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -704,7 +704,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -731,7 +731,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -834,12 +834,17 @@ exports[`Solid > jsx > Javascript Test > BasicChildComponent 1`] = `
 "import { createSignal, createMemo } from \\"solid-js\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props) {
   const [name, setName] = createSignal(\\"Steve\\");
 
   const [dev, setDev] = createSignal(\\"PatrickJS\\");
+
+  function log(message) {
+    console.log(message);
+  }
 
   return (
     <>
@@ -850,6 +855,11 @@ function MyBasicChildComponent(props) {
             hi={name()}
             bye={dev()}
           ></MyBasicOnMountUpdateComponent>
+          <MyBasicOutputsComponent
+            message=\\"Test\\"
+            onMessageChange={(name) => setName(name)}
+            onEvent={(event) => log(\\"Test\\")}
+          ></MyBasicOutputsComponent>
         </div>
       </div>
     </>
@@ -864,12 +874,17 @@ exports[`Solid > jsx > Javascript Test > BasicChildComponent 2`] = `
 "import { createSignal, createMemo } from \\"solid-js\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props) {
   const [name, setName] = createSignal(\\"Steve\\");
 
   const [dev, setDev] = createSignal(\\"PatrickJS\\");
+
+  function log(message) {
+    console.log(message);
+  }
 
   return (
     <>
@@ -880,6 +895,11 @@ function MyBasicChildComponent(props) {
             hi={name()}
             bye={dev()}
           ></MyBasicOnMountUpdateComponent>
+          <MyBasicOutputsComponent
+            message=\\"Test\\"
+            onMessageChange={(name) => setName(name)}
+            onEvent={(event) => log(\\"Test\\")}
+          ></MyBasicOutputsComponent>
         </div>
       </div>
     </>
@@ -4218,8 +4238,14 @@ exports[`Solid > jsx > Javascript Test > basicRefAttributePassing 1`] = `
           {\\"attributePassing\\":{\\"enabled\\":true}}
           */
 
+import { onMount } from \\"solid-js\\";
+
 function BasicRefAttributePassingComponent(props) {
   let buttonRef;
+
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
 
   return (
     <>
@@ -4238,8 +4264,14 @@ exports[`Solid > jsx > Javascript Test > basicRefAttributePassing 2`] = `
           {\\"attributePassing\\":{\\"enabled\\":true}}
           */
 
+import { onMount } from \\"solid-js\\";
+
 function BasicRefAttributePassingComponent(props) {
   let buttonRef;
+
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
 
   return (
     <>
@@ -4502,6 +4534,50 @@ function MyBasicComponent(props) {
       <style>{\`.div-023ce23d {
   padding: 10px;
 }\`}</style>
+    </>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+function MyBasicComponent(props) {
+  return (
+    <>
+      <div class={props.className}>
+        {props.children}
+        {props.type}
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > classnameProps 2`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+function MyBasicComponent(props) {
+  return (
+    <>
+      <div class={props.className}>
+        {props.children}
+        {props.type}
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
     </>
   );
 }
@@ -4978,6 +5054,64 @@ export default EventInputAndChange;
 "
 `;
 
+exports[`Solid > jsx > Javascript Test > eventProps 1`] = `
+"import { createSignal, createMemo } from \\"solid-js\\";
+
+function EventPropsComponent(props) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return (
+    <>
+      <button onClick={(event) => handleClick()}>Test</button>
+    </>
+  );
+}
+
+export default EventPropsComponent;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > eventProps 2`] = `
+"import { createSignal, createMemo } from \\"solid-js\\";
+
+function EventPropsComponent(props) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return (
+    <>
+      <button onClick={(event) => handleClick()}>Test</button>
+    </>
+  );
+}
+
+export default EventPropsComponent;
+"
+`;
+
 exports[`Solid > jsx > Javascript Test > expressionState 1`] = `
 "import { createSignal, createMemo } from \\"solid-js\\";
 
@@ -5240,6 +5374,46 @@ export default RenderContent;
 "
 `;
 
+exports[`Solid > jsx > Javascript Test > layerName 1`] = `
+"function MyLayerNameComponent(props) {
+  return (
+    <>
+      <section>
+        <div class=\\"div-033af2fa\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style>{\`.div-033af2fa {
+  padding: 10px;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > layerName 2`] = `
+"function MyLayerNameComponent(props) {
+  return (
+    <>
+      <section>
+        <div class=\\"div-033af2fa\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style>{\`.div-033af2fa {
+  padding: 10px;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
+"
+`;
+
 exports[`Solid > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "import { on, createEffect, createMemo } from \\"solid-js\\";
 
@@ -5497,6 +5671,88 @@ exports[`Solid > jsx > Javascript Test > nestedStyles 2`] = `
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"div-130cf56c\\">Single Number</div>
+        <div class=\\"div-130cf56c-2\\">Multiple Numbers</div>
+        <div class=\\"div-130cf56c-3\\">Chars with numbers at end</div>
+        <div class=\\"div-130cf56c-4\\">Chars with numbers at start</div>
+        <div class=\\"div-130cf56c-5\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div class=\\"div-130cf56c-6\\" data-name=\\"1\\">
+          Number
+        </div>
+      </section>
+      <style>{\`.div-130cf56c {
+  margin: 10px;
+}.div-130cf56c-2 {
+  padding: 10px;
+}.div-130cf56c-3 {
+  border: 1px solid;
+}.div-130cf56c-4 {
+  color: red;
+}.div-130cf56c-5 {
+  background: blue;
+}.div-130cf56c-6 {
+  background: blue;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > normalizeLayerNames 2`] = `
+"function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"div-130cf56c\\">Single Number</div>
+        <div class=\\"div-130cf56c-2\\">Multiple Numbers</div>
+        <div class=\\"div-130cf56c-3\\">Chars with numbers at end</div>
+        <div class=\\"div-130cf56c-4\\">Chars with numbers at start</div>
+        <div class=\\"div-130cf56c-5\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div class=\\"div-130cf56c-6\\" data-name=\\"1\\">
+          Number
+        </div>
+      </section>
+      <style>{\`.div-130cf56c {
+  margin: 10px;
+}.div-130cf56c-2 {
+  padding: 10px;
+}.div-130cf56c-3 {
+  border: 1px solid;
+}.div-130cf56c-4 {
+  color: red;
+}.div-130cf56c-5 {
+  background: blue;
+}.div-130cf56c-6 {
+  background: blue;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -6690,13 +6946,13 @@ function RenderContent(props) {
         }}
       >
         <div
-          class=\\"div-37f74696\\"
+          class=\\"div-197af3ee\\"
           onClick={(event) => trackClick(props.content.id)}
         >
           <RenderBlocks blocks={props.content.blocks}></RenderBlocks>
         </div>
       </BuilderContext.Provider>
-      <style>{\`.div-37f74696 {
+      <style>{\`.div-197af3ee {
   display: flex;
   flex-direction: columns;
 }\`}</style>
@@ -6744,13 +7000,13 @@ function RenderContent(props) {
         }}
       >
         <div
-          class=\\"div-37f74696\\"
+          class=\\"div-197af3ee\\"
           onClick={(event) => trackClick(props.content.id)}
         >
           <RenderBlocks blocks={props.content.blocks}></RenderBlocks>
         </div>
       </BuilderContext.Provider>
-      <style>{\`.div-37f74696 {
+      <style>{\`.div-197af3ee {
   display: flex;
   flex-direction: columns;
 }\`}</style>
@@ -7289,11 +7545,11 @@ function MyBasicComponent(props) {
 
   return (
     <>
-      <div class=\\"test div-ba05009e\\">
+      <div class=\\"test div-d239523c\\">
         {props.id}
         {props.foo.value.bar.baz}
       </div>
-      <style>{\`.div-ba05009e {
+      <style>{\`.div-d239523c {
   padding: 10px;
 }\`}</style>
     </>
@@ -7325,11 +7581,11 @@ function MyBasicComponent(props) {
 
   return (
     <>
-      <div class=\\"test div-ba05009e\\">
+      <div class=\\"test div-d239523c\\">
         {props.id}
         {props.foo.value.bar.baz}
       </div>
-      <style>{\`.div-ba05009e {
+      <style>{\`.div-d239523c {
   padding: 10px;
 }\`}</style>
     </>
@@ -7715,6 +7971,38 @@ exports[`Solid > jsx > Javascript Test > typeDependency 2`] = `
 }
 
 export default TypeDependency;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > typeExternalProps 1`] = `
+"function TypeExternalProps(props) {
+  return (
+    <>
+      <div>
+        Hello
+        {props.name}!{\\" \\"}
+      </div>
+    </>
+  );
+}
+
+export default TypeExternalProps;
+"
+`;
+
+exports[`Solid > jsx > Javascript Test > typeExternalProps 2`] = `
+"function TypeExternalProps(props) {
+  return (
+    <>
+      <div>
+        Hello
+        {props.name}!{\\" \\"}
+      </div>
+    </>
+  );
+}
+
+export default TypeExternalProps;
 "
 `;
 
@@ -8368,7 +8656,7 @@ function MyBasicRefComponent(props: Props) {
         <Show when={props.showInput}>
           <>
             <input
-              class=\\"input-441d0a7a\\"
+              class=\\"input-013bf54d\\"
               ref={inputRef!}
               value={name()}
               onBlur={(event) => onBlur()}
@@ -8387,7 +8675,7 @@ function MyBasicRefComponent(props: Props) {
         {lowerCaseName()}! I can run in React, Qwik, Vue, Solid, or Web
         Component!
       </div>
-      <style>{\`.input-441d0a7a {
+      <style>{\`.input-013bf54d {
   color: red;
 }\`}</style>
     </>
@@ -8438,7 +8726,7 @@ function MyBasicRefComponent(props: Props) {
         <Show when={props.showInput}>
           <>
             <input
-              class=\\"input-441d0a7a\\"
+              class=\\"input-013bf54d\\"
               ref={inputRef!}
               value={name()}
               onBlur={(event) => onBlur()}
@@ -8457,7 +8745,7 @@ function MyBasicRefComponent(props: Props) {
         {lowerCaseName()}! I can run in React, Qwik, Vue, Solid, or Web
         Component!
       </div>
-      <style>{\`.input-441d0a7a {
+      <style>{\`.input-013bf54d {
   color: red;
 }\`}</style>
     </>
@@ -8657,7 +8945,7 @@ function MyBasicComponent(props: any) {
         <div>
           {myService.method(\\"hello\\") + name()}
           Hello! I can run in React, Vue, Solid, or Liquid!
-          <input onInput={(event) => onChange} />
+          <input onInput={(event) => onChange()} />
         </div>
       </Injector.Provider>
     </>
@@ -8697,7 +8985,7 @@ function MyBasicComponent(props: any) {
         <div>
           {myService.method(\\"hello\\") + name()}
           Hello! I can run in React, Vue, Solid, or Liquid!
-          <input onInput={(event) => onChange} />
+          <input onInput={(event) => onChange()} />
         </div>
       </Injector.Provider>
     </>
@@ -8781,7 +9069,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -8803,7 +9091,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -8830,7 +9118,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -8857,7 +9145,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = createSignal(\\"PatrickJS\\");
 
   onMount(() => {
-    props.onMessage(name());
+    props.onMessageChange(name());
     props.onEvent(props.message);
   });
 
@@ -8970,12 +9258,17 @@ exports[`Solid > jsx > Typescript Test > BasicChildComponent 1`] = `
 "import { createSignal, createMemo } from \\"solid-js\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props: any) {
   const [name, setName] = createSignal(\\"Steve\\");
 
   const [dev, setDev] = createSignal(\\"PatrickJS\\");
+
+  function log(message: string) {
+    console.log(message);
+  }
 
   return (
     <>
@@ -8986,6 +9279,11 @@ function MyBasicChildComponent(props: any) {
             hi={name()}
             bye={dev()}
           ></MyBasicOnMountUpdateComponent>
+          <MyBasicOutputsComponent
+            message=\\"Test\\"
+            onMessageChange={(name) => setName(name)}
+            onEvent={(event) => log(\\"Test\\")}
+          ></MyBasicOutputsComponent>
         </div>
       </div>
     </>
@@ -9000,12 +9298,17 @@ exports[`Solid > jsx > Typescript Test > BasicChildComponent 2`] = `
 "import { createSignal, createMemo } from \\"solid-js\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props: any) {
   const [name, setName] = createSignal(\\"Steve\\");
 
   const [dev, setDev] = createSignal(\\"PatrickJS\\");
+
+  function log(message: string) {
+    console.log(message);
+  }
 
   return (
     <>
@@ -9016,6 +9319,11 @@ function MyBasicChildComponent(props: any) {
             hi={name()}
             bye={dev()}
           ></MyBasicOnMountUpdateComponent>
+          <MyBasicOutputsComponent
+            message=\\"Test\\"
+            onMessageChange={(name) => setName(name)}
+            onEvent={(event) => log(\\"Test\\")}
+          ></MyBasicOutputsComponent>
         </div>
       </div>
     </>
@@ -12864,8 +13172,14 @@ exports[`Solid > jsx > Typescript Test > basicRefAttributePassing 1`] = `
           {\\"attributePassing\\":{\\"enabled\\":true}}
           */
 
+import { onMount } from \\"solid-js\\";
+
 function BasicRefAttributePassingComponent(props: any) {
   let buttonRef: HTMLButtonElement | null;
+
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
 
   return (
     <>
@@ -12884,8 +13198,14 @@ exports[`Solid > jsx > Typescript Test > basicRefAttributePassing 2`] = `
           {\\"attributePassing\\":{\\"enabled\\":true}}
           */
 
+import { onMount } from \\"solid-js\\";
+
 function BasicRefAttributePassingComponent(props: any) {
   let buttonRef: HTMLButtonElement | null;
+
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
 
   return (
     <>
@@ -13162,6 +13482,62 @@ function MyBasicComponent(props: any) {
       <style>{\`.div-023ce23d {
   padding: 10px;
 }\`}</style>
+    </>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+function MyBasicComponent(props: Props) {
+  return (
+    <>
+      <div class={props.className}>
+        {props.children}
+        {props.type}
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > classnameProps 2`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+function MyBasicComponent(props: Props) {
+  return (
+    <>
+      <div class={props.className}>
+        {props.children}
+        {props.type}
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
     </>
   );
 }
@@ -13698,6 +14074,68 @@ export default EventInputAndChange;
 "
 `;
 
+exports[`Solid > jsx > Typescript Test > eventProps 1`] = `
+"import { createSignal, createMemo } from \\"solid-js\\";
+
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+function EventPropsComponent(props: EventProps) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return (
+    <>
+      <button onClick={(event) => handleClick()}>Test</button>
+    </>
+  );
+}
+
+export default EventPropsComponent;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > eventProps 2`] = `
+"import { createSignal, createMemo } from \\"solid-js\\";
+
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+function EventPropsComponent(props: EventProps) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return (
+    <>
+      <button onClick={(event) => handleClick()}>Test</button>
+    </>
+  );
+}
+
+export default EventPropsComponent;
+"
+`;
+
 exports[`Solid > jsx > Typescript Test > expressionState 1`] = `
 "import { createSignal, createMemo } from \\"solid-js\\";
 
@@ -13990,6 +14428,46 @@ export default RenderContent;
 "
 `;
 
+exports[`Solid > jsx > Typescript Test > layerName 1`] = `
+"function MyLayerNameComponent(props: any) {
+  return (
+    <>
+      <section>
+        <div class=\\"div-033af2fa\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style>{\`.div-033af2fa {
+  padding: 10px;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > layerName 2`] = `
+"function MyLayerNameComponent(props: any) {
+  return (
+    <>
+      <section>
+        <div class=\\"div-033af2fa\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style>{\`.div-033af2fa {
+  padding: 10px;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
+"
+`;
+
 exports[`Solid > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "import { on, createEffect, createMemo } from \\"solid-js\\";
 
@@ -14257,6 +14735,100 @@ exports[`Solid > jsx > Typescript Test > nestedStyles 2`] = `
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+function MyNormalizedLayerNamesComponent(
+  props: MyNormalizedLayerNamesComponentProps
+) {
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"div-e49cb49c\\">Single Number</div>
+        <div class=\\"div-e49cb49c-2\\">Multiple Numbers</div>
+        <div class=\\"div-e49cb49c-3\\">Chars with numbers at end</div>
+        <div class=\\"div-e49cb49c-4\\">Chars with numbers at start</div>
+        <div class=\\"div-e49cb49c-5\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div class=\\"div-e49cb49c-6\\" data-name=\\"1\\">
+          Number
+        </div>
+      </section>
+      <style>{\`.div-e49cb49c {
+  margin: 10px;
+}.div-e49cb49c-2 {
+  padding: 10px;
+}.div-e49cb49c-3 {
+  border: 1px solid;
+}.div-e49cb49c-4 {
+  color: red;
+}.div-e49cb49c-5 {
+  background: blue;
+}.div-e49cb49c-6 {
+  background: blue;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > normalizeLayerNames 2`] = `
+"export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+function MyNormalizedLayerNamesComponent(
+  props: MyNormalizedLayerNamesComponentProps
+) {
+  return (
+    <>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"div-e49cb49c\\">Single Number</div>
+        <div class=\\"div-e49cb49c-2\\">Multiple Numbers</div>
+        <div class=\\"div-e49cb49c-3\\">Chars with numbers at end</div>
+        <div class=\\"div-e49cb49c-4\\">Chars with numbers at start</div>
+        <div class=\\"div-e49cb49c-5\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div class=\\"div-e49cb49c-6\\" data-name=\\"1\\">
+          Number
+        </div>
+      </section>
+      <style>{\`.div-e49cb49c {
+  margin: 10px;
+}.div-e49cb49c-2 {
+  padding: 10px;
+}.div-e49cb49c-3 {
+  border: 1px solid;
+}.div-e49cb49c-4 {
+  color: red;
+}.div-e49cb49c-5 {
+  background: blue;
+}.div-e49cb49c-6 {
+  background: blue;
+}\`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -15576,13 +16148,13 @@ function RenderContent(props: Props) {
         }}
       >
         <div
-          class=\\"div-53cc6e64\\"
+          class=\\"div-7a3852fa\\"
           onClick={(event) => trackClick(props.content.id)}
         >
           <RenderBlocks blocks={props.content.blocks}></RenderBlocks>
         </div>
       </BuilderContext.Provider>
-      <style>{\`.div-53cc6e64 {
+      <style>{\`.div-7a3852fa {
   display: flex;
   flex-direction: columns;
 }\`}</style>
@@ -15638,13 +16210,13 @@ function RenderContent(props: Props) {
         }}
       >
         <div
-          class=\\"div-53cc6e64\\"
+          class=\\"div-7a3852fa\\"
           onClick={(event) => trackClick(props.content.id)}
         >
           <RenderBlocks blocks={props.content.blocks}></RenderBlocks>
         </div>
       </BuilderContext.Provider>
-      <style>{\`.div-53cc6e64 {
+      <style>{\`.div-7a3852fa {
   display: flex;
   flex-direction: columns;
 }\`}</style>
@@ -16248,11 +16820,11 @@ function MyBasicComponent(props: Props) {
 
   return (
     <>
-      <div class=\\"test div-8c5e5900\\">
+      <div class=\\"test div-6c56607a\\">
         {props.id}
         {props.foo.bar.baz}
       </div>
-      <style>{\`.div-8c5e5900 {
+      <style>{\`.div-6c56607a {
   padding: 10px;
 }\`}</style>
     </>
@@ -16291,11 +16863,11 @@ function MyBasicComponent(props: Props) {
 
   return (
     <>
-      <div class=\\"test div-8c5e5900\\">
+      <div class=\\"test div-6c56607a\\">
         {props.id}
         {props.foo.bar.baz}
       </div>
-      <style>{\`.div-8c5e5900 {
+      <style>{\`.div-6c56607a {
   padding: 10px;
 }\`}</style>
     </>
@@ -16697,6 +17269,42 @@ function TypeDependency(props: TypeDependencyProps) {
 }
 
 export default TypeDependency;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+function TypeExternalProps(props: FooProps) {
+  return (
+    <>
+      <div>
+        Hello
+        {props.name}!{\\" \\"}
+      </div>
+    </>
+  );
+}
+
+export default TypeExternalProps;
+"
+`;
+
+exports[`Solid > jsx > Typescript Test > typeExternalProps 2`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+function TypeExternalProps(props: FooProps) {
+  return (
+    <>
+      <div>
+        Hello
+        {props.name}!{\\" \\"}
+      </div>
+    </>
+  );
+}
+
+export default TypeExternalProps;
 "
 `;
 

@@ -1,5 +1,30 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`Can encode <> in text > should encode <> in text 1`] = `
+"export default function MyComponent(props) {
+  return <>&amp;lt;&amp;gt;&amp;#123;&amp;#125;</>;
+}
+"
+`;
+
+exports[`Can encode <> in text > should not encode valid jsx 1`] = `
+"export default function MyComponent(props) {
+  return (
+    <>
+      hello <b>world</b>
+    </>
+  );
+}
+"
+`;
+
+exports[`Can encode <> in text > should not output invalid jsx attributes 1`] = `
+"export default function MyComponent(props) {
+  return <div />;
+}
+"
+`;
+
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > Advanced 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
 import { For } from \\"@components\\";
@@ -204,7 +229,7 @@ export default function MyBasicComponent(props) {
     <div>
       {myService.method(\\"hello\\") + state.name}
       Hello! I can run in React, Vue, Solid, or Liquid!
-      <input onChange={(event) => state.onChange} />
+      <input onChange={(event) => state.onChange()} />
     </div>,
   ];
 }
@@ -238,7 +263,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -264,7 +289,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -305,19 +330,35 @@ export default function MyBooleanAttribute(props) {
 
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > BasicChildComponent 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
-import { MyBasicComponent, MyBasicOnMountUpdateComponent } from \\"@components\\";
+import {
+  MyBasicComponent,
+  MyBasicOnMountUpdateComponent,
+  MyBasicOutputsComponent,
+} from \\"@components\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 export default function MyBasicChildComponent(props) {
-  const state = useStore({ name: \\"Steve\\", dev: \\"PatrickJS\\" });
+  const state = useStore({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message) {
+      console.log(message);
+    },
+  });
 
   return [
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>,
   ];
@@ -409,9 +450,61 @@ export default function MyBasicRefComponent(props) {
 "
 `;
 
-exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > BasicRefAssignment 1`] = `"unknown: Maximum call stack size exceeded"`;
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > BasicRefAssignment 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
 
-exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > BasicRefPrevious 1`] = `"unknown: Maximum call stack size exceeded"`;
+export default function MyBasicRefAssignmentComponent(props) {
+  const state = useStore({
+    handlerClick: function handlerClick(event) {
+      event.preventDefault();
+      console.log(\\"current value\\", holdValueRef);
+      holdValueRef = holdValueRef + \\"JS\\";
+    },
+  });
+
+  return [
+    <div>
+      <button onClick={async (evt) => await state.handlerClick(evt)}>
+        Click
+      </button>
+    </div>,
+  ];
+}
+"
+`;
+
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > BasicRefPrevious 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+export function usePrevious(value) {
+  // The ref object is a generic container whose current property is mutable ...
+  // ... and can hold any value, similar to an instance property on a class
+  let ref = useRef(null); // Store current value in ref
+
+  onUpdate(() => {
+    ref = value;
+  }, [value]); // Only re-run if value changes
+  // Return previous value (happens before update in useEffect above)
+
+  return ref;
+}
+
+export default function MyPreviousComponent(props) {
+  const state = useStore({ count: 0 });
+
+  return [
+    <div>
+      <h1>
+        Now:
+        {state.count}, before:
+        {prevCount}
+      </h1>
+      <button onClick={(event) => (state.count += 1)}>Increment</button>
+    </div>,
+  ];
+}
+"
+`;
 
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > Button 1`] = `
 "import { Show } from \\"@components\\";
@@ -1713,6 +1806,10 @@ export default function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
   const buttonRef = useRef(null);
 
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
+
   return [<button ref={buttonRef}>Attribute Passing</button>];
 }
 "
@@ -1833,6 +1930,32 @@ export default function MyBasicComponent(props) {
       }}
       style={state.styleState}
     >
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>,
+  ];
+}
+"
+`;
+
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+useMetadata({
+  stencil: {
+    propOptions: {
+      className: { attribute: \\"classname\\", mutable: false, reflect: false },
+    },
+  },
+});
+
+export default function MyBasicComponent(props) {
+  return [
+    <div class={props.className}>
+      {props.children}
+      {props.type}
       Hello! I can run in React, Vue, Solid, or Liquid!
     </div>,
   ];
@@ -2005,6 +2128,31 @@ export default function EventInputAndChange(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > eventProps 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+export default function EventPropsComponent(props) {
+  const state = useStore({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  });
+
+  return [<button onClick={(event) => state.handleClick()}>Test</button>];
+}
+"
+`;
+
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > expressionState 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
 
@@ -2157,6 +2305,24 @@ export default function RenderContent(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > layerName 1`] = `
+"export default function MyLayerNameComponent(props) {
+  return [
+    <section>
+      <div
+        $name=\\"🌟layer-name\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>,
+  ];
+}
+"
+`;
+
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "export default function MultipleOnUpdate(props) {
   return [<div />];
@@ -2239,6 +2405,70 @@ exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascr
     >
       Hello world
     </div>,
+  ];
+}
+"
+`;
+
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"export default function MyNormalizedLayerNamesComponent(props) {
+  return [
+    <section>
+      <div $name=\\"🌟layer-name\\">Emoji</div>
+      <div $name=\\"---\\">Dashes</div>
+      <div $name=\\"CamelCase\\">CamelCase</div>
+      <div $name=\\"123my@Class-Name!\\">Special chars</div>
+      <div $name=\\"--my--@custom--name--\\">Special chars with dashes</div>
+      <div
+        $name=\\"0\\"
+        css={{
+          margin: \\"10px\\",
+        }}
+      >
+        Single Number
+      </div>
+      <div
+        $name=\\"123\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Multiple Numbers
+      </div>
+      <div
+        $name=\\"name123\\"
+        css={{
+          border: \\"1px solid\\",
+        }}
+      >
+        Chars with numbers at end
+      </div>
+      <div
+        $name=\\"456name\\"
+        css={{
+          color: \\"red\\",
+        }}
+      >
+        Chars with numbers at start
+      </div>
+      <div
+        $name=\\"name-789\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Numnbers separated by dash
+      </div>
+      <div $name=\\"🚀\\">Emoji</div>
+      <div
+        data-name=\\"1\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Number
+      </div>
+    </section>,
   ];
 }
 "
@@ -3047,6 +3277,18 @@ exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascr
 "
 `;
 
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > typeExternalProps 1`] = `
+"export default function TypeExternalProps(props) {
+  return [
+    <div>
+      Hello
+      {props.name}!{\\" \\"}
+    </div>,
+  ];
+}
+"
+`;
+
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Javascript Test > typeExternalStore 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
 
@@ -3413,7 +3655,7 @@ export default function MyBasicComponent(props) {
     <div>
       {myService.method(\\"hello\\") + state.name}
       Hello! I can run in React, Vue, Solid, or Liquid!
-      <input onChange={(event) => state.onChange} />
+      <input onChange={(event) => state.onChange()} />
     </div>,
   ];
 }
@@ -3452,7 +3694,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -3478,7 +3720,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -3523,19 +3765,35 @@ export default function MyBooleanAttribute(props) {
 
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > BasicChildComponent 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
-import { MyBasicComponent, MyBasicOnMountUpdateComponent } from \\"@components\\";
+import {
+  MyBasicComponent,
+  MyBasicOnMountUpdateComponent,
+  MyBasicOutputsComponent,
+} from \\"@components\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 export default function MyBasicChildComponent(props) {
-  const state = useStore({ name: \\"Steve\\", dev: \\"PatrickJS\\" });
+  const state = useStore({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message: string) {
+      console.log(message);
+    },
+  });
 
   return [
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>,
   ];
@@ -3630,9 +3888,69 @@ export default function MyBasicRefComponent(props) {
 "
 `;
 
-exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > BasicRefAssignment 1`] = `"unknown: Maximum call stack size exceeded"`;
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > BasicRefAssignment 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
 
-exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > BasicRefPrevious 1`] = `"unknown: Maximum call stack size exceeded"`;
+export interface Props {
+  showInput: boolean;
+}
+
+export default function MyBasicRefAssignmentComponent(props) {
+  const state = useStore({
+    handlerClick: function handlerClick(event: Event) {
+      event.preventDefault();
+      console.log(\\"current value\\", holdValueRef);
+      holdValueRef = holdValueRef + \\"JS\\";
+    },
+  });
+
+  return [
+    <div>
+      <button onClick={async (evt) => await state.handlerClick(evt)}>
+        Click
+      </button>
+    </div>,
+  ];
+}
+"
+`;
+
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > BasicRefPrevious 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+export interface Props {
+  showInput: boolean;
+}
+
+export function usePrevious<T>(value: T) {
+  // The ref object is a generic container whose current property is mutable ...
+  // ... and can hold any value, similar to an instance property on a class
+  let ref = useRef<T>(null); // Store current value in ref
+
+  onUpdate(() => {
+    ref = value;
+  }, [value]); // Only re-run if value changes
+  // Return previous value (happens before update in useEffect above)
+
+  return ref;
+}
+
+export default function MyPreviousComponent(props) {
+  const state = useStore({ count: 0 });
+
+  return [
+    <div>
+      <h1>
+        Now:
+        {state.count}, before:
+        {prevCount}
+      </h1>
+      <button onClick={(event) => (state.count += 1)}>Increment</button>
+    </div>,
+  ];
+}
+"
+`;
 
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > Button 1`] = `
 "import { Show } from \\"@components\\";
@@ -5154,6 +5472,10 @@ export default function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
+
   return [<button ref={buttonRef}>Attribute Passing</button>];
 }
 "
@@ -5281,6 +5603,38 @@ export default function MyBasicComponent(props) {
       }}
       style={state.styleState}
     >
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>,
+  ];
+}
+"
+`;
+
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+useMetadata({
+  stencil: {
+    propOptions: {
+      className: { attribute: \\"classname\\", mutable: false, reflect: false },
+    },
+  },
+});
+
+export default function MyBasicComponent(props) {
+  return [
+    <div class={props.className}>
+      {props.children}
+      {props.type}
       Hello! I can run in React, Vue, Solid, or Liquid!
     </div>,
   ];
@@ -5479,6 +5833,33 @@ export default function EventInputAndChange(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > eventProps 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+export default function EventPropsComponent(props) {
+  const state = useStore({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  });
+
+  return [<button onClick={(event) => state.handleClick()}>Test</button>];
+}
+"
+`;
+
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > expressionState 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
 
@@ -5645,6 +6026,24 @@ export default function RenderContent(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > layerName 1`] = `
+"export default function MyLayerNameComponent(props) {
+  return [
+    <section>
+      <div
+        $name=\\"🌟layer-name\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>,
+  ];
+}
+"
+`;
+
 exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "export default function MultipleOnUpdate(props) {
   return [<div />];
@@ -5731,6 +6130,74 @@ exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescr
     >
       Hello world
     </div>,
+  ];
+}
+"
+`;
+
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+export default function MyNormalizedLayerNamesComponent(props) {
+  return [
+    <section>
+      <div $name=\\"🌟layer-name\\">Emoji</div>
+      <div $name=\\"---\\">Dashes</div>
+      <div $name=\\"CamelCase\\">CamelCase</div>
+      <div $name=\\"123my@Class-Name!\\">Special chars</div>
+      <div $name=\\"--my--@custom--name--\\">Special chars with dashes</div>
+      <div
+        $name=\\"0\\"
+        css={{
+          margin: \\"10px\\",
+        }}
+      >
+        Single Number
+      </div>
+      <div
+        $name=\\"123\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Multiple Numbers
+      </div>
+      <div
+        $name=\\"name123\\"
+        css={{
+          border: \\"1px solid\\",
+        }}
+      >
+        Chars with numbers at end
+      </div>
+      <div
+        $name=\\"456name\\"
+        css={{
+          color: \\"red\\",
+        }}
+      >
+        Chars with numbers at start
+      </div>
+      <div
+        $name=\\"name-789\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Numnbers separated by dash
+      </div>
+      <div $name=\\"🚀\\">Emoji</div>
+      <div
+        data-name=\\"1\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Number
+      </div>
+    </section>,
   ];
 }
 "
@@ -6640,6 +7107,20 @@ import type { Foo as Foo2 } from \\"./type-export.js\\";
 
 export default function TypeDependency(props) {
   return [<div>{props.foo}</div>];
+}
+"
+`;
+
+exports[`Mitosis, format: legacy (native loops and conditionals) > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+export default function TypeExternalProps(props) {
+  return [
+    <div>
+      Hello
+      {props.name}!{\\" \\"}
+    </div>,
+  ];
 }
 "
 `;
@@ -7687,7 +8168,7 @@ export default function MyBasicComponent(props) {
     <div>
       {myService.method(\\"hello\\") + state.name}
       Hello! I can run in React, Vue, Solid, or Liquid!
-      <input onChange={(event) => state.onChange} />
+      <input onChange={(event) => state.onChange()} />
     </div>
   );
 }
@@ -7721,7 +8202,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -7747,7 +8228,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -7787,19 +8268,35 @@ export default function MyBooleanAttribute(props) {
 
 exports[`Mitosis, format: legacy > jsx > Javascript Test > BasicChildComponent 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
-import { MyBasicComponent, MyBasicOnMountUpdateComponent } from \\"@components\\";
+import {
+  MyBasicComponent,
+  MyBasicOnMountUpdateComponent,
+  MyBasicOutputsComponent,
+} from \\"@components\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 export default function MyBasicChildComponent(props) {
-  const state = useStore({ name: \\"Steve\\", dev: \\"PatrickJS\\" });
+  const state = useStore({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message) {
+      console.log(message);
+    },
+  });
 
   return (
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -7893,9 +8390,61 @@ export default function MyBasicRefComponent(props) {
 "
 `;
 
-exports[`Mitosis, format: legacy > jsx > Javascript Test > BasicRefAssignment 1`] = `"unknown: Maximum call stack size exceeded"`;
+exports[`Mitosis, format: legacy > jsx > Javascript Test > BasicRefAssignment 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
 
-exports[`Mitosis, format: legacy > jsx > Javascript Test > BasicRefPrevious 1`] = `"unknown: Maximum call stack size exceeded"`;
+export default function MyBasicRefAssignmentComponent(props) {
+  const state = useStore({
+    handlerClick: function handlerClick(event) {
+      event.preventDefault();
+      console.log(\\"current value\\", holdValueRef);
+      holdValueRef = holdValueRef + \\"JS\\";
+    },
+  });
+
+  return (
+    <div>
+      <button onClick={async (evt) => await state.handlerClick(evt)}>
+        Click
+      </button>
+    </div>
+  );
+}
+"
+`;
+
+exports[`Mitosis, format: legacy > jsx > Javascript Test > BasicRefPrevious 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+export function usePrevious(value) {
+  // The ref object is a generic container whose current property is mutable ...
+  // ... and can hold any value, similar to an instance property on a class
+  let ref = useRef(null); // Store current value in ref
+
+  onUpdate(() => {
+    ref = value;
+  }, [value]); // Only re-run if value changes
+  // Return previous value (happens before update in useEffect above)
+
+  return ref;
+}
+
+export default function MyPreviousComponent(props) {
+  const state = useStore({ count: 0 });
+
+  return (
+    <div>
+      <h1>
+        Now:
+        {state.count}, before:
+        {prevCount}
+      </h1>
+      <button onClick={(event) => (state.count += 1)}>Increment</button>
+    </div>
+  );
+}
+"
+`;
 
 exports[`Mitosis, format: legacy > jsx > Javascript Test > Button 1`] = `
 "import { Show } from \\"@builder.io/mitosis\\";
@@ -9210,6 +9759,10 @@ export default function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
   const buttonRef = useRef(null);
 
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
+
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
 "
@@ -9330,6 +9883,32 @@ export default function MyBasicComponent(props) {
       }}
       style={state.styleState}
     >
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+"
+`;
+
+exports[`Mitosis, format: legacy > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+useMetadata({
+  stencil: {
+    propOptions: {
+      className: { attribute: \\"classname\\", mutable: false, reflect: false },
+    },
+  },
+});
+
+export default function MyBasicComponent(props) {
+  return (
+    <div class={props.className}>
+      {props.children}
+      {props.type}
       Hello! I can run in React, Vue, Solid, or Liquid!
     </div>
   );
@@ -9502,6 +10081,31 @@ export default function EventInputAndChange(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy > jsx > Javascript Test > eventProps 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+export default function EventPropsComponent(props) {
+  const state = useStore({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  });
+
+  return <button onClick={(event) => state.handleClick()}>Test</button>;
+}
+"
+`;
+
 exports[`Mitosis, format: legacy > jsx > Javascript Test > expressionState 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
 
@@ -9654,6 +10258,24 @@ export default function RenderContent(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy > jsx > Javascript Test > layerName 1`] = `
+"export default function MyLayerNameComponent(props) {
+  return (
+    <section>
+      <div
+        $name=\\"🌟layer-name\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  );
+}
+"
+`;
+
 exports[`Mitosis, format: legacy > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "export default function MultipleOnUpdate(props) {
   return <div />;
@@ -9732,6 +10354,70 @@ exports[`Mitosis, format: legacy > jsx > Javascript Test > nestedStyles 1`] = `
     >
       Hello world
     </div>
+  );
+}
+"
+`;
+
+exports[`Mitosis, format: legacy > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"export default function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <section>
+      <div $name=\\"🌟layer-name\\">Emoji</div>
+      <div $name=\\"---\\">Dashes</div>
+      <div $name=\\"CamelCase\\">CamelCase</div>
+      <div $name=\\"123my@Class-Name!\\">Special chars</div>
+      <div $name=\\"--my--@custom--name--\\">Special chars with dashes</div>
+      <div
+        $name=\\"0\\"
+        css={{
+          margin: \\"10px\\",
+        }}
+      >
+        Single Number
+      </div>
+      <div
+        $name=\\"123\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Multiple Numbers
+      </div>
+      <div
+        $name=\\"name123\\"
+        css={{
+          border: \\"1px solid\\",
+        }}
+      >
+        Chars with numbers at end
+      </div>
+      <div
+        $name=\\"456name\\"
+        css={{
+          color: \\"red\\",
+        }}
+      >
+        Chars with numbers at start
+      </div>
+      <div
+        $name=\\"name-789\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Numnbers separated by dash
+      </div>
+      <div $name=\\"🚀\\">Emoji</div>
+      <div
+        data-name=\\"1\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Number
+      </div>
+    </section>
   );
 }
 "
@@ -10573,6 +11259,18 @@ exports[`Mitosis, format: legacy > jsx > Javascript Test > typeDependency 1`] = 
 "
 `;
 
+exports[`Mitosis, format: legacy > jsx > Javascript Test > typeExternalProps 1`] = `
+"export default function TypeExternalProps(props) {
+  return (
+    <div>
+      Hello
+      {props.name}!{\\" \\"}
+    </div>
+  );
+}
+"
+`;
+
 exports[`Mitosis, format: legacy > jsx > Javascript Test > typeExternalStore 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
 
@@ -10951,7 +11649,7 @@ export default function MyBasicComponent(props) {
     <div>
       {myService.method(\\"hello\\") + state.name}
       Hello! I can run in React, Vue, Solid, or Liquid!
-      <input onChange={(event) => state.onChange} />
+      <input onChange={(event) => state.onChange()} />
     </div>
   );
 }
@@ -10990,7 +11688,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -11016,7 +11714,7 @@ export default function MyBasicOutputsComponent(props) {
   const state = useStore({ name: \\"PatrickJS\\" });
 
   onMount(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -11060,19 +11758,35 @@ export default function MyBooleanAttribute(props) {
 
 exports[`Mitosis, format: legacy > jsx > Typescript Test > BasicChildComponent 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
-import { MyBasicComponent, MyBasicOnMountUpdateComponent } from \\"@components\\";
+import {
+  MyBasicComponent,
+  MyBasicOnMountUpdateComponent,
+  MyBasicOutputsComponent,
+} from \\"@components\\";
 
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 export default function MyBasicChildComponent(props) {
-  const state = useStore({ name: \\"Steve\\", dev: \\"PatrickJS\\" });
+  const state = useStore({
+    name: \\"Steve\\",
+    dev: \\"PatrickJS\\",
+    log: function log(message: string) {
+      console.log(message);
+    },
+  });
 
   return (
     <div>
       <MyBasicComponent id={state.dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={state.name} bye={state.dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => (state.name = name)}
+          onEvent={(event) => state.log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -11169,9 +11883,69 @@ export default function MyBasicRefComponent(props) {
 "
 `;
 
-exports[`Mitosis, format: legacy > jsx > Typescript Test > BasicRefAssignment 1`] = `"unknown: Maximum call stack size exceeded"`;
+exports[`Mitosis, format: legacy > jsx > Typescript Test > BasicRefAssignment 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
 
-exports[`Mitosis, format: legacy > jsx > Typescript Test > BasicRefPrevious 1`] = `"unknown: Maximum call stack size exceeded"`;
+export interface Props {
+  showInput: boolean;
+}
+
+export default function MyBasicRefAssignmentComponent(props) {
+  const state = useStore({
+    handlerClick: function handlerClick(event: Event) {
+      event.preventDefault();
+      console.log(\\"current value\\", holdValueRef);
+      holdValueRef = holdValueRef + \\"JS\\";
+    },
+  });
+
+  return (
+    <div>
+      <button onClick={async (evt) => await state.handlerClick(evt)}>
+        Click
+      </button>
+    </div>
+  );
+}
+"
+`;
+
+exports[`Mitosis, format: legacy > jsx > Typescript Test > BasicRefPrevious 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+export interface Props {
+  showInput: boolean;
+}
+
+export function usePrevious<T>(value: T) {
+  // The ref object is a generic container whose current property is mutable ...
+  // ... and can hold any value, similar to an instance property on a class
+  let ref = useRef<T>(null); // Store current value in ref
+
+  onUpdate(() => {
+    ref = value;
+  }, [value]); // Only re-run if value changes
+  // Return previous value (happens before update in useEffect above)
+
+  return ref;
+}
+
+export default function MyPreviousComponent(props) {
+  const state = useStore({ count: 0 });
+
+  return (
+    <div>
+      <h1>
+        Now:
+        {state.count}, before:
+        {prevCount}
+      </h1>
+      <button onClick={(event) => (state.count += 1)}>Increment</button>
+    </div>
+  );
+}
+"
+`;
 
 exports[`Mitosis, format: legacy > jsx > Typescript Test > Button 1`] = `
 "import { Show } from \\"@builder.io/mitosis\\";
@@ -12712,6 +13486,10 @@ export default function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
+  onMount(() => {
+    console.log(\\"onMount\\");
+  });
+
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
 "
@@ -12839,6 +13617,38 @@ export default function MyBasicComponent(props) {
       }}
       style={state.styleState}
     >
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+"
+`;
+
+exports[`Mitosis, format: legacy > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+useMetadata({
+  stencil: {
+    propOptions: {
+      className: { attribute: \\"classname\\", mutable: false, reflect: false },
+    },
+  },
+});
+
+export default function MyBasicComponent(props) {
+  return (
+    <div class={props.className}>
+      {props.children}
+      {props.type}
       Hello! I can run in React, Vue, Solid, or Liquid!
     </div>
   );
@@ -13039,6 +13849,33 @@ export default function EventInputAndChange(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy > jsx > Typescript Test > eventProps 1`] = `
+"import { useStore } from \\"@builder.io/mitosis\\";
+
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+export default function EventPropsComponent(props) {
+  const state = useStore({
+    handleClick() {
+      if (props.onGetVoid) {
+        props.onGetVoid();
+      }
+
+      if (props.onEnter) {
+        console.log(props.onEnter());
+      }
+
+      if (props.onPass) {
+        props.onPass(\\"test\\");
+      }
+    },
+  });
+
+  return <button onClick={(event) => state.handleClick()}>Test</button>;
+}
+"
+`;
+
 exports[`Mitosis, format: legacy > jsx > Typescript Test > expressionState 1`] = `
 "import { useStore } from \\"@builder.io/mitosis\\";
 
@@ -13205,6 +14042,24 @@ export default function RenderContent(props) {
 "
 `;
 
+exports[`Mitosis, format: legacy > jsx > Typescript Test > layerName 1`] = `
+"export default function MyLayerNameComponent(props) {
+  return (
+    <section>
+      <div
+        $name=\\"🌟layer-name\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  );
+}
+"
+`;
+
 exports[`Mitosis, format: legacy > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "export default function MultipleOnUpdate(props) {
   return <div />;
@@ -13288,6 +14143,74 @@ exports[`Mitosis, format: legacy > jsx > Typescript Test > nestedStyles 1`] = `
     >
       Hello world
     </div>
+  );
+}
+"
+`;
+
+exports[`Mitosis, format: legacy > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+export default function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <section>
+      <div $name=\\"🌟layer-name\\">Emoji</div>
+      <div $name=\\"---\\">Dashes</div>
+      <div $name=\\"CamelCase\\">CamelCase</div>
+      <div $name=\\"123my@Class-Name!\\">Special chars</div>
+      <div $name=\\"--my--@custom--name--\\">Special chars with dashes</div>
+      <div
+        $name=\\"0\\"
+        css={{
+          margin: \\"10px\\",
+        }}
+      >
+        Single Number
+      </div>
+      <div
+        $name=\\"123\\"
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Multiple Numbers
+      </div>
+      <div
+        $name=\\"name123\\"
+        css={{
+          border: \\"1px solid\\",
+        }}
+      >
+        Chars with numbers at end
+      </div>
+      <div
+        $name=\\"456name\\"
+        css={{
+          color: \\"red\\",
+        }}
+      >
+        Chars with numbers at start
+      </div>
+      <div
+        $name=\\"name-789\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Numnbers separated by dash
+      </div>
+      <div $name=\\"🚀\\">Emoji</div>
+      <div
+        data-name=\\"1\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Number
+      </div>
+    </section>
   );
 }
 "
@@ -14235,6 +15158,20 @@ import type { Foo as Foo2 } from \\"./type-export.js\\";
 
 export default function TypeDependency(props) {
   return <div>{props.foo}</div>;
+}
+"
+`;
+
+exports[`Mitosis, format: legacy > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+export default function TypeExternalProps(props) {
+  return (
+    <div>
+      Hello
+      {props.name}!{\\" \\"}
+    </div>
+  );
 }
 "
 `;
@@ -15292,7 +16229,7 @@ function MyBasicComponent(props) {
       <div>
         {myService.method(\\"hello\\") + name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => onChange} />
+        <input onChange={(event) => onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -15338,7 +16275,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -15358,7 +16295,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -15409,6 +16346,7 @@ exports[`Mitosis, format: react > jsx > Javascript Test > BasicChildComponent 1`
 import * as React from \\"react\\";
 import { useState } from \\"react\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props) {
@@ -15416,11 +16354,20 @@ function MyBasicChildComponent(props) {
 
   const [dev, setDev] = useState(() => \\"PatrickJS\\");
 
+  function log(message) {
+    console.log(message);
+  }
+
   return (
     <div>
       <MyBasicComponent id={dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={name} bye={dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => setName(name)}
+          onEvent={(event) => log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -15697,6 +16644,12 @@ import * as React from \\"react\\";
 import { useState } from \\"react\\";
 
 function ContentSlotJsxCode(props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const [name, setName] = useState(() => \\"king\\");
 
   const [showContent, setShowContent] = useState(() => false);
@@ -15733,12 +16686,6 @@ function ContentSlotJsxCode(props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -16994,10 +17941,14 @@ export default MyBasicOnUpdateReturnComponent;
 exports[`Mitosis, format: react > jsx > Javascript Test > basicRefAttributePassing 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 
 function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -17140,6 +18091,23 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`Mitosis, format: react > jsx > Javascript Test > classnameProps 1`] = `
+"import * as React from \\"react\\";
+
+function MyBasicComponent(props) {
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`Mitosis, format: react > jsx > Javascript Test > complexMeta 1`] = `
 "import * as React from \\"react\\";
 
@@ -17252,6 +18220,15 @@ exports[`Mitosis, format: react > jsx > Javascript Test > defaultProps 1`] = `
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -17276,15 +18253,6 @@ function Button(props) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -17294,6 +18262,13 @@ exports[`Mitosis, format: react > jsx > Javascript Test > defaultPropsOutsideCom
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -17317,13 +18292,6 @@ function Button(props) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -17368,6 +18336,32 @@ function EventInputAndChange(props) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`Mitosis, format: react > jsx > Javascript Test > eventProps 1`] = `
+"\\"use client\\";
+import * as React from \\"react\\";
+
+function EventPropsComponent(props) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return <button onClick={(event) => handleClick()}>Test</button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -17487,6 +18481,27 @@ function RenderContent(props) {
 }
 
 export default RenderContent;
+"
+`;
+
+exports[`Mitosis, format: react > jsx > Javascript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+
+function MyLayerNameComponent(props) {
+  return (
+    <section>
+      <div
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  );
+}
+
+export default MyLayerNameComponent;
 "
 `;
 
@@ -17624,6 +18639,69 @@ function NestedStyles(props) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Mitosis, format: react > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+
+function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <section>
+      <div>Emoji</div>
+      <div>Dashes</div>
+      <div>CamelCase</div>
+      <div>Special chars</div>
+      <div>Special chars with dashes</div>
+      <div
+        css={{
+          margin: \\"10px\\",
+        }}
+      >
+        Single Number
+      </div>
+      <div
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Multiple Numbers
+      </div>
+      <div
+        css={{
+          border: \\"1px solid\\",
+        }}
+      >
+        Chars with numbers at end
+      </div>
+      <div
+        css={{
+          color: \\"red\\",
+        }}
+      >
+        Chars with numbers at start
+      </div>
+      <div
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Numnbers separated by dash
+      </div>
+      <div>Emoji</div>
+      <div
+        data-name=\\"1\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Number
+      </div>
+    </section>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -18201,7 +19279,6 @@ function RenderContent(props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -18637,6 +19714,17 @@ export default TypeDependency;
 "
 `;
 
+exports[`Mitosis, format: react > jsx > Javascript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+
+function TypeExternalProps(props) {
+  return <div>Hello {props.name}! </div>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`Mitosis, format: react > jsx > Javascript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -18686,7 +19774,6 @@ function MyComponent(props) {
   return (
     <>
       <button type=\\"button\\">Button</button>
-
       <style>{\`
         button {
             background: blue;
@@ -18718,7 +19805,6 @@ function MyComponent(props) {
       >
         Button
       </button>
-
       <style>{\`
         button {
             font-size: 12px;
@@ -18740,7 +19826,6 @@ function MyComponent(props) {
   return (
     <>
       <button type=\\"button\\">Button</button>
-
       <style>{\`
   button {
       background: blue;
@@ -19062,7 +20147,7 @@ function MyBasicComponent(props) {
       <div>
         {myService.method(\\"hello\\") + name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => onChange} />
+        <input onChange={(event) => onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -19108,7 +20193,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -19128,7 +20213,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -19179,6 +20264,7 @@ exports[`Mitosis, format: react > jsx > Typescript Test > BasicChildComponent 1`
 import * as React from \\"react\\";
 import { useState } from \\"react\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props) {
@@ -19186,11 +20272,20 @@ function MyBasicChildComponent(props) {
 
   const [dev, setDev] = useState(() => \\"PatrickJS\\");
 
+  function log(message: string) {
+    console.log(message);
+  }
+
   return (
     <div>
       <MyBasicComponent id={dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={name} bye={dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => setName(name)}
+          onEvent={(event) => log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -19469,6 +20564,12 @@ import { useState } from \\"react\\";
 import type { JSX } from \\"../../../../jsx-runtime\\";
 
 function ContentSlotJsxCode(props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const [name, setName] = useState(() => \\"king\\");
 
   const [showContent, setShowContent] = useState(() => false);
@@ -19505,12 +20606,6 @@ function ContentSlotJsxCode(props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -20773,10 +21868,14 @@ export default MyBasicOnUpdateReturnComponent;
 exports[`Mitosis, format: react > jsx > Typescript Test > basicRefAttributePassing 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 
 function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -20920,6 +22019,23 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`Mitosis, format: react > jsx > Typescript Test > classnameProps 1`] = `
+"import * as React from \\"react\\";
+
+function MyBasicComponent(props) {
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`Mitosis, format: react > jsx > Typescript Test > complexMeta 1`] = `
 "import * as React from \\"react\\";
 
@@ -21032,6 +22148,15 @@ exports[`Mitosis, format: react > jsx > Typescript Test > defaultProps 1`] = `
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -21056,15 +22181,6 @@ function Button(props) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -21074,6 +22190,13 @@ exports[`Mitosis, format: react > jsx > Typescript Test > defaultPropsOutsideCom
 import * as React from \\"react\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -21097,13 +22220,6 @@ function Button(props) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -21148,6 +22264,33 @@ function EventInputAndChange(props) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`Mitosis, format: react > jsx > Typescript Test > eventProps 1`] = `
+"\\"use client\\";
+import * as React from \\"react\\";
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+function EventPropsComponent(props) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return <button onClick={(event) => handleClick()}>Test</button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -21268,6 +22411,27 @@ function RenderContent(props) {
 }
 
 export default RenderContent;
+"
+`;
+
+exports[`Mitosis, format: react > jsx > Typescript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+
+function MyLayerNameComponent(props) {
+  return (
+    <section>
+      <div
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  );
+}
+
+export default MyLayerNameComponent;
 "
 `;
 
@@ -21405,6 +22569,69 @@ function NestedStyles(props) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Mitosis, format: react > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+
+function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <section>
+      <div>Emoji</div>
+      <div>Dashes</div>
+      <div>CamelCase</div>
+      <div>Special chars</div>
+      <div>Special chars with dashes</div>
+      <div
+        css={{
+          margin: \\"10px\\",
+        }}
+      >
+        Single Number
+      </div>
+      <div
+        css={{
+          padding: \\"10px\\",
+        }}
+      >
+        Multiple Numbers
+      </div>
+      <div
+        css={{
+          border: \\"1px solid\\",
+        }}
+      >
+        Chars with numbers at end
+      </div>
+      <div
+        css={{
+          color: \\"red\\",
+        }}
+      >
+        Chars with numbers at start
+      </div>
+      <div
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Numnbers separated by dash
+      </div>
+      <div>Emoji</div>
+      <div
+        data-name=\\"1\\"
+        css={{
+          background: \\"blue\\",
+        }}
+      >
+        Number
+      </div>
+    </section>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -21990,7 +23217,6 @@ function RenderContent(props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -22428,6 +23654,18 @@ export default TypeDependency;
 "
 `;
 
+exports[`Mitosis, format: react > jsx > Typescript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+import { FooProps } from \\"./foo-props\\";
+
+function TypeExternalProps(props) {
+  return <div>Hello {props.name}! </div>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`Mitosis, format: react > jsx > Typescript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -22478,7 +23716,6 @@ function MyComponent(props) {
   return (
     <>
       <button type=\\"button\\">Button</button>
-
       <style>{\`
         button {
             background: blue;
@@ -22510,7 +23747,6 @@ function MyComponent(props) {
       >
         Button
       </button>
-
       <style>{\`
         button {
             font-size: 12px;
@@ -22532,7 +23768,6 @@ function MyComponent(props) {
   return (
     <>
       <button type=\\"button\\">Button</button>
-
       <style>{\`
   button {
       background: blue;
@@ -22723,21 +23958,19 @@ function MyComponent(props) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`Mitosis, format: react > svelte > Javascript Test > context 1`] = `
-"'>' expected. (35:13)
-  33 | return (
-  34 |
-> 35 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
+"'>' expected. (33:13)
+  31 |
+  32 |
+> 33 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
      |             ^
-  36 |
-  37 |
-  38 |"
+  34 |
+  35 |
+  36 | );"
 `;
 
 exports[`Mitosis, format: react > svelte > Javascript Test > each 1`] = `
@@ -22858,11 +24091,9 @@ function MyComponent(props) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");
@@ -22964,7 +24195,6 @@ function MyComponent(props) {
   return (
     <>
       <input className=\\"form-input\\" />
-
       <style>{\`
   input {
     color: red;
@@ -23126,21 +24356,19 @@ function MyComponent(props) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`Mitosis, format: react > svelte > Typescript Test > context 1`] = `
-"'>' expected. (35:13)
-  33 | return (
-  34 |
-> 35 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
+"'>' expected. (33:13)
+  31 |
+  32 |
+> 33 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
      |             ^
-  36 |
-  37 |
-  38 |"
+  34 |
+  35 |
+  36 | );"
 `;
 
 exports[`Mitosis, format: react > svelte > Typescript Test > each 1`] = `
@@ -23261,11 +24489,9 @@ function MyComponent(props) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");
@@ -23367,7 +24593,6 @@ function MyComponent(props) {
   return (
     <>
       <input className=\\"form-input\\" />
-
       <style>{\`
   input {
     color: red;

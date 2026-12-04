@@ -1,10 +1,13 @@
+import { builderBlockPrefixes } from '@/generators/builder/generator';
 import { hashCodeAsString } from '@/symbols/symbol-processor';
 import { MitosisComponent, MitosisState } from '@/types/mitosis-component';
 import * as babel from '@babel/core';
 import generate from '@babel/generator';
+import babelTraverse from '@babel/traverse';
+import * as t from '@babel/types';
 import { BuilderContent, BuilderElement } from '@builder.io/sdk';
 import json5 from 'json5';
-import { mapKeys, merge, omit, omitBy, sortBy, upperFirst } from 'lodash';
+import { mapKeys, omit, sortBy, upperFirst } from 'lodash';
 import traverse from 'neotraverse/legacy';
 import { Size, sizeNames, sizes } from '../../constants/media-sizes';
 import { createSingleBinding } from '../../helpers/bindings';
@@ -106,7 +109,10 @@ const getActionBindingsFromBlock = (
   return bindings;
 };
 
-const getStyleStringFromBlock = (block: BuilderElement, options: BuilderToMitosisOptions) => {
+export const getStyleStringFromBlock = (
+  block: BuilderElement,
+  options: BuilderToMitosisOptions,
+) => {
   const styleBindings: any = {};
   const responsiveStyles: Record<string, Record<string, string>> = {};
   let styleString = '';
@@ -116,11 +122,24 @@ const getStyleStringFromBlock = (block: BuilderElement, options: BuilderToMitosi
       if (!key.includes('.')) {
         continue;
       }
+
+      let code = block.code?.bindings?.[key] || block.bindings[key];
+
+      const verifyCode = verifyIsValid(code);
+      if (verifyCode.valid) {
+        code = processBoundLogic(code);
+      } else {
+        if (options.escapeInvalidCode) {
+          code = '`' + code + ' [INVALID CODE]`';
+        } else {
+          console.warn(`Dropping binding "${key}" due to invalid code: ${code}`);
+          continue;
+        }
+      }
+
       if (key.includes('style')) {
         const styleProperty = key.split('.')[1];
-        styleBindings[styleProperty] = convertExportDefaultToReturn(
-          block.code?.bindings?.[key] || block.bindings[key],
-        );
+        styleBindings[styleProperty] = convertExportDefaultToReturn(code);
         /**
          * responsiveStyles that are bound need to be merged into media queries.
          * Example:
@@ -133,7 +152,10 @@ const getStyleStringFromBlock = (block: BuilderElement, options: BuilderToMitosi
          * }
          */
       } else if (key.includes('responsiveStyles')) {
-        const [_, size, prop] = key.split('.');
+        const parts = key.split('.');
+        const size = parts[parts.length - 2];
+        const prop = parts[parts.length - 1];
+
         const mediaKey = `@media (max-width: ${sizes[size as Size].max}px)`;
 
         /**
@@ -143,7 +165,7 @@ const getStyleStringFromBlock = (block: BuilderElement, options: BuilderToMitosi
         const objKey = `"${mediaKey}"`;
         responsiveStyles[objKey] = {
           ...responsiveStyles[objKey],
-          [prop]: block.bindings[key],
+          [prop]: code,
         };
       }
     }
@@ -217,6 +239,37 @@ const wrapBindingIfNeeded = (value: string, options: BuilderToMitosisOptions) =>
   }
 
   return value;
+};
+
+/**
+ * Sanitizes a symbol name to be a valid JSX component name.
+ * - Converts to PascalCase
+ * - Removes invalid characters
+ * - Adds "Symbol" prefix to avoid collisions
+ * - Returns "Symbol" if no valid name can be generated
+ */
+const sanitizeSymbolName = (name: string | undefined): string => {
+  if (!name || typeof name !== 'string') {
+    return 'Symbol';
+  }
+
+  // Remove special characters and split into words
+  const words = name
+    .replace(/[^a-zA-Z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (words.length === 0) {
+    return 'Symbol';
+  }
+
+  // Convert to PascalCase
+  const pascalCase = words
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join('');
+
+  // Add Symbol prefix to avoid collisions with other components
+  return `Symbol${pascalCase}`;
 };
 
 const getBlockActions = (block: BuilderElement, options: BuilderToMitosisOptions) => {
@@ -300,6 +353,19 @@ const getBlockBindings = (block: BuilderElement, options: BuilderToMitosisOption
 // add back if this direction (blocks as children not prop) is desired
 export const symbolBlocksAsChildren = false;
 
+/**
+ * Builder stores this component under its display name. Map that name to the SDK name
+ * so the mapper runs. Only this component is listed on purpose.
+ */
+const DISPLAY_NAME_ALIASES: Record<string, string> = {
+  'Personalization Container': 'PersonalizationContainer',
+};
+
+function mapperFor(name: string | undefined) {
+  if (!name) return undefined;
+  return componentMappers[DISPLAY_NAME_ALIASES[name] ?? name];
+}
+
 const componentMappers: {
   [key: string]: (block: BuilderElement, options: BuilderToMitosisOptions) => MitosisNode;
 } = {
@@ -308,13 +374,47 @@ const componentMappers: {
     const styleString = getStyleStringFromBlock(block, options);
     const actionBindings = getActionBindingsFromBlock(block, options);
 
+    const symbolOptions = block.component?.options?.symbol;
+    const symbolName = symbolOptions?.content?.name || symbolOptions?.name;
+    const componentName =
+      block.component?.name !== 'Symbol'
+        ? block.component?.name // Use name already set by extractSymbols
+        : sanitizeSymbolName(symbolName);
+
+    // Extract inputs from symbol.data to make them visible as top-level JSX props
+    //
+    // In Builder.io, Symbol components can receive inputs through symbol.options.data,
+    // which contains key-value pairs for props passed to the symbol instance.
+    //
+    // We extract these from the nested data structure and create individual bindings
+    // for each input so they become first-class props in the generated code
+    // (e.g., <MySymbol title="Hello" count={5} />) instead of being buried in metadata
+    // (e.g., <MySymbol symbol={{ data: { title: "Hello", count: 5 } }} />).
+    //
+    // This transformation enables proper prop passing and makes the component usage
+    // more idiomatic in the target framework.
+    const symbolData = symbolOptions?.data || {};
+    const inputBindings: Dictionary<Binding> = {};
+    const hasInputs = Object.keys(symbolData).length > 0;
+
+    // Only extract inputs if there are any to avoid data loss
+    if (hasInputs) {
+      // Create individual bindings for each input
+      for (const key in symbolData) {
+        inputBindings[key] = createSingleBinding({
+          code: json5.stringify(symbolData[key]),
+        });
+      }
+    }
+
+    // Keep symbol metadata - only omit data if we extracted inputs
+    const symbolMetadata = hasInputs ? omit(symbolOptions, 'data') : symbolOptions;
+
     const bindings: Dictionary<Binding> = {
       symbol: createSingleBinding({
-        code: JSON.stringify({
-          data: block.component?.options.symbol.data,
-          content: block.component?.options.symbol.content,
-        }),
+        code: JSON.stringify(symbolMetadata),
       }),
+      ...inputBindings,
       ...actionBindings,
       ...(styleString && {
         style: createSingleBinding({ code: styleString }),
@@ -325,7 +425,8 @@ const componentMappers: {
     };
 
     return createMitosisNode({
-      name: 'Symbol',
+      name: componentName,
+      type: 'user-symbol',
       bindings: bindings,
       meta: getMetaFromBlock(block, options),
     });
@@ -470,153 +571,6 @@ const componentMappers: {
       ),
     });
   },
-  Text: (block, options) => {
-    let css = getCssFromBlock(block);
-    const styleString = getStyleStringFromBlock(block, options);
-    const actionBindings = getActionBindingsFromBlock(block, options);
-    const localizedValues: MitosisNode['localizedValues'] = {};
-
-    const blockBindings: MitosisNode['bindings'] = {
-      ...mapBuilderBindingsToMitosisBindingWithCode(block.bindings),
-      ...mapBuilderBindingsToMitosisBindingWithCode(block.code?.bindings),
-    };
-
-    const bindings: any = {
-      ...omitBy(blockBindings, (value, key) => {
-        if (key === 'component.options.text') {
-          return true;
-        }
-
-        if (key && key.includes('style')) {
-          return true;
-        }
-
-        return false;
-      }),
-      ...actionBindings,
-      ...(styleString && {
-        style: { code: styleString },
-      }),
-      ...(Object.keys(css).length && {
-        css: { code: JSON.stringify(css) },
-      }),
-    };
-    const properties = { ...block.properties };
-    for (const key in properties) {
-      if (
-        typeof properties[key] === 'object' &&
-        properties[key] !== null &&
-        (properties[key] as any)['@type'] === '@builder.io/core:LocalizedValue'
-      ) {
-        const localizedValue = properties[key] as unknown as BuilderLocalizedValue;
-        localizedValues[`properties.${key}`] = localizedValue;
-        properties[key] = localizedValue.Default;
-      }
-    }
-    if (options.includeBuilderExtras && block.id) properties['builder-id'] = block.id;
-    if (block.class) properties['class'] = block.class;
-
-    if (block.layerName) {
-      properties.$name = block.layerName;
-    }
-
-    const innerBindings: MitosisNode['bindings'] = {};
-    const componentOptionsText = blockBindings['component.options.text'];
-    if (componentOptionsText) {
-      innerBindings[options.preserveTextBlocks ? 'innerHTML' : '_text'] = createSingleBinding({
-        code: wrapBindingIfNeeded(componentOptionsText.code, options),
-      });
-    }
-    let text = block.component!.options?.text || '';
-    if (
-      typeof text === 'object' &&
-      text !== null &&
-      text['@type'] === '@builder.io/core:LocalizedValue'
-    ) {
-      localizedValues['component.options.text'] = block.component!.options?.text;
-      text = text.Default;
-    }
-
-    // Builder uses {{}} for bindings, but Mitosis expects {} so we need to convert
-    const innerProperties = innerBindings._text
-      ? {}
-      : {
-          [options.preserveTextBlocks ? 'innerHTML' : '_text']: text.replace(
-            /\{\{(.*?)\}\}/g,
-            '{$1}',
-          ),
-        };
-
-    if (options.preserveTextBlocks) {
-      return createMitosisNode({
-        name: block.tagName || 'div',
-        bindings,
-        properties,
-        meta: getMetaFromBlock(block, options),
-        ...(Object.keys(localizedValues).length && { localizedValues }),
-        children: [
-          createMitosisNode({
-            bindings: innerBindings,
-            properties: {
-              ...innerProperties,
-              class: 'builder-text',
-            },
-            ...(Object.keys(localizedValues).length && { localizedValues }),
-          }),
-        ],
-      });
-    }
-
-    // Disabling for now
-    const assumeLink: boolean = false;
-
-    const finalProperties = {
-      ...(assumeLink
-        ? {
-            href: '...',
-          }
-        : {}),
-      ...properties,
-    };
-    const finalTagname = block.tagName || (assumeLink ? 'a' : 'div');
-
-    if (
-      (block.tagName && block.tagName !== 'div') ||
-      hasStyles(block) ||
-      hasComponent(block) ||
-      hasBindings(block) ||
-      hasProperties(block)
-    ) {
-      return createMitosisNode({
-        name: finalTagname,
-        bindings,
-        properties: finalProperties,
-        meta: getMetaFromBlock(block, options),
-        children: [
-          createMitosisNode({
-            bindings: innerBindings,
-            properties: innerProperties,
-            ...(Object.keys(localizedValues).length && { localizedValues }),
-          }),
-        ],
-      });
-    }
-
-    return createMitosisNode({
-      name: finalTagname,
-      properties: {
-        ...finalProperties,
-        ...properties,
-        ...innerProperties,
-      },
-      bindings: {
-        ...bindings,
-        ...innerBindings,
-      },
-      meta: getMetaFromBlock(block, options),
-      ...(Object.keys(localizedValues).length && { localizedValues }),
-    });
-  },
 };
 
 type BuilderToMitosisOptions = {
@@ -625,6 +579,42 @@ type BuilderToMitosisOptions = {
   preserveTextBlocks?: boolean;
   includeSpecialBindings?: boolean;
   includeMeta?: boolean;
+  /**
+   * When `true`, invalid bindings will be escaped as strings with special comments.
+   * This can then be used to have LLMs such as Claude attempt to repair the broken code.
+   * Defaults to `false`.
+   */
+  escapeInvalidCode?: boolean;
+
+  /**
+   * When `true`, the `blocksSlots` field on Mitosis Nodes will be used to transform
+   * deeply nested Builder elements found in component options. Note that not every
+   * generator supports parsing `blocksSlots`.
+   * Defaults to `false`.
+   */
+  enableBlocksSlots?: boolean;
+};
+const processBoundLogic = (code: string) => {
+  const ast = babel.parse(code);
+  if (!ast) return code;
+
+  let replacedWithReturn = false;
+  babelTraverse(ast, {
+    ExportDefaultDeclaration(path) {
+      const exportedNode = path.node.declaration;
+      if (t.isExpression(exportedNode)) {
+        const returnStatement = t.returnStatement(exportedNode);
+        path.replaceWith(returnStatement);
+        replacedWithReturn = true;
+      }
+    },
+  });
+
+  if (replacedWithReturn) {
+    return generate(ast).code;
+  }
+
+  return code;
 };
 
 export const builderElementToMitosisNode = (
@@ -721,7 +711,14 @@ export const builderElementToMitosisNode = (
     }
   }
   const mapper =
-    !_internalOptions.skipMapper && block.component && componentMappers[block.component!.name];
+    !_internalOptions.skipMapper &&
+    block.component &&
+    (mapperFor(block.component!.name) ||
+      // Handle symbols that were renamed by extractSymbols (e.g., "SymbolButtonComponent")
+      // Check for symbol options or exact 'Symbol' name instead of name pattern
+      (block.component?.options?.symbol || block.component?.name === 'Symbol'
+        ? componentMappers['Symbol']
+        : undefined));
 
   if (mapper) {
     return mapper(block, options);
@@ -730,16 +727,32 @@ export const builderElementToMitosisNode = (
   const bindings: MitosisNode['bindings'] = {};
   const children: MitosisNode[] = [];
   const slots: MitosisNode['slots'] = {};
+  const blocksSlots: MitosisNode['blocksSlots'] = {};
 
   if (blockBindings) {
     for (const key in blockBindings) {
       if (key === 'css') {
         continue;
       }
+
       const useKey = key.replace(/^(component\.)?options\./, '');
       if (!useKey.includes('.')) {
+        let code = (blockBindings[key] as any).code || blockBindings[key];
+        const verifyCode = verifyIsValid(code);
+
+        if (verifyCode.valid) {
+          code = processBoundLogic(code);
+        } else {
+          if (options.escapeInvalidCode) {
+            code = '`' + code + ' [INVALID CODE]`';
+          } else {
+            console.warn(`Dropping binding "${key}" due to invalid code: ${code}`);
+            continue;
+          }
+        }
+
         bindings[useKey] = createSingleBinding({
-          code: (blockBindings[key] as any).code || blockBindings[key],
+          code,
         });
       } else if (useKey.includes('style') && useKey.includes('.')) {
         const styleProperty = useKey.split('.')[1];
@@ -824,14 +837,40 @@ export const builderElementToMitosisNode = (
           .map(transformBldrElementToMitosisNode);
 
         slots[key] = childrenElements;
+      } else if (
+        options.enableBlocksSlots &&
+        !mapperFor(block.component?.name) &&
+        (Array.isArray(value) || (typeof value === 'object' && value !== null))
+      ) {
+        /**
+         * Builder Elements that have their own mappers should not use blocksSlots
+         * even if the mapper is disabled via _internalOptions as it will cause
+         * problems when trying to use the mapper in the future.
+         */
+        const data = Array.isArray(value) ? [...value] : { ...value };
+        let hasElement = false;
+        traverse(data).forEach(function (d) {
+          if (isBuilderElement(d)) {
+            /**
+             * Replacing the Builder element with a Mitosis node in-place
+             * allows us to assign to blockSlots while preserving the structure
+             * of this deeply nested data.
+             */
+            this.update(builderElementToMitosisNode(d, options, _internalOptions));
+            hasElement = true;
+          }
+        });
+
+        // If no elements were updated then this is just a regular binding
+        if (hasElement) {
+          blocksSlots[key] = data;
+        } else {
+          bindings[key] = createSingleBinding({ code: json5.stringify(value) });
+        }
       } else {
         bindings[key] = createSingleBinding({ code: json5.stringify(value) });
       }
     }
-  }
-
-  if (block.component && block.tagName && block.tagName !== 'div') {
-    properties.builderTag = block.tagName;
   }
 
   const css = getCssFromBlock(block);
@@ -845,6 +884,22 @@ export const builderElementToMitosisNode = (
     }
   }
 
+  // Add data attributes for Builder layer properties
+  const dataAttributes: Record<string, string> = {};
+  if (block.layerLocked !== undefined) {
+    dataAttributes['data-builder-layerLocked'] = String(block.layerLocked);
+  }
+  if (block.groupLocked !== undefined) {
+    dataAttributes['data-builder-groupLocked'] = String(block.groupLocked);
+  }
+  if (
+    block.component?.name &&
+    /:/.test(block.component?.name) &&
+    !builderBlockPrefixes.includes(block.component?.name.split(':')[0])
+  ) {
+    dataAttributes['data-builder-originalName'] = block.component?.name;
+  }
+
   const node = createMitosisNode({
     name:
       block.component?.name?.replace(/[^a-z0-9]/gi, '') ||
@@ -854,6 +909,7 @@ export const builderElementToMitosisNode = (
       ...(block.component && includeSpecialBindings && { $tagName: block.tagName }),
       ...(block.class && { class: block.class }),
       ...properties,
+      ...dataAttributes,
     },
     bindings: {
       ...bindings,
@@ -869,41 +925,12 @@ export const builderElementToMitosisNode = (
     slots: {
       ...slots,
     },
-    meta: getMetaFromBlock(block, options),
+    ...(Object.keys(blocksSlots).length > 0 && { blocksSlots }),
+    meta: {
+      ...getMetaFromBlock(block, options),
+    },
     ...(Object.keys(localizedValues).length && { localizedValues }),
   });
-
-  // Has single text node child
-  const firstChild = block.children?.[0];
-  if (
-    block.children?.length === 1 &&
-    firstChild?.component?.name === 'Text' &&
-    !options.preserveTextBlocks
-  ) {
-    const textProperties = builderElementToMitosisNode(firstChild, options);
-    const parsedNodeCss = json5.parse(node.bindings.css?.code || '{}');
-    const parsedTextCss = json5.parse(textProperties.bindings.css?.code || '{}');
-    const mergedCss = combineStyles(parsedNodeCss, parsedTextCss);
-
-    // Don't merge if text has styling that matters
-    const doNotMerge =
-      // Text has flex alignment
-      ['end', 'right', 'center'].includes(parsedTextCss.alignSelf) ||
-      // Text has specific styling
-      parsedTextCss.backgroundColor ||
-      parsedTextCss.opacity ||
-      parsedTextCss.background;
-
-    if (!doNotMerge) {
-      return merge({}, textProperties, node, {
-        bindings: {
-          ...(Object.keys(mergedCss).length && {
-            css: { code: json5.stringify(mergedCss) },
-          }),
-        },
-      });
-    }
-  }
 
   node.children = children.concat(
     (block.children || []).map((item) => builderElementToMitosisNode(item, options)),
@@ -1006,10 +1033,44 @@ export function extractStateHook(code: string): {
   return { code: newCode, state };
 }
 
+/**
+ * Extracts Mitosis state from Builder state.
+ * @param mitosisState Mitosis state to update
+ * @param builderState Builder state to extract from
+ * @returns
+ */
+export function extractMitosisStateFromBuilderState(
+  mitosisState: MitosisState,
+  builderState?: {
+    [key: string]: any;
+  },
+) {
+  if (!builderState) return;
+  for (const key in builderState) {
+    let value = builderState[key];
+    if (typeof value === 'function' && !mitosisState[key]) {
+      mitosisState[key] = {
+        type: 'function',
+        code: value.toString(),
+      };
+      continue;
+    }
+
+    if (!mitosisState[key]) {
+      mitosisState[key] = {
+        type: 'property',
+        propertyType: 'normal',
+        code: JSON.stringify(value),
+      };
+    }
+  }
+}
+
 export function convertExportDefaultToReturn(code: string) {
   try {
     const { types } = babel;
     const body = parseCode(code);
+    if (body.length === 0) return code;
     const newBody = body.slice();
     for (let i = 0; i < body.length; i++) {
       const statement = body[i];
@@ -1089,7 +1150,8 @@ function extractSymbols(json: BuilderContent) {
       continue;
     }
 
-    const componentName = 'Symbol' + ++symbolsFound;
+    const symbolName = elContent.name || symbolValue?.name;
+    const componentName = sanitizeSymbolName(symbolName);
 
     el.component!.name = componentName;
 
@@ -1134,7 +1196,14 @@ const builderContentPartToMitosisComponent = (
 
       try {
         if (elem.component?.name === 'Text') {
-          elem.component.options.text = elem.component.options.text.replace(voidElemRegex, '$1 />');
+          const text = elem.component.options.text;
+          elem.component.options.text = text.replace(voidElemRegex, '$1 />');
+          // Remove broken emojis
+          const hasUnpairedSurrogate =
+            /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g;
+          if (hasUnpairedSurrogate.test(text)) {
+            elem.component.options.text = text.replace(hasUnpairedSurrogate, '');
+          }
         }
       } catch (_error) {
         // pass
@@ -1166,7 +1235,7 @@ const builderContentPartToMitosisComponent = (
           ...state,
           ...mapBuilderContentStateToMitosisState(builderContent.data?.state || {}),
         };
-
+  extractMitosisStateFromBuilderState(mitosisState, builderContent.data?.state);
   const componentJson = createMitosisComponent({
     meta: {
       useMetadata: {
@@ -1224,37 +1293,47 @@ export const builderContentToMitosisComponent = (
 
 function mapBuilderBindingsToMitosisBindingWithCode(
   bindings: { [key: string]: string } | undefined,
+  options?: BuilderToMitosisOptions,
 ): MitosisNode['bindings'] {
   const result: MitosisNode['bindings'] = {};
   bindings &&
     Object.keys(bindings).forEach((key) => {
       const value: string | { code: string } = bindings[key] as any;
+      let code = '';
       if (typeof value === 'string') {
-        result[key] = createSingleBinding({ code: value });
+        code = value;
       } else if (value && typeof value === 'object' && value.code) {
-        result[key] = createSingleBinding({ code: value.code });
+        code = value.code;
       } else {
         throw new Error('Unexpected binding value: ' + JSON.stringify(value));
       }
+
+      const verifyCode = verifyIsValid(code);
+      if (verifyCode.valid) {
+        code = processBoundLogic(code);
+      } else {
+        if (options?.escapeInvalidCode) {
+          code = '`' + code + ' [INVALID CODE]`';
+        } else {
+          console.warn(`Dropping binding "${key}" due to invalid code: ${code}`);
+          return;
+        }
+      }
+
+      result[key] = createSingleBinding({ code });
     });
   return result;
 }
 
 type Styles = Record<string, any>;
 
-function removeFalsey(obj: Styles) {
-  return omitBy(
-    obj,
-    (value) => !value || value === '0' || value === '0px' || value === 'none' || value === '0%',
-  );
-}
 function combineStyles(parent: Styles, child: Styles) {
   const marginStyles = ['marginTop', 'marginBottom', 'marginLeft', 'marginRight'];
   const paddingStyles = ['paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight'];
   const distanceStylesToCombine = [...paddingStyles, ...marginStyles];
   const merged: Styles = {
-    ...omit(removeFalsey(child), distanceStylesToCombine),
-    ...removeFalsey(parent),
+    ...omit(child, distanceStylesToCombine),
+    ...parent,
   };
   for (const key of distanceStylesToCombine) {
     // Funky things happen if different alignment

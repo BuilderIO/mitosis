@@ -1,5 +1,6 @@
 import * as babel from '@babel/core';
 import generate from '@babel/generator';
+import { isIdentifier, isMemberExpression } from '@babel/types';
 import { HOOKS } from '../../constants/hooks';
 import { createMitosisComponent } from '../../helpers/create-mitosis-component';
 import { getBindingsCode } from '../../helpers/get-bindings';
@@ -13,7 +14,7 @@ import { parseCode, parseCodeJson } from './helpers';
 import { generateUseStyleCode, parseDefaultPropsHook } from './hooks';
 import { processHookCode } from './hooks/helpers';
 import { parseStateObjectToMitosisState } from './state';
-import { Context } from './types';
+import type { Context, ParseMitosisOptions } from './types';
 
 const { types } = babel;
 
@@ -24,6 +25,7 @@ export const componentFunctionToJson = (
   node: babel.types.FunctionDeclaration,
   context: Context,
   stateToScope: string[],
+  options: Partial<ParseMitosisOptions>,
 ): JSONOrNode => {
   const hooks: MitosisComponent['hooks'] = {
     onMount: [],
@@ -159,11 +161,27 @@ export const componentFunctionToJson = (
               ) {
                 const depsCode = secondArg ? generate(secondArg).code : '';
 
+                const depsArray: string[] = [];
+                if (secondArg && secondArg.elements) {
+                  for (const element of secondArg.elements) {
+                    if (isIdentifier(element)) {
+                      depsArray.push(element.name);
+                    } else if (
+                      isMemberExpression(element) &&
+                      isIdentifier(element.object) &&
+                      isIdentifier(element.property)
+                    ) {
+                      depsArray.push(`${element.object.name}.${element.property.name}`);
+                    }
+                  }
+                }
+
                 hooks.onUpdate = [
                   ...(hooks.onUpdate || []),
                   {
                     code,
                     deps: depsCode,
+                    depsArray,
                   },
                 ];
               }
@@ -320,7 +338,7 @@ export const componentFunctionToJson = (
   if (theReturn) {
     const value = (theReturn as babel.types.ReturnStatement).argument;
     if (types.isJSXElement(value) || types.isJSXFragment(value)) {
-      const jsxElement = jsxElementToJson(value);
+      const jsxElement = jsxElementToJson(value, options);
       if (jsxElement) {
         children.push(jsxElement);
       }

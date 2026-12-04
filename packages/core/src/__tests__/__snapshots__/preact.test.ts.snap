@@ -136,7 +136,7 @@ function MyBasicComponent(props) {
       <div>
         {myService.method(\\"hello\\") + name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => onChange} />
+        <input onChange={(event) => onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -182,7 +182,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -207,7 +207,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -260,6 +260,7 @@ exports[`Preact > jsx > Javascript Test > BasicChildComponent 1`] = `
 import { h, Fragment } from \\"preact\\";
 import { useState } from \\"preact/hooks\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props) {
@@ -267,11 +268,20 @@ function MyBasicChildComponent(props) {
 
   const [dev, setDev] = useState(() => \\"PatrickJS\\");
 
+  function log(message) {
+    console.log(message);
+  }
+
   return (
     <div>
       <MyBasicComponent id={dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={name} bye={dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => setName(name)}
+          onEvent={(event) => log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -561,6 +571,12 @@ import { h, Fragment } from \\"preact\\";
 import { useState } from \\"preact/hooks\\";
 
 function ContentSlotJsxCode(props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const [name, setName] = useState(() => \\"king\\");
 
   const [showContent, setShowContent] = useState(() => false);
@@ -597,12 +613,6 @@ function ContentSlotJsxCode(props) {
     </Fragment>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -1869,10 +1879,14 @@ exports[`Preact > jsx > Javascript Test > basicRefAttributePassing 1`] = `
 
 /** @jsx h */
 import { h, Fragment } from \\"preact\\";
-import { useRef } from \\"preact/hooks\\";
+import { useRef, useEffect } from \\"preact/hooks\\";
 
 function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -2030,6 +2044,29 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`Preact > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+function MyBasicComponent(props) {
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`Preact > jsx > Javascript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -2148,6 +2185,15 @@ exports[`Preact > jsx > Javascript Test > defaultProps 1`] = `
 import { h, Fragment } from \\"preact\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -2172,15 +2218,6 @@ function Button(props) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -2190,6 +2227,13 @@ exports[`Preact > jsx > Javascript Test > defaultPropsOutsideComponent 1`] = `
 import { h, Fragment } from \\"preact\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -2213,13 +2257,6 @@ function Button(props) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -2270,6 +2307,32 @@ function EventInputAndChange(props) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`Preact > jsx > Javascript Test > eventProps 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+function EventPropsComponent(props) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return <button onClick={(event) => handleClick()}>Test</button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -2398,6 +2461,31 @@ function RenderContent(props) {
 }
 
 export default RenderContent;
+"
+`;
+
+exports[`Preact > jsx > Javascript Test > layerName 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+function MyLayerNameComponent(props) {
+  return (
+    <Fragment>
+      <section>
+        <div className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </Fragment>
+  );
+}
+
+export default MyLayerNameComponent;
 "
 `;
 
@@ -2540,6 +2628,57 @@ function NestedStyles(props) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Preact > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <Fragment>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div className=\\"css-0\\">Single Number</div>
+        <div className=\\"css-123\\">Multiple Numbers</div>
+        <div className=\\"name-123\\">Chars with numbers at end</div>
+        <div className=\\"name\\">Chars with numbers at start</div>
+        <div className=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" className=\\"div\\">
+          Number
+        </div>
+      </section>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+      \`}</style>
+    </Fragment>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -3122,7 +3261,6 @@ function RenderContent(props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -3647,6 +3785,18 @@ export default TypeDependency;
 "
 `;
 
+exports[`Preact > jsx > Javascript Test > typeExternalProps 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+function TypeExternalProps(props) {
+  return <div>Hello {props.name}! </div>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`Preact > jsx > Javascript Test > typeExternalStore 1`] = `
 "/** @jsx h */
 import { h, Fragment } from \\"preact\\";
@@ -3980,7 +4130,7 @@ function MyBasicComponent(props: any) {
       <div>
         {myService.method(\\"hello\\") + name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={(event) => onChange} />
+        <input onChange={(event) => onChange()} />
       </div>
     </Injector.Provider>
   );
@@ -4031,7 +4181,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -4056,7 +4206,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -4114,6 +4264,7 @@ exports[`Preact > jsx > Typescript Test > BasicChildComponent 1`] = `
 import { h, Fragment } from \\"preact\\";
 import { useState } from \\"preact/hooks\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 function MyBasicChildComponent(props: any) {
@@ -4121,11 +4272,20 @@ function MyBasicChildComponent(props: any) {
 
   const [dev, setDev] = useState(() => \\"PatrickJS\\");
 
+  function log(message: string) {
+    console.log(message);
+  }
+
   return (
     <div>
       <MyBasicComponent id={dev} />
       <div>
         <MyBasicOnMountUpdateComponent hi={name} bye={dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => setName(name)}
+          onEvent={(event) => log(\\"Test\\")}
+        />
       </div>
     </div>
   );
@@ -4460,6 +4620,12 @@ type Props = {
 import type { JSX } from \\"../../../../jsx-runtime\\";
 
 function ContentSlotJsxCode(props: Props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const [name, setName] = useState(() => \\"king\\");
 
   const [showContent, setShowContent] = useState(() => false);
@@ -4496,12 +4662,6 @@ function ContentSlotJsxCode(props: Props) {
     </Fragment>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -5976,10 +6136,14 @@ exports[`Preact > jsx > Typescript Test > basicRefAttributePassing 1`] = `
 
 /** @jsx h */
 import { h, Fragment } from \\"preact\\";
-import { useRef } from \\"preact/hooks\\";
+import { useRef, useEffect } from \\"preact/hooks\\";
 
 function BasicRefAttributePassingComponent(props: any) {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 }
@@ -6143,6 +6307,35 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`Preact > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+function MyBasicComponent(props: Props) {
+  return (
+    <div className={props.className}>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`Preact > jsx > Typescript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -6281,6 +6474,15 @@ export interface ButtonProps {
 }
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -6305,15 +6507,6 @@ function Button(props: ButtonProps) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -6331,6 +6524,13 @@ export interface ButtonProps {
 }
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <div>
       {props.link ? (
@@ -6354,13 +6554,6 @@ function Button(props: ButtonProps) {
     </div>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -6415,6 +6608,33 @@ function EventInputAndChange(props: any) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`Preact > jsx > Typescript Test > eventProps 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+import { EventProps, EventState } from \\"./event-props.type\\";
+
+function EventPropsComponent(props: EventProps) {
+  function handleClick(): ReturnType<EventState[\\"handleClick\\"]> {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return <button onClick={(event) => handleClick()}>Test</button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -6558,6 +6778,31 @@ function RenderContent(props: RenderContentProps) {
 }
 
 export default RenderContent;
+"
+`;
+
+exports[`Preact > jsx > Typescript Test > layerName 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+function MyLayerNameComponent(props: any) {
+  return (
+    <Fragment>
+      <section>
+        <div className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </Fragment>
+  );
+}
+
+export default MyLayerNameComponent;
 "
 `;
 
@@ -6705,6 +6950,63 @@ function NestedStyles(props: any) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Preact > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+function MyNormalizedLayerNamesComponent(
+  props: MyNormalizedLayerNamesComponentProps
+) {
+  return (
+    <Fragment>
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div className=\\"css-0\\">Single Number</div>
+        <div className=\\"css-123\\">Multiple Numbers</div>
+        <div className=\\"name-123\\">Chars with numbers at end</div>
+        <div className=\\"name\\">Chars with numbers at start</div>
+        <div className=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" className=\\"div\\">
+          Number
+        </div>
+      </section>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+      \`}</style>
+    </Fragment>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -7354,7 +7656,6 @@ function RenderContent(props: Props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -7924,6 +8225,19 @@ export default TypeDependency;
 "
 `;
 
+exports[`Preact > jsx > Typescript Test > typeExternalProps 1`] = `
+"/** @jsx h */
+import { h, Fragment } from \\"preact\\";
+import { FooProps } from \\"./foo-props\\";
+
+function TypeExternalProps(props: FooProps) {
+  return <div>Hello {props.name}! </div>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`Preact > jsx > Typescript Test > typeExternalStore 1`] = `
 "/** @jsx h */
 import { h, Fragment } from \\"preact\\";
@@ -8221,21 +8535,19 @@ function MyComponent(props) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`Preact > svelte > Javascript Test > context 1`] = `
-"'>' expected. (36:13)
-  34 | return (
-  35 |
-> 36 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
+"'>' expected. (34:13)
+  32 |
+  33 |
+> 34 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
      |             ^
-  37 |
-  38 |
-  39 |"
+  35 |
+  36 |
+  37 | );"
 `;
 
 exports[`Preact > svelte > Javascript Test > each 1`] = `
@@ -8356,11 +8668,9 @@ function MyComponent(props) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");
@@ -8625,21 +8935,19 @@ function MyComponent(props: any) {
   );
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`Preact > svelte > Typescript Test > context 1`] = `
-"'>' expected. (36:13)
-  34 | return (
-  35 |
-> 36 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
+"'>' expected. (34:13)
+  32 |
+  33 |
+> 34 | <'activeTab'.Provider  value={activeTab}><div>{activeTab}</div></'activeTab'.Provider>
      |             ^
-  37 |
-  38 |
-  39 |"
+  35 |
+  36 |
+  37 | );"
 `;
 
 exports[`Preact > svelte > Typescript Test > each 1`] = `
@@ -8760,11 +9068,9 @@ function MyComponent(props: any) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");

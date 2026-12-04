@@ -218,11 +218,7 @@ export const MyComponentOnMount = (p) => {
                 builder-id=\\"builder-2cad86b387ec405d82917895d7af0a12\\"
                 class=\\"crwdrpw\\"
               >
-                <div
-                  key=\\"builder-2cad86b387ec405d82917895d7af0a12\\"
-                  dangerouslySetInnerHTML=\\"<p>Item 1</p>\\"
-                  class=\\"builder-text\\"
-                ></div>
+                <p>Item 1</p>
               </div>
             </div>
           </div>
@@ -235,11 +231,7 @@ export const MyComponentOnMount = (p) => {
                 builder-id=\\"builder-2dbfa56b8988461c8566bbe759580e9b\\"
                 class=\\"ctcw2m4\\"
               >
-                <div
-                  key=\\"builder-2dbfa56b8988461c8566bbe759580e9b\\"
-                  dangerouslySetInnerHTML=\\"<p>Item 1 content</p>\\"
-                  class=\\"builder-text\\"
-                ></div>
+                <p>Item 1 content</p>
               </div>
             </div>
           </div>
@@ -254,11 +246,7 @@ export const MyComponentOnMount = (p) => {
                 builder-id=\\"builder-1365fc457ece45db82ad90dbe9819e7c\\"
                 class=\\"crwdrpw\\"
               >
-                <div
-                  key=\\"builder-1365fc457ece45db82ad90dbe9819e7c\\"
-                  dangerouslySetInnerHTML=\\"<p>Item 2</p>\\"
-                  class=\\"builder-text\\"
-                ></div>
+                <p>Item 2</p>
               </div>
             </div>
           </div>
@@ -271,11 +259,7 @@ export const MyComponentOnMount = (p) => {
                 builder-id=\\"builder-7362f9fd64c647c5a400d9e75c74473f\\"
                 class=\\"ctcw2m4\\"
               >
-                <div
-                  key=\\"builder-7362f9fd64c647c5a400d9e75c74473f\\"
-                  dangerouslySetInnerHTML=\\"<p>Item 2 content</p>\\"
-                  class=\\"builder-text\\"
-                ></div>
+                <p>Item 2 content</p>
               </div>
             </div>
           </div>
@@ -394,11 +378,7 @@ export const MyComponentOnMount = (p) => {
                 builder-id=\\"builder-927e0013cb8142a9bd46a4f3811d0865\\"
                 class=\\"cdrk993\\"
               >
-                <div
-                  key=\\"builder-927e0013cb8142a9bd46a4f3811d0865\\"
-                  class=\\"builder-text\\"
-                  dangerouslySetInnerHTML={state.resultsItem.data.title}
-                ></div>
+                text_content
               </div>
             );
           }).bind(l)
@@ -548,11 +528,7 @@ export const MyComponentOnMount = (p) => {
         \\"builder-id\\": \\"builder-1072afed47764e7cb37d088fd66f3a67\\",
         class: \\"cjrqfb1 builder-block\\",
       },
-      h(\\"div\\", {
-        key: \\"builder-1072afed47764e7cb37d088fd66f3a67\\",
-        class: \\"builder-text\\",
-        dangerouslySetInnerHTML: state.myState,
-      })
+      \\"Enter some text...\\"
     )
   );
 };
@@ -778,11 +754,7 @@ export const MyComponentOnMount = (p) => {
         \\"builder-id\\": \\"builder-1072afed47764e7cb37d088fd66f3a67\\",
         class: \\"cjrqfb1 builder-block\\",
       },
-      h(\\"div\\", {
-        key: \\"builder-1072afed47764e7cb37d088fd66f3a67\\",
-        class: \\"builder-text\\",
-        dangerouslySetInnerHTML: state.myState,
-      })
+      \\"Enter some text...\\"
     )
   );
 };
@@ -971,11 +943,7 @@ exports.MyComponentOnMount = (p) => {
         })(),
       },
     },
-    h(\\"div\\", {
-      key: \\"builder-192569f8d0a943398ec7ab9c327e104f\\",
-      class: \\"builder-text\\",
-      dangerouslySetInnerHTML: state.title,
-    })
+    \\"Enter some text...\\"
   );
 };
 const __proxyMerge__ = (exports.__proxyMerge__ = function __proxyMerge__(
@@ -1227,11 +1195,7 @@ export const ComponentD187055AF171488FAD843ACF045D6BF7OnMount = (p) => {
         builder-id=\\"builder-2ae3b4104cc0478e85eff49694792d9c\\"
         class=\\"cjrqfb1\\"
       >
-        <div
-          key=\\"builder-2ae3b4104cc0478e85eff49694792d9c\\"
-          class=\\"builder-text\\"
-          dangerouslySetInnerHTML={state.title}
-        ></div>
+        Enter some text...
       </div>
     </div>
   );
@@ -1440,11 +1404,7 @@ exports.MyComponentOnMount = (p) => {
         builder-id=\\"builder-71f26e4ffffe4e24940aa12e5250fa5f\\"
         class=\\"cjrqfb1 builder-block\\"
       >
-        <div
-          key=\\"builder-71f26e4ffffe4e24940aa12e5250fa5f\\"
-          class=\\"builder-text\\"
-          dangerouslySetInnerHTML={state.data}
-        ></div>
+        Enter some text...
       </div>
       <CoreButton
         builder-id=\\"builder-6f8fe6a1d2284f2890ae97657eed084a\\"
@@ -1925,7 +1885,7 @@ export const MyBasicComponent = component$((props) => {
     <div>
       {myService.method(\\"hello\\") + state.name}
       Hello! I can run in React, Vue, Solid, or Liquid!
-      <input onChange$={$((event) => state.onChange)} />
+      <input onChange$={$((event) => state.onChange())} />
     </div>
   );
 });
@@ -1972,7 +1932,7 @@ exports[`qwik > jsx > Javascript Test > Basic Outputs 1`] = `
 export const MyBasicOutputsComponent = component$((props) => {
   const state = useStore({ name: \\"PatrickJS\\" });
   useVisibleTask$(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -2001,7 +1961,7 @@ exports[`qwik > jsx > Javascript Test > Basic Outputs Meta 1`] = `
 export const MyBasicOutputsComponent = component$((props) => {
   const state = useStore({ name: \\"PatrickJS\\" });
   useVisibleTask$(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -2051,10 +2011,15 @@ export default MyBooleanAttribute;
 exports[`qwik > jsx > Javascript Test > BasicChildComponent 1`] = `
 "import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
 
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
+
 import MyBasicComponent from \\"./basic.raw\\";
 
-import { Fragment, component$, h, useStore } from \\"@builder.io/qwik\\";
+import { $, Fragment, component$, h, useStore } from \\"@builder.io/qwik\\";
 
+export const log = function log(props, state, message) {
+  console.log(message);
+};
 export const MyBasicChildComponent = component$((props) => {
   const state = useStore({ dev: \\"PatrickJS\\", name: \\"Steve\\" });
 
@@ -2066,6 +2031,11 @@ export const MyBasicChildComponent = component$((props) => {
           hi={state.name}
           bye={state.dev}
         ></MyBasicOnMountUpdateComponent>
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange$={$((event) => (state.name = name))}
+          onEvent$={$((event) => state.log(\\"Test\\"))}
+        ></MyBasicOutputsComponent>
       </div>
     </div>
   );
@@ -3755,10 +3725,19 @@ exports[`qwik > jsx > Javascript Test > basicRefAttributePassing 1`] = `
           {\\"attributePassing\\":{\\"enabled\\":true}}
           */
 
-          import { Fragment, component$, h, useSignal } from \\"@builder.io/qwik\\";
+          import {
+  Fragment,
+  component$,
+  h,
+  useSignal,
+  useVisibleTask$,
+} from \\"@builder.io/qwik\\";
 
 export const BasicRefAttributePassingComponent = component$((props) => {
   const buttonRef = useSignal();
+  useVisibleTask$(() => {
+    console.log(\\"onMount\\");
+  });
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 });
@@ -3925,6 +3904,29 @@ export const STYLES = \`
 "
 `;
 
+exports[`qwik > jsx > Javascript Test > classnameProps 1`] = `
+"
+          /**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+          import { Fragment, Slot, component$, h } from \\"@builder.io/qwik\\";
+
+export const MyBasicComponent = component$((props) => {
+  return (
+    <div class={props.className}>
+      <Slot></Slot>
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+});
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`qwik > jsx > Javascript Test > complexMeta 1`] = `
 "
           /**
@@ -4085,6 +4087,34 @@ export const STYLES = \`
 "
 `;
 
+exports[`qwik > jsx > Javascript Test > eventProps 1`] = `
+"import { $, Fragment, component$, h } from \\"@builder.io/qwik\\";
+
+export const handleClick = function handleClick(props, state) {
+  if (props.onGetVoid) {
+    props.onGetVoid();
+  }
+
+  if (props.onEnter) {
+    console.log(props.onEnter());
+  }
+
+  if (props.onPass) {
+    props.onPass(\\"test\\");
+  }
+};
+export const EventPropsComponent = component$((props) => {
+  const state = {};
+
+  return (
+    <button onClick$={$((event) => handleClick(props, state))}>Test</button>
+  );
+});
+
+export default EventPropsComponent;
+"
+`;
+
 exports[`qwik > jsx > Javascript Test > expressionState 1`] = `
 "import { Fragment, component$, h, useStore } from \\"@builder.io/qwik\\";
 
@@ -4220,6 +4250,31 @@ export default RenderContent;
 "
 `;
 
+exports[`qwik > jsx > Javascript Test > layerName 1`] = `
+"import { Fragment, component$, h, useStylesScoped$ } from \\"@builder.io/qwik\\";
+
+export const MyLayerNameComponent = component$((props) => {
+  useStylesScoped$(STYLES);
+
+  return (
+    <section>
+      <div class=\\"layer-name-MyLayerNameComponent\\">
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  );
+});
+
+export default MyLayerNameComponent;
+
+export const STYLES = \`
+.layer-name-MyLayerNameComponent {
+  padding: 10px;
+}
+\`;
+"
+`;
+
 exports[`qwik > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "import { Fragment, component$, h, useTask$ } from \\"@builder.io/qwik\\";
 
@@ -4345,6 +4400,65 @@ export const STYLES = \`
 }
 .div-NestedStyles.nested-selector:active {
   display: inline-block;
+}
+\`;
+"
+`;
+
+exports[`qwik > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import { Fragment, component$, h, useStylesScoped$ } from \\"@builder.io/qwik\\";
+
+export const MyNormalizedLayerNamesComponent = component$((props) => {
+  useStylesScoped$(STYLES);
+
+  return (
+    <section>
+      <div>Emoji</div>
+      <div>Dashes</div>
+      <div>CamelCase</div>
+      <div>Special chars</div>
+      <div>Special chars with dashes</div>
+      <div class=\\"css-0-MyNormalizedLayerNamesComponent\\">Single Number</div>
+      <div class=\\"css-123-MyNormalizedLayerNamesComponent\\">
+        Multiple Numbers
+      </div>
+      <div class=\\"name-123-MyNormalizedLayerNamesComponent\\">
+        Chars with numbers at end
+      </div>
+      <div class=\\"name-MyNormalizedLayerNamesComponent\\">
+        Chars with numbers at start
+      </div>
+      <div class=\\"name-789-MyNormalizedLayerNamesComponent\\">
+        Numnbers separated by dash
+      </div>
+      <div>Emoji</div>
+      <div data-name=\\"1\\" class=\\"div-MyNormalizedLayerNamesComponent\\">
+        Number
+      </div>
+    </section>
+  );
+});
+
+export default MyNormalizedLayerNamesComponent;
+
+export const STYLES = \`
+.css-0-MyNormalizedLayerNamesComponent {
+  margin: 10px;
+}
+.css-123-MyNormalizedLayerNamesComponent {
+  padding: 10px;
+}
+.name-123-MyNormalizedLayerNamesComponent {
+  border: 1px solid;
+}
+.name-MyNormalizedLayerNamesComponent {
+  color: red;
+}
+.name-789-MyNormalizedLayerNamesComponent {
+  background: blue;
+}
+.div-MyNormalizedLayerNamesComponent {
+  background: blue;
 }
 \`;
 "
@@ -5339,6 +5453,17 @@ export default TypeDependency;
 "
 `;
 
+exports[`qwik > jsx > Javascript Test > typeExternalProps 1`] = `
+"import { Fragment, component$, h } from \\"@builder.io/qwik\\";
+
+export const TypeExternalProps = component$((props) => {
+  return <div>Hello {props.name}! </div>;
+});
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`qwik > jsx > Javascript Test > typeExternalStore 1`] = `
 "import { Fragment, component$, h, useStore } from \\"@builder.io/qwik\\";
 
@@ -5726,7 +5851,7 @@ export const MyBasicComponent = component$((props: any) => {
     <div>
       {myService.method(\\"hello\\") + state.name}
       Hello! I can run in React, Vue, Solid, or Liquid!
-      <input onChange$={$((event) => state.onChange)} />
+      <input onChange$={$((event) => state.onChange())} />
     </div>
   );
 });
@@ -5780,7 +5905,7 @@ exports[`qwik > jsx > Typescript Test > Basic Outputs 1`] = `
 export const MyBasicOutputsComponent = component$((props: any) => {
   const state = useStore<any>({ name: \\"PatrickJS\\" });
   useVisibleTask$(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -5809,7 +5934,7 @@ exports[`qwik > jsx > Typescript Test > Basic Outputs Meta 1`] = `
 export const MyBasicOutputsComponent = component$((props: any) => {
   const state = useStore<any>({ name: \\"PatrickJS\\" });
   useVisibleTask$(() => {
-    props.onMessage(state.name);
+    props.onMessageChange(state.name);
     props.onEvent(props.message);
   });
 
@@ -5863,10 +5988,15 @@ export default MyBooleanAttribute;
 exports[`qwik > jsx > Typescript Test > BasicChildComponent 1`] = `
 "import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
 
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
+
 import MyBasicComponent from \\"./basic.raw\\";
 
-import { Fragment, component$, h, useStore } from \\"@builder.io/qwik\\";
+import { $, Fragment, component$, h, useStore } from \\"@builder.io/qwik\\";
 
+export const log = function log(props, state, message: string) {
+  console.log(message);
+};
 export const MyBasicChildComponent = component$((props: any) => {
   const state = useStore<any>({ dev: \\"PatrickJS\\", name: \\"Steve\\" });
 
@@ -5878,6 +6008,11 @@ export const MyBasicChildComponent = component$((props: any) => {
           hi={state.name}
           bye={state.dev}
         ></MyBasicOnMountUpdateComponent>
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange$={$((event) => (state.name = name))}
+          onEvent$={$((event) => state.log(\\"Test\\"))}
+        ></MyBasicOutputsComponent>
       </div>
     </div>
   );
@@ -7800,10 +7935,19 @@ exports[`qwik > jsx > Typescript Test > basicRefAttributePassing 1`] = `
           {\\"attributePassing\\":{\\"enabled\\":true}}
           */
 
-          import { Fragment, component$, h, useSignal } from \\"@builder.io/qwik\\";
+          import {
+  Fragment,
+  component$,
+  h,
+  useSignal,
+  useVisibleTask$,
+} from \\"@builder.io/qwik\\";
 
 export const BasicRefAttributePassingComponent = component$((props: any) => {
   const buttonRef = useSignal<Element>();
+  useVisibleTask$(() => {
+    console.log(\\"onMount\\");
+  });
 
   return <button ref={buttonRef}>Attribute Passing</button>;
 });
@@ -7973,6 +8117,34 @@ export const STYLES = \`
   padding: 10px;
 }
 \`;
+"
+`;
+
+exports[`qwik > jsx > Typescript Test > classnameProps 1`] = `
+"
+          /**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+          import { Fragment, Slot, component$, h } from \\"@builder.io/qwik\\";
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+export const MyBasicComponent = component$((props: Props) => {
+  return (
+    <div class={props.className}>
+      <Slot></Slot>
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </div>
+  );
+});
+
+export default MyBasicComponent;
 "
 `;
 
@@ -8155,6 +8327,36 @@ export const STYLES = \`
 "
 `;
 
+exports[`qwik > jsx > Typescript Test > eventProps 1`] = `
+"import { EventProps, EventState } from \\"./event-props.type\\";
+
+import { $, Fragment, component$, h } from \\"@builder.io/qwik\\";
+
+export const handleClick = function handleClick(props, state) {
+  if (props.onGetVoid) {
+    props.onGetVoid();
+  }
+
+  if (props.onEnter) {
+    console.log(props.onEnter());
+  }
+
+  if (props.onPass) {
+    props.onPass(\\"test\\");
+  }
+};
+export const EventPropsComponent = component$((props: EventProps) => {
+  const state: any = {};
+
+  return (
+    <button onClick$={$((event) => handleClick(props, state))}>Test</button>
+  );
+});
+
+export default EventPropsComponent;
+"
+`;
+
 exports[`qwik > jsx > Typescript Test > expressionState 1`] = `
 "import { Fragment, component$, h, useStore } from \\"@builder.io/qwik\\";
 
@@ -8306,6 +8508,31 @@ export default RenderContent;
 "
 `;
 
+exports[`qwik > jsx > Typescript Test > layerName 1`] = `
+"import { Fragment, component$, h, useStylesScoped$ } from \\"@builder.io/qwik\\";
+
+export const MyLayerNameComponent = component$((props: any) => {
+  useStylesScoped$(STYLES);
+
+  return (
+    <section>
+      <div class=\\"layer-name-MyLayerNameComponent\\">
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    </section>
+  );
+});
+
+export default MyLayerNameComponent;
+
+export const STYLES = \`
+.layer-name-MyLayerNameComponent {
+  padding: 10px;
+}
+\`;
+"
+`;
+
 exports[`qwik > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "import { Fragment, component$, h, useTask$ } from \\"@builder.io/qwik\\";
 
@@ -8435,6 +8662,70 @@ export const STYLES = \`
 }
 .div-NestedStyles.nested-selector:active {
   display: inline-block;
+}
+\`;
+"
+`;
+
+exports[`qwik > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import { Fragment, component$, h, useStylesScoped$ } from \\"@builder.io/qwik\\";
+
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+export const MyNormalizedLayerNamesComponent = component$(
+  (props: MyNormalizedLayerNamesComponentProps) => {
+    useStylesScoped$(STYLES);
+
+    return (
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"css-0-MyNormalizedLayerNamesComponent\\">Single Number</div>
+        <div class=\\"css-123-MyNormalizedLayerNamesComponent\\">
+          Multiple Numbers
+        </div>
+        <div class=\\"name-123-MyNormalizedLayerNamesComponent\\">
+          Chars with numbers at end
+        </div>
+        <div class=\\"name-MyNormalizedLayerNamesComponent\\">
+          Chars with numbers at start
+        </div>
+        <div class=\\"name-789-MyNormalizedLayerNamesComponent\\">
+          Numnbers separated by dash
+        </div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" class=\\"div-MyNormalizedLayerNamesComponent\\">
+          Number
+        </div>
+      </section>
+    );
+  }
+);
+
+export default MyNormalizedLayerNamesComponent;
+
+export const STYLES = \`
+.css-0-MyNormalizedLayerNamesComponent {
+  margin: 10px;
+}
+.css-123-MyNormalizedLayerNamesComponent {
+  padding: 10px;
+}
+.name-123-MyNormalizedLayerNamesComponent {
+  border: 1px solid;
+}
+.name-MyNormalizedLayerNamesComponent {
+  color: red;
+}
+.name-789-MyNormalizedLayerNamesComponent {
+  background: blue;
+}
+.div-MyNormalizedLayerNamesComponent {
+  background: blue;
 }
 \`;
 "
@@ -9532,6 +9823,19 @@ export default TypeDependency;
 "
 `;
 
+exports[`qwik > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+import { Fragment, component$, h } from \\"@builder.io/qwik\\";
+
+export const TypeExternalProps = component$((props: FooProps) => {
+  return <div>Hello {props.name}! </div>;
+});
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`qwik > jsx > Typescript Test > typeExternalStore 1`] = `
 "import { FooStore } from \\"./foo-store\\";
 
@@ -9736,7 +10040,7 @@ const qrl = require(\\"@builder.io/qwik\\").qrl;
 const useStore = require(\\"@builder.io/qwik\\").useStore;
 const useStylesScopedQrl = require(\\"@builder.io/qwik\\").useStylesScopedQrl;
 
-exports.MyComponentStyles = \`.cjrqfb1{display:flex;flex-direction:column;position:relative;flex-shrink:0;box-sizing:border-box;margin-top:20px;line-height:normal;height:auto;text-align:center}\`;
+exports.MyComponentStyles = \`.cxfmert{all:unset;display:flex;flex-direction:column;position:relative;flex-shrink:0;box-sizing:border-box;margin-top:20px;line-height:normal;height:auto;text-align:center}\`;
 exports.MyComponentOnMount = (p) => {
   const s = useStore(
     () => {
@@ -9761,10 +10065,10 @@ exports.MyComponentOnMount = (p) => {
   useStylesScopedQrl(qrl(\\"./low.js\\", \\"MyComponentStyles\\", []));
 
   return h(
-    \\"div\\",
+    \\"button\\",
     {
       \\"builder-id\\": \\"builder-192569f8d0a943398ec7ab9c327e104f\\",
-      class: \\"cjrqfb1 builder-block\\",
+      class: \\"cxfmert builder-block\\",
       style: {
         backgroundColor: (() => {
           try {
@@ -9775,11 +10079,7 @@ exports.MyComponentOnMount = (p) => {
         })(),
       },
     },
-    h(\\"div\\", {
-      key: \\"builder-192569f8d0a943398ec7ab9c327e104f\\",
-      class: \\"builder-text\\",
-      dangerouslySetInnerHTML: state.title,
-    })
+    state.title
   );
 };
 const __proxyMerge__ = (exports.__proxyMerge__ = function __proxyMerge__(
@@ -9845,7 +10145,7 @@ exports[`qwik > page-with-symbol 1`] = `
   });
 };
 ",
-  "low.js": "import { Symbol1 } from \\"./med.js\\";
+  "low.js": "import { SymbolHeaderSymbol } from \\"./med.js\\";
 
 import {
   Fragment,
@@ -9878,7 +10178,7 @@ export const MyComponentOnMount = (p) => {
   return h(
     Fragment,
     null,
-    h(Symbol1, {
+    h(SymbolHeaderSymbol, {
       class: \\"c713ty2\\",
       symbol: {
         model: \\"page\\",
@@ -10019,11 +10319,7 @@ export const MyComponentOnMount = (p) => {
           builder-id=\\"builder-845ebd803c89485383568d433b6fd517\\"
           class=\\"cjrqfb1\\"
         >
-          <div
-            key=\\"builder-845ebd803c89485383568d433b6fd517\\"
-            dangerouslySetInnerHTML=\\"<p>Show when visible=true</p>\\"
-            class=\\"builder-text\\"
-          ></div>
+          <p>Show when visible=true</p>
         </div>
       ) : null}
       {!state.visible ? (
@@ -10031,11 +10327,7 @@ export const MyComponentOnMount = (p) => {
           builder-id=\\"builder-67baa3b2073942b99017e846759776aa\\"
           class=\\"cjrqfb1\\"
         >
-          <div
-            key=\\"builder-67baa3b2073942b99017e846759776aa\\"
-            dangerouslySetInnerHTML=\\"<p>Show when visible=false</p>\\"
-            class=\\"builder-text\\"
-          ></div>
+          <p>Show when visible=false</p>
         </div>
       ) : null}
       {!visible ? (

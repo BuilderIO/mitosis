@@ -260,6 +260,7 @@ export declare namespace JSX {
     hidden?: boolean;
     id?: string;
     lang?: string;
+    popover?: 'auto' | 'hint' | 'manual' | '';
     spellcheck?: boolean;
     style?: CSS;
     css?: CSS | { [key: string]: CSS | undefined };
@@ -366,12 +367,17 @@ export declare namespace JSX {
     type?: 'submit' | 'reset' | 'button';
     value?: string;
 
+    // Invoker Commands API
+    command?: 'show-modal' | 'close' | 'show-popover' | 'hide-popover' | 'toggle-popover' | string;
+    commandfor?: string;
+
     // camelcase
     formAction?: string;
     formEnctype?: HTMLFormEncType;
     formMethod?: HTMLFormMethod;
     formNoValidate?: boolean;
     formTarget?: string;
+    commandFor?: string;
   }
 
   interface CanvasHTMLAttributes<T> extends HTMLAttributes<T> {
@@ -393,11 +399,16 @@ export declare namespace JSX {
   }
 
   interface DetailsHtmlAttributes<T> extends HTMLAttributes<T> {
+    /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLDetailsElement/name) */
+    name?: string;
+    /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLDetailsElement/open) */
     open?: boolean;
   }
 
   interface DialogHtmlAttributes<T> extends HTMLAttributes<T> {
     open?: boolean;
+    /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/closedby) */
+    closedby?: 'any' | 'closerequest' | 'none';
   }
 
   interface EmbedHTMLAttributes<T> extends HTMLAttributes<T> {
@@ -500,6 +511,8 @@ export declare namespace JSX {
     // camelcase
     crossOrigin?: HTMLCrossorigin;
     formAction?: string;
+    autoComplete?: string;
+    autoFocus?: boolean;
     formEnctype?: HTMLFormEncType;
     formMethod?: HTMLFormMethod;
     formNoValidate?: boolean;

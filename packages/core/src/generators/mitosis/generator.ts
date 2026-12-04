@@ -22,7 +22,8 @@ import { MitosisComponent } from '@/types/mitosis-component';
 import { MitosisNode, checkIsForNode, checkIsShowNode } from '@/types/mitosis-node';
 import { TranspilerGenerator } from '@/types/transpiler';
 import json5 from 'json5';
-import { format } from 'prettier/standalone';
+import traverse from 'neotraverse/legacy';
+import { check, format } from 'prettier/standalone';
 
 import { blockToReact, componentToReact } from '../react';
 
@@ -31,6 +32,14 @@ export const DEFAULT_FORMAT: ToMitosisOptions['format'] = 'legacy';
 // Special isValidAttributeName for Mitosis so we can allow for $ in names
 const isValidAttributeName = (str: string) => {
   return Boolean(str && /^[$a-z0-9\-_:]+$/i.test(str));
+};
+
+const isInvalidJsxAttributeName = (str: string) => {
+  let attr = str.trim();
+  if (attr.startsWith(':') || str.startsWith('@')) {
+    return true;
+  }
+  return false;
 };
 
 export const blockToMitosis = (
@@ -109,10 +118,46 @@ export const blockToMitosis = (
   }
 
   if (json.properties._text) {
+    let text = json.properties._text
+      // Convert HTML <br> to JSX-valid <br />
+      .replace(/<br\s*>/g, '<br />');
+
+    let isInvalidJsx = text.includes('{') || text.includes('}');
+
+    if (text.includes('<') || text.includes('>')) {
+      // test if this can parse as jsx
+      try {
+        /**
+         * We intentionally use the typescript parser here because texts like ">" will crash
+         * in the typescript parser but will not crash in the babel parser. The Prettier
+         * formatting that is run after JSX is generated also uses the typescript parser,
+         * so we want to make sure that doesn't crash.
+         */
+        check(`let _ = <>${text}</>;`, {
+          parser: 'typescript',
+          plugins: [
+            require('prettier/parser-typescript'), // To support running in browsers
+          ],
+        });
+        isInvalidJsx = false;
+      } catch (e) {
+        isInvalidJsx = true;
+      }
+    }
+
+    if (isInvalidJsx) {
+      text = text
+        .replace(/>/g, '&gt;')
+        .replace(/</g, '&lt;')
+        .replace(/{/g, '&#123;')
+        .replace(/}/g, '&#125;')
+        .replace(/&/g, '&amp;');
+    }
+
     if (insideJsx) {
-      return `${json.properties._text}`;
+      return `${text}`;
     } else {
-      return `<>${json.properties._text}</>`;
+      return `<>${text}</>`;
     }
   }
 
@@ -129,6 +174,10 @@ export const blockToMitosis = (
   str += `<${json.name} `;
 
   for (const key in json.properties) {
+    if (isInvalidJsxAttributeName(key)) {
+      console.warn('Skipping invalid attribute name:', key);
+      continue;
+    }
     const value = (json.properties[key] || '').replace(/"/g, '&quot;').replace(/\n/g, '\\n');
 
     if (!isValidAttributeName(key)) {
@@ -138,6 +187,10 @@ export const blockToMitosis = (
     }
   }
   for (const key in json.bindings) {
+    if (isInvalidJsxAttributeName(key)) {
+      console.warn('Skipping invalid attribute name:', key);
+      continue;
+    }
     const value = json.bindings[key]?.code as string;
 
     if (!value || json.slots?.[key]) {
@@ -162,7 +215,14 @@ export const blockToMitosis = (
   for (const key in json.slots) {
     const value = json.slots[key];
     str += ` ${key}={`;
-    if (value.length > 1) {
+
+    /**
+     * Pass the empty array as foo={[]} could be treated differently than not
+     * passing the prop at all.
+     */
+    if (value.length === 0) {
+      str += '[]';
+    } else if (value.length > 1) {
       str += '<>';
     }
     str += json.slots[key]
@@ -172,6 +232,17 @@ export const blockToMitosis = (
       str += '</>';
     }
     str += `}`;
+  }
+
+  for (const key in json.blocksSlots) {
+    const value = json.blocksSlots[key];
+    traverse(value).forEach(function (v) {
+      if (isMitosisNode(v)) {
+        this.update(blockToMitosis(v, toMitosisOptions, component, insideJsx));
+      }
+    });
+
+    str += `${key}={${generateBlockSlotsCode(value)}}`;
   }
 
   if (SELF_CLOSING_HTML_TAGS.has(json.name)) {
@@ -194,6 +265,29 @@ export const blockToMitosis = (
   }`;
 
   return str;
+};
+
+const generateBlockSlotsCode = (blockSlot: any) => {
+  let code = '';
+  // generate array props (foo=[...])
+  if (Array.isArray(blockSlot)) {
+    code += `[${blockSlot.map(generateBlockSlotsCode).join(',')}]`;
+    // generate object props (foo={{ ... }})
+  } else if (typeof blockSlot === 'object' && blockSlot !== null) {
+    code += '{';
+
+    for (const key in blockSlot) {
+      if (blockSlot.hasOwnProperty(key)) {
+        code += `${key}: ${generateBlockSlotsCode(blockSlot[key])},`;
+      }
+    }
+
+    code += '}';
+  } else {
+    code += blockSlot;
+  }
+
+  return code;
 };
 
 const getRefsString = (json: MitosisComponent, refs = Array.from(getRefs(json))) => {

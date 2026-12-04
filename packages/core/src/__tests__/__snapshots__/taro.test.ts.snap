@@ -138,7 +138,7 @@ function MyBasicComponent(props) {
       <View>
         {myService.method(\\"hello\\") + name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <Input onChange={(event) => onChange} />
+        <Input onChange={(event) => onChange()} />
       </View>
     </Injector.Provider>
   );
@@ -186,7 +186,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -212,7 +212,7 @@ function MyBasicOutputsComponent(props) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -265,6 +265,7 @@ exports[`Taro > jsx > Javascript Test > BasicChildComponent 1`] = `
 import * as React from \\"react\\";
 import { useState } from \\"react\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 import { View } from \\"@tarojs/components\\";
 
@@ -273,11 +274,20 @@ function MyBasicChildComponent(props) {
 
   const [dev, setDev] = useState(() => \\"PatrickJS\\");
 
+  function log(message) {
+    console.log(message);
+  }
+
   return (
     <View>
       <MyBasicComponent id={dev} />
       <View>
         <MyBasicOnMountUpdateComponent hi={name} bye={dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => setName(name)}
+          onEvent={(event) => log(\\"Test\\")}
+        />
       </View>
     </View>
   );
@@ -571,6 +581,12 @@ import { useState } from \\"react\\";
 import { View, Text } from \\"@tarojs/components\\";
 
 function ContentSlotJsxCode(props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const [name, setName] = useState(() => \\"king\\");
 
   const [showContent, setShowContent] = useState(() => false);
@@ -606,12 +622,6 @@ function ContentSlotJsxCode(props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -1871,11 +1881,15 @@ exports[`Taro > jsx > Javascript Test > basicRefAttributePassing 1`] = `
 
 \\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 import { Button, View, Text } from \\"@tarojs/components\\";
 
 function BasicRefAttributePassingComponent(props) {
   const buttonRef = useRef(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <Button ref={buttonRef}>Attribute Passing</Button>;
 }
@@ -2034,6 +2048,29 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`Taro > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import * as React from \\"react\\";
+import { View, Text } from \\"@tarojs/components\\";
+
+function MyBasicComponent(props) {
+  return (
+    <View>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </View>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`Taro > jsx > Javascript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -2155,6 +2192,15 @@ exports[`Taro > jsx > Javascript Test > defaultProps 1`] = `
 import { View, Text, Button } from \\"@tarojs/components\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <View>
       {props.link ? (
@@ -2179,15 +2225,6 @@ function Button(props) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -2197,6 +2234,13 @@ exports[`Taro > jsx > Javascript Test > defaultPropsOutsideComponent 1`] = `
 import { View, Text, Button } from \\"@tarojs/components\\";
 
 function Button(props) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <View>
       {props.link ? (
@@ -2220,13 +2264,6 @@ function Button(props) {
     </View>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -2277,6 +2314,32 @@ function EventInputAndChange(props) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`Taro > jsx > Javascript Test > eventProps 1`] = `
+"import * as React from \\"react\\";
+import { Button, View, Text } from \\"@tarojs/components\\";
+
+function EventPropsComponent(props) {
+  function handleClick() {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return <Button onClick={(event) => handleClick()}>Test</Button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -2406,6 +2469,31 @@ function RenderContent(props) {
 }
 
 export default RenderContent;
+"
+`;
+
+exports[`Taro > jsx > Javascript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+import { View, Text } from \\"@tarojs/components\\";
+
+function MyLayerNameComponent(props) {
+  return (
+    <>
+      <View>
+        <View className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </View>
+      </View>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
 "
 `;
 
@@ -2551,6 +2639,57 @@ function NestedStyles(props) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Taro > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+import { View, Text } from \\"@tarojs/components\\";
+
+function MyNormalizedLayerNamesComponent(props) {
+  return (
+    <>
+      <View>
+        <View>Emoji</View>
+        <View>Dashes</View>
+        <View>CamelCase</View>
+        <View>Special chars</View>
+        <View>Special chars with dashes</View>
+        <View className=\\"css-0\\">Single Number</View>
+        <View className=\\"css-123\\">Multiple Numbers</View>
+        <View className=\\"name-123\\">Chars with numbers at end</View>
+        <View className=\\"name\\">Chars with numbers at start</View>
+        <View className=\\"name-789\\">Numnbers separated by dash</View>
+        <View>Emoji</View>
+        <View data-name=\\"1\\" className=\\"view\\">
+          Number
+        </View>
+      </View>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .view {
+          background: blue;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -3141,7 +3280,6 @@ function RenderContent(props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -3613,6 +3751,18 @@ export default TypeDependency;
 "
 `;
 
+exports[`Taro > jsx > Javascript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+import { View, Text } from \\"@tarojs/components\\";
+
+function TypeExternalProps(props) {
+  return <View>Hello {props.name}! </View>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`Taro > jsx > Javascript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -3954,7 +4104,7 @@ function MyBasicComponent(props: any) {
       <View>
         {myService.method(\\"hello\\") + name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <Input onChange={(event) => onChange} />
+        <Input onChange={(event) => onChange()} />
       </View>
     </Injector.Provider>
   );
@@ -4008,7 +4158,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -4034,7 +4184,7 @@ function MyBasicOutputsComponent(props: any) {
   const [name, setName] = useState(() => \\"PatrickJS\\");
 
   useEffect(() => {
-    props.onMessage(name);
+    props.onMessageChange(name);
     props.onEvent(props.message);
   }, []);
 
@@ -4092,6 +4242,7 @@ exports[`Taro > jsx > Typescript Test > BasicChildComponent 1`] = `
 import * as React from \\"react\\";
 import { useState } from \\"react\\";
 import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 import { View } from \\"@tarojs/components\\";
 
@@ -4100,11 +4251,20 @@ function MyBasicChildComponent(props: any) {
 
   const [dev, setDev] = useState(() => \\"PatrickJS\\");
 
+  function log(message: string) {
+    console.log(message);
+  }
+
   return (
     <View>
       <MyBasicComponent id={dev} />
       <View>
         <MyBasicOnMountUpdateComponent hi={name} bye={dev} />
+        <MyBasicOutputsComponent
+          message=\\"Test\\"
+          onMessageChange={(name) => setName(name)}
+          onEvent={(event) => log(\\"Test\\")}
+        />
       </View>
     </View>
   );
@@ -4448,6 +4608,12 @@ import type { JSX } from \\"../../../../jsx-runtime\\";
 import { View, Text } from \\"@tarojs/components\\";
 
 function ContentSlotJsxCode(props: Props) {
+  props = {
+    content: \\"\\",
+    slotReference: undefined,
+    slotContent: undefined,
+    ...props,
+  };
   const [name, setName] = useState(() => \\"king\\");
 
   const [showContent, setShowContent] = useState(() => false);
@@ -4483,12 +4649,6 @@ function ContentSlotJsxCode(props: Props) {
     </>
   );
 }
-
-ContentSlotJsxCode.defaultProps = {
-  content: \\"\\",
-  slotReference: undefined,
-  slotContent: undefined,
-};
 
 export default ContentSlotJsxCode;
 "
@@ -5966,11 +6126,15 @@ exports[`Taro > jsx > Typescript Test > basicRefAttributePassing 1`] = `
 
 \\"use client\\";
 import * as React from \\"react\\";
-import { useRef } from \\"react\\";
+import { useRef, useEffect } from \\"react\\";
 import { Button, View, Text } from \\"@tarojs/components\\";
 
 function BasicRefAttributePassingComponent(props: any) {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    console.log(\\"onMount\\");
+  }, []);
 
   return <Button ref={buttonRef}>Attribute Passing</Button>;
 }
@@ -6135,6 +6299,35 @@ export default MyBasicComponent;
 "
 `;
 
+exports[`Taro > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import * as React from \\"react\\";
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+import { View, Text } from \\"@tarojs/components\\";
+
+function MyBasicComponent(props: Props) {
+  return (
+    <View>
+      {props.children}
+      {props.type}
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    </View>
+  );
+}
+
+export default MyBasicComponent;
+"
+`;
+
 exports[`Taro > jsx > Typescript Test > complexMeta 1`] = `
 "/**
           useMetadata:
@@ -6277,6 +6470,15 @@ export interface ButtonProps {
 import { View, Text, Button } from \\"@tarojs/components\\";
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {
+      console.log(\\"hi\\");
+    },
+    ...props,
+  };
   return (
     <View>
       {props.link ? (
@@ -6301,15 +6503,6 @@ function Button(props: ButtonProps) {
   );
 }
 
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {
-    console.log(\\"hi\\");
-  },
-};
-
 export default Button;
 "
 `;
@@ -6328,6 +6521,13 @@ export interface ButtonProps {
 import { View, Text, Button } from \\"@tarojs/components\\";
 
 function Button(props: ButtonProps) {
+  props = {
+    text: \\"default text\\",
+    link: \\"https://builder.io/\\",
+    openLinkInNewTab: false,
+    onClick: () => {},
+    ...props,
+  };
   return (
     <View>
       {props.link ? (
@@ -6351,13 +6551,6 @@ function Button(props: ButtonProps) {
     </View>
   );
 }
-
-Button.defaultProps = {
-  text: \\"default text\\",
-  link: \\"https://builder.io/\\",
-  openLinkInNewTab: false,
-  onClick: () => {},
-};
 
 export default Button;
 "
@@ -6412,6 +6605,33 @@ function EventInputAndChange(props: any) {
 }
 
 export default EventInputAndChange;
+"
+`;
+
+exports[`Taro > jsx > Typescript Test > eventProps 1`] = `
+"import * as React from \\"react\\";
+import { EventProps, EventState } from \\"./event-props.type\\";
+import { Button, View, Text } from \\"@tarojs/components\\";
+
+function EventPropsComponent(props: EventProps) {
+  function handleClick(): ReturnType<EventState[\\"handleClick\\"]> {
+    if (props.onGetVoid) {
+      props.onGetVoid();
+    }
+
+    if (props.onEnter) {
+      console.log(props.onEnter());
+    }
+
+    if (props.onPass) {
+      props.onPass(\\"test\\");
+    }
+  }
+
+  return <Button onClick={(event) => handleClick()}>Test</Button>;
+}
+
+export default EventPropsComponent;
 "
 `;
 
@@ -6558,6 +6778,31 @@ function RenderContent(props: RenderContentProps) {
 }
 
 export default RenderContent;
+"
+`;
+
+exports[`Taro > jsx > Typescript Test > layerName 1`] = `
+"import * as React from \\"react\\";
+import { View, Text } from \\"@tarojs/components\\";
+
+function MyLayerNameComponent(props: any) {
+  return (
+    <>
+      <View>
+        <View className=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </View>
+      </View>
+      <style jsx>{\`
+        .layer-name {
+          padding: 10px;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyLayerNameComponent;
 "
 `;
 
@@ -6709,6 +6954,64 @@ function NestedStyles(props: any) {
 }
 
 export default NestedStyles;
+"
+`;
+
+exports[`Taro > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import * as React from \\"react\\";
+
+export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+import { View, Text } from \\"@tarojs/components\\";
+
+function MyNormalizedLayerNamesComponent(
+  props: MyNormalizedLayerNamesComponentProps
+) {
+  return (
+    <>
+      <View>
+        <View>Emoji</View>
+        <View>Dashes</View>
+        <View>CamelCase</View>
+        <View>Special chars</View>
+        <View>Special chars with dashes</View>
+        <View className=\\"css-0\\">Single Number</View>
+        <View className=\\"css-123\\">Multiple Numbers</View>
+        <View className=\\"name-123\\">Chars with numbers at end</View>
+        <View className=\\"name\\">Chars with numbers at start</View>
+        <View className=\\"name-789\\">Numnbers separated by dash</View>
+        <View>Emoji</View>
+        <View data-name=\\"1\\" className=\\"view\\">
+          Number
+        </View>
+      </View>
+      <style jsx>{\`
+        .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .view {
+          background: blue;
+        }
+      \`}</style>
+    </>
+  );
+}
+
+export default MyNormalizedLayerNamesComponent;
 "
 `;
 
@@ -7369,7 +7672,6 @@ function RenderContent(props: Props) {
   useEffect(() => {
     sendComponentsToVisualEditor(props.customComponents);
   }, []);
-
   useEffect(() => {
     dispatchNewContentToVisualEditor(props.content);
   }, [props.content]);
@@ -7892,6 +8194,19 @@ export default TypeDependency;
 "
 `;
 
+exports[`Taro > jsx > Typescript Test > typeExternalProps 1`] = `
+"import * as React from \\"react\\";
+import { FooProps } from \\"./foo-props\\";
+import { View, Text } from \\"@tarojs/components\\";
+
+function TypeExternalProps(props: FooProps) {
+  return <View>Hello {props.name}! </View>;
+}
+
+export default TypeExternalProps;
+"
+`;
+
 exports[`Taro > jsx > Typescript Test > typeExternalStore 1`] = `
 "\\"use client\\";
 import * as React from \\"react\\";
@@ -8190,21 +8505,19 @@ function MyComponent(props) {
   return <Input />;
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`Taro > svelte > Javascript Test > context 1`] = `
-"'>' expected. (37:13)
-  35 | return (
-  36 |
-> 37 | <'activeTab'.Provider  value={activeTab}><View>{activeTab}</View></'activeTab'.Provider>
+"'>' expected. (35:13)
+  33 |
+  34 |
+> 35 | <'activeTab'.Provider  value={activeTab}><View>{activeTab}</View></'activeTab'.Provider>
      |             ^
-  38 |
-  39 |
-  40 |"
+  36 |
+  37 |
+  38 | );"
 `;
 
 exports[`Taro > svelte > Javascript Test > each 1`] = `
@@ -8330,11 +8643,9 @@ function MyComponent(props) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");
@@ -8600,21 +8911,19 @@ function MyComponent(props: any) {
   return <Input />;
 }
 
-MyComponent.defaultProps = {};
-
 export default MyComponent;
 "
 `;
 
 exports[`Taro > svelte > Typescript Test > context 1`] = `
-"'>' expected. (37:13)
-  35 | return (
-  36 |
-> 37 | <'activeTab'.Provider  value={activeTab}><View>{activeTab}</View></'activeTab'.Provider>
+"'>' expected. (35:13)
+  33 |
+  34 |
+> 35 | <'activeTab'.Provider  value={activeTab}><View>{activeTab}</View></'activeTab'.Provider>
      |             ^
-  38 |
-  39 |
-  40 |"
+  36 |
+  37 |
+  38 | );"
 `;
 
 exports[`Taro > svelte > Typescript Test > each 1`] = `
@@ -8740,11 +9049,9 @@ function MyComponent(props: any) {
   useEffect(() => {
     console.log(\\"onMount\\");
   }, []);
-
   useEffect(() => {
     console.log(\\"onAfterUpdate\\");
   });
-
   useEffect(() => {
     return () => {
       console.log(\\"onDestroy\\");

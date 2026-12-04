@@ -1494,7 +1494,7 @@ class MyBasicComponent extends HTMLElement {
 
     // Event handler for 'change' event on input-my-basic-component-1
     this.onInputMyBasicComponent1Change = (event) => {
-      this.state.onChange;
+      this.state.onChange();
     };
 
     if (undefined) {
@@ -1804,7 +1804,7 @@ class MyBasicOutputsComponent extends HTMLElement {
       this.props = {};
     }
 
-    this.componentProps = [\\"onMessage\\", \\"onEvent\\", \\"message\\"];
+    this.componentProps = [\\"onMessageChange\\", \\"onEvent\\", \\"message\\"];
 
     // used to keep track of all nodes created by show/for
     this.nodesToDestroy = [];
@@ -1848,7 +1848,7 @@ class MyBasicOutputsComponent extends HTMLElement {
 
   onMount() {
     // onMount
-    this.props.onMessage(this.state.name);
+    this.props.onMessageChange(this.state.name);
     this.props.onEvent(this.props.message);
   }
 
@@ -1916,7 +1916,7 @@ class MyBasicOutputsComponent extends HTMLElement {
       this.props = {};
     }
 
-    this.componentProps = [\\"onMessage\\", \\"onEvent\\", \\"message\\"];
+    this.componentProps = [\\"onMessageChange\\", \\"onEvent\\", \\"message\\"];
 
     // used to keep track of all nodes created by show/for
     this.nodesToDestroy = [];
@@ -1960,7 +1960,7 @@ class MyBasicOutputsComponent extends HTMLElement {
 
   onMount() {
     // onMount
-    this.props.onMessage(this.state.name);
+    this.props.onMessageChange(this.state.name);
     this.props.onEvent(this.props.message);
   }
 
@@ -2357,6 +2357,7 @@ customElements.define(\\"my-boolean-attribute\\", MyBooleanAttribute);
 
 exports[`webcomponent > jsx > Javascript Test > BasicChildComponent 1`] = `
 "import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 /**
@@ -2374,7 +2375,13 @@ class MyBasicChildComponent extends HTMLElement {
     super();
     const self = this;
 
-    this.state = { name: \\"Steve\\", dev: \\"PatrickJS\\" };
+    this.state = {
+      name: \\"Steve\\",
+      dev: \\"PatrickJS\\",
+      log: function log(message) {
+        console.log(message);
+      },
+    };
     if (!this.props) {
       this.props = {};
     }
@@ -2383,6 +2390,19 @@ class MyBasicChildComponent extends HTMLElement {
     this.nodesToDestroy = [];
     // batch updates
     this.pendingUpdate = false;
+
+    // Event handler for 'messagechange' event on my-basic-outputs-component-my-basic-child-component
+    this.onMyBasicOutputsComponentMyBasicChildComponentMessagechange = (
+      name
+    ) => {
+      this.state.name = name;
+      this.update();
+    };
+
+    // Event handler for 'event' event on my-basic-outputs-component-my-basic-child-component
+    this.onMyBasicOutputsComponentMyBasicChildComponentEvent = (event) => {
+      this.state.log(\\"Test\\");
+    };
 
     if (undefined) {
       this.attachShadow({ mode: \\"open\\" });
@@ -2405,6 +2425,10 @@ class MyBasicChildComponent extends HTMLElement {
           <my-basic-on-mount-update-component
             data-el=\\"my-basic-on-mount-update-component-my-basic-child-component\\"
           ></my-basic-on-mount-update-component>
+          <my-basic-outputs-component
+            message=\\"Test\\"
+            data-el=\\"my-basic-outputs-component-my-basic-child-component\\"
+          ></my-basic-outputs-component>
         </div>
       </div>\`;
     this.pendingUpdate = true;
@@ -2476,6 +2500,29 @@ class MyBasicChildComponent extends HTMLElement {
           el.props = {};
           el.props.bye = this.state.dev;
         }
+      });
+
+    this._root
+      .querySelectorAll(
+        \\"[data-el='my-basic-outputs-component-my-basic-child-component']\\"
+      )
+      .forEach((el) => {
+        el.removeEventListener(
+          \\"messagechange\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentMessagechange
+        );
+        el.addEventListener(
+          \\"messagechange\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentMessagechange
+        );
+        el.removeEventListener(
+          \\"event\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentEvent
+        );
+        el.addEventListener(
+          \\"event\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentEvent
+        );
       });
   }
 
@@ -8654,7 +8701,10 @@ class BasicRefAttributePassingComponent extends HTMLElement {
     this.update();
   }
 
-  onMount() {}
+  onMount() {
+    // onMount
+    console.log(\\"onMount\\");
+  }
 
   onUpdate() {}
 
@@ -9281,6 +9331,131 @@ class MyBasicComponent extends HTMLElement {
       .forEach((el) => {
         el.className = this.state.classState + \\" div-my-basic-component\\";
         Object.assign(el.style, this.state.styleState);
+      });
+  }
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"my-basic-component\\", MyBasicComponent);
+"
+`;
+
+exports[`webcomponent > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+/**
+ * Usage:
+ *
+ *  <my-basic-component></my-basic-component>
+ *
+ */
+class MyBasicComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    this.componentProps = [\\"className\\", \\"children\\", \\"type\\"];
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this.getAttributeNames().forEach((attr) => {
+      const jsVar = attr.replace(/-/g, \\"\\");
+      const regexp = new RegExp(jsVar, \\"i\\");
+      this.componentProps.forEach((prop) => {
+        if (regexp.test(prop)) {
+          const attrValue = this.getAttribute(attr);
+          if (this.props[prop] !== attrValue) {
+            this.props[prop] = attrValue;
+          }
+        }
+      });
+    });
+
+    this._root.innerHTML = \`
+      <div data-el=\\"div-my-basic-component-1\\">
+        <slot></slot>
+        <template data-el=\\"div-my-basic-component-3\\"><!-- props.type --></template>
+      
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {
+    this._root
+      .querySelectorAll(\\"[data-el='div-my-basic-component-1']\\")
+      .forEach((el) => {
+        el.className = this.props.className;
+      });
+
+    this._root
+      .querySelectorAll(\\"[data-el='div-my-basic-component-3']\\")
+      .forEach((el) => {
+        this.renderTextNode(el, this.props.type);
       });
   }
 
@@ -10405,6 +10580,135 @@ customElements.define(\\"event-input-and-change\\", EventInputAndChange);
 "
 `;
 
+exports[`webcomponent > jsx > Javascript Test > eventProps 1`] = `
+"/**
+ * Usage:
+ *
+ *  <event-props-component></event-props-component>
+ *
+ */
+class EventPropsComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {
+      handleClick() {
+        if (self.props.onGetVoid) {
+          self.props.onGetVoid();
+        }
+
+        if (self.props.onEnter) {
+          console.log(self.props.onEnter());
+        }
+
+        if (self.props.onPass) {
+          self.props.onPass(\\"test\\");
+        }
+      },
+    };
+    if (!this.props) {
+      this.props = {};
+    }
+
+    this.componentProps = [\\"onGetVoid\\", \\"onEnter\\", \\"onPass\\"];
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    // Event handler for 'click' event on button-event-props-component-1
+    this.onButtonEventPropsComponent1Click = (event) => {
+      this.state.handleClick();
+    };
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this.getAttributeNames().forEach((attr) => {
+      const jsVar = attr.replace(/-/g, \\"\\");
+      const regexp = new RegExp(jsVar, \\"i\\");
+      this.componentProps.forEach((prop) => {
+        if (regexp.test(prop)) {
+          const attrValue = this.getAttribute(attr);
+          if (this.props[prop] !== attrValue) {
+            this.props[prop] = attrValue;
+          }
+        }
+      });
+    });
+
+    this._root.innerHTML = \`
+      <button data-el=\\"button-event-props-component-1\\">Test</button>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {
+    this._root
+      .querySelectorAll(\\"[data-el='button-event-props-component-1']\\")
+      .forEach((el) => {
+        el.removeEventListener(\\"click\\", this.onButtonEventPropsComponent1Click);
+        el.addEventListener(\\"click\\", this.onButtonEventPropsComponent1Click);
+      });
+  }
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"event-props-component\\", EventPropsComponent);
+"
+`;
+
 exports[`webcomponent > jsx > Javascript Test > expressionState 1`] = `
 "/**
  * Usage:
@@ -11004,6 +11308,103 @@ class RenderContent extends HTMLElement {
 }
 
 customElements.define(\\"render-content\\", RenderContent);
+"
+`;
+
+exports[`webcomponent > jsx > Javascript Test > layerName 1`] = `
+"/**
+ * Usage:
+ *
+ *  <my-layer-name-component></my-layer-name-component>
+ *
+ */
+class MyLayerNameComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this._root.innerHTML = \`
+      <section>
+        <div class=\\"layer-name-my-layer-name-component\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style>
+        .layer-name-my-layer-name-component {
+          padding: 10px;
+        }
+      </style>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {}
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"my-layer-name-component\\", MyLayerNameComponent);
 "
 `;
 
@@ -11613,6 +12014,140 @@ class NestedStyles extends HTMLElement {
 }
 
 customElements.define(\\"nested-styles\\", NestedStyles);
+"
+`;
+
+exports[`webcomponent > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"/**
+ * Usage:
+ *
+ *  <my-normalized-layer-names-component></my-normalized-layer-names-component>
+ *
+ */
+class MyNormalizedLayerNamesComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this._root.innerHTML = \`
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"css-0-my-normalized-layer-names-component\\">Single Number</div>
+        <div class=\\"css-123-my-normalized-layer-names-component\\">
+          Multiple Numbers
+        </div>
+        <div class=\\"name-123-my-normalized-layer-names-component\\">
+          Chars with numbers at end
+        </div>
+        <div class=\\"name-my-normalized-layer-names-component\\">
+          Chars with numbers at start
+        </div>
+        <div class=\\"name-789-my-normalized-layer-names-component\\">
+          Numnbers separated by dash
+        </div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" class=\\"div-my-normalized-layer-names-component\\">
+          Number
+        </div>
+      </section>
+      <style>
+        .css-0-my-normalized-layer-names-component {
+          margin: 10px;
+        }
+        .css-123-my-normalized-layer-names-component {
+          padding: 10px;
+        }
+        .name-123-my-normalized-layer-names-component {
+          border: 1px solid;
+        }
+        .name-my-normalized-layer-names-component {
+          color: red;
+        }
+        .name-789-my-normalized-layer-names-component {
+          background: blue;
+        }
+        .div-my-normalized-layer-names-component {
+          background: blue;
+        }
+      </style>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {}
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(
+  \\"my-normalized-layer-names-component\\",
+  MyNormalizedLayerNamesComponent
+);
 "
 `;
 
@@ -16663,6 +17198,119 @@ customElements.define(\\"type-dependency\\", TypeDependency);
 "
 `;
 
+exports[`webcomponent > jsx > Javascript Test > typeExternalProps 1`] = `
+"/**
+ * Usage:
+ *
+ *  <type-external-props></type-external-props>
+ *
+ */
+class TypeExternalProps extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    this.componentProps = [\\"name\\"];
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this.getAttributeNames().forEach((attr) => {
+      const jsVar = attr.replace(/-/g, \\"\\");
+      const regexp = new RegExp(jsVar, \\"i\\");
+      this.componentProps.forEach((prop) => {
+        if (regexp.test(prop)) {
+          const attrValue = this.getAttribute(attr);
+          if (this.props[prop] !== attrValue) {
+            this.props[prop] = attrValue;
+          }
+        }
+      });
+    });
+
+    this._root.innerHTML = \`
+      <div>
+        Hello
+        <template data-el=\\"div-type-external-props-1\\"><!-- props.name --></template>
+        !
+      </div>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {
+    this._root
+      .querySelectorAll(\\"[data-el='div-type-external-props-1']\\")
+      .forEach((el) => {
+        this.renderTextNode(el, this.props.name);
+      });
+  }
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"type-external-props\\", TypeExternalProps);
+"
+`;
+
 exports[`webcomponent > jsx > Javascript Test > typeExternalStore 1`] = `
 "/**
  * Usage:
@@ -18589,7 +19237,7 @@ class MyBasicComponent extends HTMLElement {
 
     // Event handler for 'change' event on input-my-basic-component-1
     this.onInputMyBasicComponent1Change = (event) => {
-      this.state.onChange;
+      this.state.onChange();
     };
 
     if (undefined) {
@@ -18904,7 +19552,7 @@ class MyBasicOutputsComponent extends HTMLElement {
       this.props = {};
     }
 
-    this.componentProps = [\\"onMessage\\", \\"onEvent\\", \\"message\\"];
+    this.componentProps = [\\"onMessageChange\\", \\"onEvent\\", \\"message\\"];
 
     // used to keep track of all nodes created by show/for
     this.nodesToDestroy = [];
@@ -18948,7 +19596,7 @@ class MyBasicOutputsComponent extends HTMLElement {
 
   onMount() {
     // onMount
-    this.props.onMessage(this.state.name);
+    this.props.onMessageChange(this.state.name);
     this.props.onEvent(this.props.message);
   }
 
@@ -19016,7 +19664,7 @@ class MyBasicOutputsComponent extends HTMLElement {
       this.props = {};
     }
 
-    this.componentProps = [\\"onMessage\\", \\"onEvent\\", \\"message\\"];
+    this.componentProps = [\\"onMessageChange\\", \\"onEvent\\", \\"message\\"];
 
     // used to keep track of all nodes created by show/for
     this.nodesToDestroy = [];
@@ -19060,7 +19708,7 @@ class MyBasicOutputsComponent extends HTMLElement {
 
   onMount() {
     // onMount
-    this.props.onMessage(this.state.name);
+    this.props.onMessageChange(this.state.name);
     this.props.onEvent(this.props.message);
   }
 
@@ -19462,6 +20110,7 @@ customElements.define(\\"my-boolean-attribute\\", MyBooleanAttribute);
 
 exports[`webcomponent > jsx > Typescript Test > BasicChildComponent 1`] = `
 "import MyBasicOnMountUpdateComponent from \\"./basic-onMount-update.raw\\";
+import MyBasicOutputsComponent from \\"./basic-outputs.raw\\";
 import MyBasicComponent from \\"./basic.raw\\";
 
 /**
@@ -19479,7 +20128,13 @@ class MyBasicChildComponent extends HTMLElement {
     super();
     const self = this;
 
-    this.state = { name: \\"Steve\\", dev: \\"PatrickJS\\" };
+    this.state = {
+      name: \\"Steve\\",
+      dev: \\"PatrickJS\\",
+      log: function log(message: string) {
+        console.log(message);
+      },
+    };
     if (!this.props) {
       this.props = {};
     }
@@ -19488,6 +20143,19 @@ class MyBasicChildComponent extends HTMLElement {
     this.nodesToDestroy = [];
     // batch updates
     this.pendingUpdate = false;
+
+    // Event handler for 'messagechange' event on my-basic-outputs-component-my-basic-child-component
+    this.onMyBasicOutputsComponentMyBasicChildComponentMessagechange = (
+      name
+    ) => {
+      this.state.name = name;
+      this.update();
+    };
+
+    // Event handler for 'event' event on my-basic-outputs-component-my-basic-child-component
+    this.onMyBasicOutputsComponentMyBasicChildComponentEvent = (event) => {
+      this.state.log(\\"Test\\");
+    };
 
     if (undefined) {
       this.attachShadow({ mode: \\"open\\" });
@@ -19510,6 +20178,10 @@ class MyBasicChildComponent extends HTMLElement {
           <my-basic-on-mount-update-component
             data-el=\\"my-basic-on-mount-update-component-my-basic-child-component\\"
           ></my-basic-on-mount-update-component>
+          <my-basic-outputs-component
+            message=\\"Test\\"
+            data-el=\\"my-basic-outputs-component-my-basic-child-component\\"
+          ></my-basic-outputs-component>
         </div>
       </div>\`;
     this.pendingUpdate = true;
@@ -19581,6 +20253,29 @@ class MyBasicChildComponent extends HTMLElement {
           el.props = {};
           el.props.bye = this.state.dev;
         }
+      });
+
+    this._root
+      .querySelectorAll(
+        \\"[data-el='my-basic-outputs-component-my-basic-child-component']\\"
+      )
+      .forEach((el) => {
+        el.removeEventListener(
+          \\"messagechange\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentMessagechange
+        );
+        el.addEventListener(
+          \\"messagechange\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentMessagechange
+        );
+        el.removeEventListener(
+          \\"event\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentEvent
+        );
+        el.addEventListener(
+          \\"event\\",
+          this.onMyBasicOutputsComponentMyBasicChildComponentEvent
+        );
       });
   }
 
@@ -25983,7 +26678,10 @@ class BasicRefAttributePassingComponent extends HTMLElement {
     this.update();
   }
 
-  onMount() {}
+  onMount() {
+    // onMount
+    console.log(\\"onMount\\");
+  }
 
   onUpdate() {}
 
@@ -26617,6 +27315,137 @@ class MyBasicComponent extends HTMLElement {
       .forEach((el) => {
         el.className = this.state.classState + \\" div-my-basic-component\\";
         Object.assign(el.style, this.state.styleState);
+      });
+  }
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"my-basic-component\\", MyBasicComponent);
+"
+`;
+
+exports[`webcomponent > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+type Props = {
+  children: any;
+  className: string;
+  type: string;
+};
+
+/**
+ * Usage:
+ *
+ *  <my-basic-component></my-basic-component>
+ *
+ */
+class MyBasicComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    this.componentProps = [\\"className\\", \\"children\\", \\"type\\"];
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this.getAttributeNames().forEach((attr) => {
+      const jsVar = attr.replace(/-/g, \\"\\");
+      const regexp = new RegExp(jsVar, \\"i\\");
+      this.componentProps.forEach((prop) => {
+        if (regexp.test(prop)) {
+          const attrValue = this.getAttribute(attr);
+          if (this.props[prop] !== attrValue) {
+            this.props[prop] = attrValue;
+          }
+        }
+      });
+    });
+
+    this._root.innerHTML = \`
+      <div data-el=\\"div-my-basic-component-1\\">
+        <slot></slot>
+        <template data-el=\\"div-my-basic-component-3\\"><!-- props.type --></template>
+      
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {
+    this._root
+      .querySelectorAll(\\"[data-el='div-my-basic-component-1']\\")
+      .forEach((el) => {
+        el.className = this.props.className;
+      });
+
+    this._root
+      .querySelectorAll(\\"[data-el='div-my-basic-component-3']\\")
+      .forEach((el) => {
+        this.renderTextNode(el, this.props.type);
       });
   }
 
@@ -27771,6 +28600,137 @@ customElements.define(\\"event-input-and-change\\", EventInputAndChange);
 "
 `;
 
+exports[`webcomponent > jsx > Typescript Test > eventProps 1`] = `
+"import { EventProps, EventState } from \\"./event-props.type\\";
+
+/**
+ * Usage:
+ *
+ *  <event-props-component></event-props-component>
+ *
+ */
+class EventPropsComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {
+      handleClick() {
+        if (self.props.onGetVoid) {
+          self.props.onGetVoid();
+        }
+
+        if (self.props.onEnter) {
+          console.log(self.props.onEnter());
+        }
+
+        if (self.props.onPass) {
+          self.props.onPass(\\"test\\");
+        }
+      },
+    };
+    if (!this.props) {
+      this.props = {};
+    }
+
+    this.componentProps = [\\"onGetVoid\\", \\"onEnter\\", \\"onPass\\"];
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    // Event handler for 'click' event on button-event-props-component-1
+    this.onButtonEventPropsComponent1Click = (event) => {
+      this.state.handleClick();
+    };
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this.getAttributeNames().forEach((attr) => {
+      const jsVar = attr.replace(/-/g, \\"\\");
+      const regexp = new RegExp(jsVar, \\"i\\");
+      this.componentProps.forEach((prop) => {
+        if (regexp.test(prop)) {
+          const attrValue = this.getAttribute(attr);
+          if (this.props[prop] !== attrValue) {
+            this.props[prop] = attrValue;
+          }
+        }
+      });
+    });
+
+    this._root.innerHTML = \`
+      <button data-el=\\"button-event-props-component-1\\">Test</button>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {
+    this._root
+      .querySelectorAll(\\"[data-el='button-event-props-component-1']\\")
+      .forEach((el) => {
+        el.removeEventListener(\\"click\\", this.onButtonEventPropsComponent1Click);
+        el.addEventListener(\\"click\\", this.onButtonEventPropsComponent1Click);
+      });
+  }
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"event-props-component\\", EventPropsComponent);
+"
+`;
+
 exports[`webcomponent > jsx > Typescript Test > expressionState 1`] = `
 "/**
  * Usage:
@@ -28388,6 +29348,103 @@ customElements.define(\\"render-content\\", RenderContent);
 "
 `;
 
+exports[`webcomponent > jsx > Typescript Test > layerName 1`] = `
+"/**
+ * Usage:
+ *
+ *  <my-layer-name-component></my-layer-name-component>
+ *
+ */
+class MyLayerNameComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this._root.innerHTML = \`
+      <section>
+        <div class=\\"layer-name-my-layer-name-component\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+      <style>
+        .layer-name-my-layer-name-component {
+          padding: 10px;
+        }
+      </style>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {}
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"my-layer-name-component\\", MyLayerNameComponent);
+"
+`;
+
 exports[`webcomponent > jsx > Typescript Test > multipleOnUpdate 1`] = `
 "/**
  * Usage:
@@ -28999,6 +30056,144 @@ class NestedStyles extends HTMLElement {
 }
 
 customElements.define(\\"nested-styles\\", NestedStyles);
+"
+`;
+
+exports[`webcomponent > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}
+
+/**
+ * Usage:
+ *
+ *  <my-normalized-layer-names-component></my-normalized-layer-names-component>
+ *
+ */
+class MyNormalizedLayerNamesComponent extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this._root.innerHTML = \`
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"css-0-my-normalized-layer-names-component\\">Single Number</div>
+        <div class=\\"css-123-my-normalized-layer-names-component\\">
+          Multiple Numbers
+        </div>
+        <div class=\\"name-123-my-normalized-layer-names-component\\">
+          Chars with numbers at end
+        </div>
+        <div class=\\"name-my-normalized-layer-names-component\\">
+          Chars with numbers at start
+        </div>
+        <div class=\\"name-789-my-normalized-layer-names-component\\">
+          Numnbers separated by dash
+        </div>
+        <div>Emoji</div>
+        <div data-name=\\"1\\" class=\\"div-my-normalized-layer-names-component\\">
+          Number
+        </div>
+      </section>
+      <style>
+        .css-0-my-normalized-layer-names-component {
+          margin: 10px;
+        }
+        .css-123-my-normalized-layer-names-component {
+          padding: 10px;
+        }
+        .name-123-my-normalized-layer-names-component {
+          border: 1px solid;
+        }
+        .name-my-normalized-layer-names-component {
+          color: red;
+        }
+        .name-789-my-normalized-layer-names-component {
+          background: blue;
+        }
+        .div-my-normalized-layer-names-component {
+          background: blue;
+        }
+      </style>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {}
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(
+  \\"my-normalized-layer-names-component\\",
+  MyNormalizedLayerNamesComponent
+);
 "
 `;
 
@@ -34156,6 +35351,121 @@ class TypeDependency extends HTMLElement {
 }
 
 customElements.define(\\"type-dependency\\", TypeDependency);
+"
+`;
+
+exports[`webcomponent > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+/**
+ * Usage:
+ *
+ *  <type-external-props></type-external-props>
+ *
+ */
+class TypeExternalProps extends HTMLElement {
+  get _root() {
+    return this.shadowRoot || this;
+  }
+
+  constructor() {
+    super();
+    const self = this;
+
+    this.state = {};
+    if (!this.props) {
+      this.props = {};
+    }
+
+    this.componentProps = [\\"name\\"];
+
+    // used to keep track of all nodes created by show/for
+    this.nodesToDestroy = [];
+    // batch updates
+    this.pendingUpdate = false;
+
+    if (undefined) {
+      this.attachShadow({ mode: \\"open\\" });
+    }
+  }
+
+  destroyAnyNodes() {
+    // destroy current view template refs before rendering again
+    this.nodesToDestroy.forEach((el) => el.remove());
+    this.nodesToDestroy = [];
+  }
+
+  connectedCallback() {
+    this.getAttributeNames().forEach((attr) => {
+      const jsVar = attr.replace(/-/g, \\"\\");
+      const regexp = new RegExp(jsVar, \\"i\\");
+      this.componentProps.forEach((prop) => {
+        if (regexp.test(prop)) {
+          const attrValue = this.getAttribute(attr);
+          if (this.props[prop] !== attrValue) {
+            this.props[prop] = attrValue;
+          }
+        }
+      });
+    });
+
+    this._root.innerHTML = \`
+      <div>
+        Hello
+        <template data-el=\\"div-type-external-props-1\\"><!-- props.name --></template>
+        !
+      </div>\`;
+    this.pendingUpdate = true;
+
+    this.render();
+    this.onMount();
+    this.pendingUpdate = false;
+    this.update();
+  }
+
+  onMount() {}
+
+  onUpdate() {}
+
+  update() {
+    if (this.pendingUpdate === true) {
+      return;
+    }
+    this.pendingUpdate = true;
+    this.render();
+    this.onUpdate();
+    this.pendingUpdate = false;
+  }
+
+  render() {
+    // re-rendering needs to ensure that all nodes generated by for/show are refreshed
+    this.destroyAnyNodes();
+    this.updateBindings();
+  }
+
+  updateBindings() {
+    this._root
+      .querySelectorAll(\\"[data-el='div-type-external-props-1']\\")
+      .forEach((el) => {
+        this.renderTextNode(el, this.props.name);
+      });
+  }
+
+  // Helper to render content
+  renderTextNode(el, text) {
+    const textNode = document.createTextNode(text);
+    if (el?.scope) {
+      textNode.scope = el.scope;
+    }
+    if (el?.context) {
+      textNode.context = el.context;
+    }
+    el.after(textNode);
+    this.nodesToDestroy.push(el.nextSibling);
+  }
+}
+
+customElements.define(\\"type-external-props\\", TypeExternalProps);
 "
 `;
 

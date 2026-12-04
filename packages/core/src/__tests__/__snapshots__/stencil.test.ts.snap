@@ -72,13 +72,13 @@ export class MyBasicForShowComponent {
 `;
 
 exports[`Stencil > jsx > Javascript Test > AdvancedRef 1`] = `
-"import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, Prop, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -97,10 +97,18 @@ export class MyBasicRefComponent {
     return this.name.toLowerCase();
   };
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"Received an update\\");
+  }
+
+  @Watch(\\"inputRef\\")
+  @Watch(\\"inputNoArgRef\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -118,7 +126,7 @@ export class MyBasicRefComponent {
               onChange={(event) => (this.name = event.target.value)}
             />
             <label
-              for=\\"cars\\"
+              htmlFor=\\"cars\\"
               ref={(el: any) => {
                 this.inputNoArgRef = el;
               }}
@@ -142,17 +150,13 @@ export class MyBasicRefComponent {
 `;
 
 exports[`Stencil > jsx > Javascript Test > Basic 1`] = `
-"export const DEFAULT_VALUES = {
-  name: \\"Steve\\",
-};
-
-import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -166,13 +170,17 @@ export class MyBasicComponent {
     return \\"bar\\";
   }
 
+  DEFAULT_VALUES = {
+    name: \\"Steve\\",
+  };
+
   componentDidLoad() {}
 
   render() {
     return (
       <div class=\\"test div\\">
         <input
-          value={DEFAULT_VALUES.name || this.name}
+          value={this.DEFAULT_VALUES.name || this.name}
           onChange={(myEvent) => (this.name = myEvent.target.value)}
         />
         Hello! I can run in React, Vue, Solid, or Liquid! &gt;
@@ -232,21 +240,21 @@ export class MyBasicComponent {
   @State() name = \\"PatrickJS\\";
 
   onChange = function onChange() {
-    const change = myService.method(\\"change\\");
+    const change = this.myService.method(\\"change\\");
     console.log(change);
   };
 
   componentDidLoad() {
-    const bye = myService.method(\\"hi\\");
+    const bye = this.myService.method(\\"hi\\");
     console.log(bye);
   }
 
   render() {
     return (
       <div>
-        {myService.method(\\"hello\\") + this.name}
+        {this.myService.method(\\"hello\\") + this.name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={() => this.onChange} />
+        <input onChange={() => this.onChange()} />
       </div>
     );
   }
@@ -283,20 +291,28 @@ export class MyBasicOnMountUpdateComponent {
 `;
 
 exports[`Stencil > jsx > Javascript Test > Basic Outputs 1`] = `
-"import { Component, h, Fragment, Event, Prop, State } from \\"@stencil/core\\";
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+  State,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-outputs-component\\",
 })
 export class MyBasicOutputsComponent {
-  @Event() onMessage: any;
-  @Event() onEvent: any;
+  @Event() messageChange: any;
+  @Event() event: any;
   @Prop() message: any;
   @State() name = \\"PatrickJS\\";
 
   componentDidLoad() {
-    this.onMessage.emit(this.name);
-    this.onEvent.emit(this.message);
+    this.messageChange.emit(this.name);
+    this.event.emit(this.message);
   }
 
   render() {
@@ -312,20 +328,28 @@ exports[`Stencil > jsx > Javascript Test > Basic Outputs Meta 1`] = `
           {\\"outputs\\":[\\"onMessage\\",\\"onEvent\\"],\\"baz\\":\\"metadata inside component\\"}
           */
 
-import { Component, h, Fragment, Event, Prop, State } from \\"@stencil/core\\";
+import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+  State,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-outputs-component\\",
 })
 export class MyBasicOutputsComponent {
-  @Event() onMessage: any;
-  @Event() onEvent: any;
+  @Event() messageChange: any;
+  @Event() event: any;
   @Prop() message: any;
   @State() name = \\"PatrickJS\\";
 
   componentDidLoad() {
-    this.onMessage.emit(this.name);
-    this.onEvent.emit(this.message);
+    this.messageChange.emit(this.name);
+    this.event.emit(this.message);
   }
 
   render() {
@@ -360,7 +384,6 @@ import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
   tag: \\"my-boolean-attribute\\",
 })
 export class MyBooleanAttribute {
-  @Prop() children: any;
   @Prop() type: any;
 
   componentDidLoad() {}
@@ -392,6 +415,7 @@ export class MyBooleanAttribute {
 
 exports[`Stencil > jsx > Javascript Test > BasicChildComponent 1`] = `
 "import { MyBasicOnMountUpdateComponent } from \\"./basic-onMount-update.raw\\";
+import { MyBasicOutputsComponent } from \\"./basic-outputs.raw\\";
 import { MyBasicComponent } from \\"./basic.raw\\";
 
 import { Component, h, Fragment, State } from \\"@stencil/core\\";
@@ -402,6 +426,10 @@ import { Component, h, Fragment, State } from \\"@stencil/core\\";
 export class MyBasicChildComponent {
   @State() name = \\"Steve\\";
   @State() dev = \\"PatrickJS\\";
+
+  log = function log(message) {
+    console.log(message);
+  };
 
   componentDidLoad() {}
 
@@ -414,6 +442,11 @@ export class MyBasicChildComponent {
             hi={this.name}
             bye={this.dev}
           ></my-basic-on-mount-update-component>
+          <my-basic-outputs-component
+            message=\\"Test\\"
+            onMessageChange={(name) => (this.name = name)}
+            onEvent={() => this.log(\\"Test\\")}
+          ></my-basic-outputs-component>
         </div>
       </div>
     );
@@ -466,7 +499,7 @@ exports[`Stencil > jsx > Javascript Test > BasicRef 1`] = `
   tag: \\"my-basic-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -502,7 +535,7 @@ export class MyBasicRefComponent {
               onChange={(event) => (this.name = event.target.value)}
             />
             <label
-              for=\\"cars\\"
+              htmlFor=\\"cars\\"
               ref={(el: any) => {
                 this.inputNoArgRef = el;
               }}
@@ -556,20 +589,7 @@ export class MyBasicRefAssignmentComponent {
 `;
 
 exports[`Stencil > jsx > Javascript Test > BasicRefPrevious 1`] = `
-"export function usePrevious(value) {
-  // The ref object is a generic container whose current property is mutable ...
-  // ... and can hold any value, similar to an instance property on a class
-  let ref = useRef(null); // Store current value in ref
-
-  onUpdate(() => {
-    ref = value;
-  }, [value]); // Only re-run if value changes
-  // Return previous value (happens before update in useEffect above)
-
-  return ref;
-}
-
-import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-previous-component\\",
@@ -579,10 +599,17 @@ export class MyPreviousComponent {
 
   @State() count = 0;
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     this.prevCount = this.count;
+  }
+
+  @Watch(\\"count\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -646,7 +673,7 @@ exports[`Stencil > jsx > Javascript Test > Columns 1`] = `
   tag: \\"column\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: column;
           align-items: stretch;
@@ -742,7 +769,6 @@ exports[`Stencil > jsx > Javascript Test > ContentSlotJSX 1`] = `
 })
 export class ContentSlotJsxCode {
   @Prop() slotContent: any = undefined;
-  @Prop() children: any;
   @Prop() slotReference: any = undefined;
   @Prop() attributes: any;
   @Prop() content: any = \\"\\";
@@ -954,7 +980,7 @@ import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
   tag: \\"form-component\\",
 
   styles: \`
-        .pre {
+          .pre {
           padding: 10px;
           color: red;
           text-align: center;
@@ -1263,7 +1289,7 @@ exports[`Stencil > jsx > Javascript Test > Image 1`] = `
   tag: \\"image\\",
 
   styles: \`
-        .img {
+          .img {
           opacity: 1;
           transition: opacity 0.2s ease-in-out;
           object-fit: cover;
@@ -1279,7 +1305,6 @@ export class Image {
   @Prop() image: any;
   @Prop() srcset: any;
   @Prop() sizes: any;
-  @Prop() children: any;
   @State() scrollListener = null;
   @State() imageLoaded = false;
   @State() load = false;
@@ -1425,7 +1450,14 @@ export class ImgComponent {
 exports[`Stencil > jsx > Javascript Test > Input 1`] = `
 "import { Builder } from \\"@builder.io/sdk\\";
 
-import { Component, h, Fragment, Event, Prop } from \\"@stencil/core\\";
+import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"form-input-component\\",
@@ -1438,7 +1470,7 @@ export class FormInputComponent {
   @Prop() name: any;
   @Prop() value: any;
   @Prop() required: any;
-  @Event() onChange: any;
+  @Event() change: any;
 
   componentDidLoad() {}
 
@@ -1457,7 +1489,7 @@ export class FormInputComponent {
         value={this.value}
         defaultValue={this.defaultValue}
         required={this.required}
-        onChange={(event) => this.onChange?.(event.target.value)}
+        onChange={(event) => this.change?.(event.target.value)}
       />
     );
   }
@@ -1550,7 +1582,6 @@ exports[`Stencil > jsx > Javascript Test > Section 1`] = `
 export class SectionComponent {
   @Prop() attributes: any;
   @Prop() maxWidth: any;
-  @Prop() children: any;
 
   componentDidLoad() {}
 
@@ -1582,7 +1613,6 @@ exports[`Stencil > jsx > Javascript Test > Section 2`] = `
 })
 export class SectionStateComponent {
   @Prop() attributes: any;
-  @Prop() children: any;
   @State() max = 42;
   @State() items = [42];
 
@@ -1752,7 +1782,7 @@ import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
   tag: \\"smile-reviews\\",
 
   styles: \`
-        .input {
+          .input {
           display: block;
         }
         .textarea {
@@ -2001,21 +2031,29 @@ export class Textarea {
 `;
 
 exports[`Stencil > jsx > Javascript Test > UseValueAndFnFromStore 1`] = `
-"import { Component, h, Fragment, Event, Prop, State } from \\"@stencil/core\\";
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+  State,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"use-value-and-fn-from-store\\",
 })
 export class UseValueAndFnFromStore {
-  @Event() onChange: any;
+  @Event() change: any;
   @State() _id = \\"abc\\";
   @State() _active = false;
 
   _do(id) {
     this._active = !!id;
 
-    if (this.onChange) {
-      this.onChange.emit(this._active);
+    if (this.change) {
+      this.change.emit(this._active);
     }
   }
 
@@ -2192,7 +2230,7 @@ exports[`Stencil > jsx > Javascript Test > basicForwardRef 1`] = `
   tag: \\"my-basic-forward-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -2233,7 +2271,7 @@ import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
   tag: \\"my-basic-forward-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -2263,7 +2301,7 @@ export class MyBasicForwardRefComponent {
 `;
 
 exports[`Stencil > jsx > Javascript Test > basicOnUpdateReturn 1`] = `
-"import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-on-update-return-component\\",
@@ -2271,9 +2309,7 @@ exports[`Stencil > jsx > Javascript Test > basicOnUpdateReturn 1`] = `
 export class MyBasicOnUpdateReturnComponent {
   @State() name = \\"PatrickJS\\";
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     const controller = new AbortController();
     const signal = controller.signal;
     fetch(\\"https://patrickjs.com/api/resource.json\\", {
@@ -2288,6 +2324,15 @@ export class MyBasicOnUpdateReturnComponent {
         controller.abort();
       }
     };
+  }
+
+  @Watch(\\"name\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -2328,9 +2373,9 @@ export class BasicRefAttributePassingComponent {
   ) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -2362,6 +2407,7 @@ export class BasicRefAttributePassingComponent {
       this._root,
       \\"basic-ref-attribute-passing-component\\"
     );
+    console.log(\\"onMount\\");
   }
 
   render() {
@@ -2405,9 +2451,9 @@ export class BasicRefAttributePassingCustomRefComponent {
   ) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -2467,7 +2513,7 @@ import { Component, h, Fragment } from \\"@stencil/core\\";
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -2498,7 +2544,7 @@ exports[`Stencil > jsx > Javascript Test > class + css 1`] = `
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -2524,7 +2570,7 @@ exports[`Stencil > jsx > Javascript Test > className + css 1`] = `
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -2573,7 +2619,7 @@ exports[`Stencil > jsx > Javascript Test > classState 1`] = `
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -2589,6 +2635,37 @@ export class MyBasicComponent {
   render() {
     return (
       <div class={this.classState + \\" div\\"} style={this.styleState}>
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    );
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Javascript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"my-basic-component\\",
+})
+export class MyBasicComponent {
+  @Prop({ attribute: \\"classname\\", mutable: false, reflect: false })
+  className: any;
+  @Prop() type: any;
+
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <div class={this.className}>
+        <slot></slot>
+        {this.type}
         Hello! I can run in React, Vue, Solid, or Liquid!
       </div>
     );
@@ -2635,7 +2712,7 @@ export class ComponentWithContext {
   render() {
     return (
       <Fragment>
-        <Fragment>{foo.value}</Fragment>
+        <Fragment>{this.foo.value}</Fragment>
       </Fragment>
     );
   }
@@ -2660,7 +2737,7 @@ export class ComponentWithContext {
   render() {
     return (
       <Fragment>
-        <Fragment>{foo.value}</Fragment>
+        <Fragment>{this.foo.value}</Fragment>
         <div>other</div>
       </Fragment>
     );
@@ -2691,7 +2768,14 @@ export class RenderContent {
 `;
 
 exports[`Stencil > jsx > Javascript Test > defaultProps 1`] = `
-"import { Component, h, Fragment, Event, Prop } from \\"@stencil/core\\";
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"button\\",
@@ -2701,7 +2785,7 @@ export class Button {
   @Prop() attributes: any;
   @Prop() openLinkInNewTab: any = false;
   @Prop() text: any = \\"default text\\";
-  @Event() onClick: any = () => {
+  @Event() click: any = () => {
     console.log(\\"hi\\");
   };
   @Prop() buttonText: any;
@@ -2724,7 +2808,7 @@ export class Button {
           <button
             type=\\"button\\"
             {...this.attributes}
-            onClick={() => this.onClick.emit()}
+            onClick={() => this.click.emit()}
           >
             {this.buttonText}
           </button>
@@ -2737,7 +2821,14 @@ export class Button {
 `;
 
 exports[`Stencil > jsx > Javascript Test > defaultPropsOutsideComponent 1`] = `
-"import { Component, h, Fragment, Event, Prop } from \\"@stencil/core\\";
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"button\\",
@@ -2747,7 +2838,7 @@ export class Button {
   @Prop() attributes: any;
   @Prop() openLinkInNewTab: any = false;
   @Prop() text: any = \\"default text\\";
-  @Event() onClick: any = () => {};
+  @Event() click: any = () => {};
 
   componentDidLoad() {}
 
@@ -2767,7 +2858,7 @@ export class Button {
           <button
             type=\\"button\\"
             {...this.attributes}
-            onClick={(event) => this.onClick.emit(event)}
+            onClick={(event) => this.click.emit(event)}
           >
             {this.text}
           </button>
@@ -2780,17 +2871,17 @@ export class Button {
 `;
 
 exports[`Stencil > jsx > Javascript Test > defaultValsWithTypes 1`] = `
-"const DEFAULT_VALUES = {
-  name: \\"Sami\\",
-};
-
-import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"component-with-types\\",
 })
 export class ComponentWithTypes {
   @Prop() name: any;
+
+  DEFAULT_VALUES = {
+    name: \\"Sami\\",
+  };
 
   componentDidLoad() {}
 
@@ -2799,7 +2890,7 @@ export class ComponentWithTypes {
       <div>
         {\\" \\"}
         Hello
-        {this.name || DEFAULT_VALUES.name}
+        {this.name || this.DEFAULT_VALUES.name}
       </div>
     );
   }
@@ -2814,7 +2905,7 @@ exports[`Stencil > jsx > Javascript Test > eventInputAndChange 1`] = `
   tag: \\"event-input-and-change\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -2836,6 +2927,47 @@ export class EventInputAndChange {
         Hello! I can run in React, Vue, Solid, or Liquid!
       </div>
     );
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Javascript Test > eventProps 1`] = `
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"event-props-component\\",
+})
+export class EventPropsComponent {
+  @Event() getVoid: any;
+  @Event() enter: any;
+  @Event() pass: any;
+
+  handleClick() {
+    if (this.getVoid) {
+      this.getVoid.emit();
+    }
+
+    if (this.enter) {
+      console.log(this.enter.emit());
+    }
+
+    if (this.pass) {
+      this.pass.emit(\\"test\\");
+    }
+  }
+
+  componentDidLoad() {}
+
+  render() {
+    return <button onClick={() => this.handleClick()}>Test</button>;
   }
 }
 "
@@ -2998,6 +3130,34 @@ export class RenderContent {
 "
 `;
 
+exports[`Stencil > jsx > Javascript Test > layerName 1`] = `
+"import { Component, h, Fragment } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"my-layer-name-component\\",
+
+  styles: \`
+          .layer-name {
+          padding: 10px;
+        }
+\`,
+})
+export class MyLayerNameComponent {
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <section>
+        <div class=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
+    );
+  }
+}
+"
+`;
+
 exports[`Stencil > jsx > Javascript Test > multipleOnUpdate 1`] = `
 "import { Component, h, Fragment } from \\"@stencil/core\\";
 
@@ -3020,7 +3180,7 @@ export class MultipleOnUpdate {
 `;
 
 exports[`Stencil > jsx > Javascript Test > multipleOnUpdateWithDeps 1`] = `
-"import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"multiple-on-update-with-deps\\",
@@ -3031,19 +3191,37 @@ export class MultipleOnUpdateWithDeps {
   @State() c = \\"c\\";
   @State() d = \\"d\\";
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"Runs when a or b changes\\", this.a, this.b);
 
     if (this.a === \\"a\\") {
       this.a = \\"b\\";
     }
+  }
+
+  @Watch(\\"a\\")
+  @Watch(\\"b\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  watch1Fn() {
     console.log(\\"Runs when c or d changes\\", this.c, this.d);
 
     if (this.a === \\"a\\") {
       this.a = \\"b\\";
     }
+  }
+
+  @Watch(\\"c\\")
+  @Watch(\\"d\\")
+  watch1() {
+    this.watch1Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
+    this.watch1Fn();
   }
 
   render() {
@@ -3080,7 +3258,7 @@ exports[`Stencil > jsx > Javascript Test > nestedStyles 1`] = `
   tag: \\"nested-styles\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           --bar: red;
           color: var(--bar);
@@ -3112,6 +3290,60 @@ export class NestedStyles {
 
   render() {
     return <div class=\\"div\\">Hello world</div>;
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Javascript Test > normalizeLayerNames 1`] = `
+"import { Component, h, Fragment } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"my-normalized-layer-names-component\\",
+
+  styles: \`
+          .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+\`,
+})
+export class MyNormalizedLayerNamesComponent {
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"css-0\\">Single Number</div>
+        <div class=\\"css-123\\">Multiple Numbers</div>
+        <div class=\\"name-123\\">Chars with numbers at end</div>
+        <div class=\\"name\\">Chars with numbers at start</div>
+        <div class=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div class=\\"div\\" data-name=\\"1\\">
+          Number
+        </div>
+      </section>
+    );
   }
 }
 "
@@ -3169,11 +3401,7 @@ export class OnInit {
 `;
 
 exports[`Stencil > jsx > Javascript Test > onInit 1`] = `
-"export const defaultValues = {
-  name: \\"PatrickJS\\",
-};
-
-import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"on-init\\",
@@ -3283,7 +3511,7 @@ export class OnUpdate {
 `;
 
 exports[`Stencil > jsx > Javascript Test > onUpdateWithDeps 1`] = `
-"import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, Prop, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"on-update-with-deps\\",
@@ -3293,10 +3521,19 @@ export class OnUpdateWithDeps {
   @State() a = \\"a\\";
   @State() b = \\"b\\";
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"Runs when a, b or size changes\\", this.a, this.b, this.size);
+  }
+
+  @Watch(\\"a\\")
+  @Watch(\\"b\\")
+  @Watch(\\"size\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -3307,13 +3544,7 @@ export class OnUpdateWithDeps {
 `;
 
 exports[`Stencil > jsx > Javascript Test > preserveExportOrLocalStatement 1`] = `
-"const b = 3;
-const foo = () => {};
-export const a = 3;
-export const bar = () => {};
-export function run(value) {}
-
-import { Component, h, Fragment } from \\"@stencil/core\\";
+"import { Component, h, Fragment } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-component\\",
@@ -3358,7 +3589,6 @@ exports[`Stencil > jsx > Javascript Test > propsDestructure 1`] = `
   tag: \\"my-basic-component\\",
 })
 export class MyBasicComponent {
-  @Prop() children: any;
   @Prop() type: any;
   @State() name = \\"Decadef20\\";
 
@@ -3713,13 +3943,13 @@ import {
 } from \\"@dummy/injection-js\\";
 import { RenderBlocks } from \\"@dummy/RenderBlocks.lite.tsx\\";
 
-import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
+import { Component, h, Fragment, Watch, Prop } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"render-content\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: columns;
         }
@@ -3729,12 +3959,18 @@ export class RenderContent {
   @Prop() customComponents: any;
   @Prop() content: any;
 
-  componentDidLoad() {
-    sendComponentsToVisualEditor(this.customComponents);
+  watch0Fn() {
+    dispatchNewContentToVisualEditor(this.content);
   }
 
-  componentDidUpdate() {
-    dispatchNewContentToVisualEditor(this.content);
+  @Watch(\\"content\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    sendComponentsToVisualEditor(this.customComponents);
+    this.watch0Fn();
   }
 
   render() {
@@ -3819,7 +4055,6 @@ exports[`Stencil > jsx > Javascript Test > self-referencing component with child
 })
 export class MyComponent {
   @Prop() name: any;
-  @Prop() children: any;
 
   componentDidLoad() {}
 
@@ -3867,13 +4102,13 @@ export class SetState {
 `;
 
 exports[`Stencil > jsx > Javascript Test > signalsOnUpdate 1`] = `
-"import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, Prop } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -3882,11 +4117,19 @@ export class MyBasicComponent {
   @Prop() id: any;
   @Prop() foo: any;
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"props.id changed\\", this.id);
     console.log(\\"props.foo.value.bar.baz changed\\", this.foo.value.bar.baz);
+  }
+
+  @Watch(\\"id\\")
+  @Watch(\\"foo.value.bar.baz\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -4002,7 +4245,7 @@ exports[`Stencil > jsx > Javascript Test > styleClassAndCss 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: column;
           align-items: stretch;
@@ -4033,7 +4276,7 @@ exports[`Stencil > jsx > Javascript Test > stylePropClassAndCss 1`] = `
   tag: \\"style-prop-class-and-css\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: column;
           align-items: stretch;
@@ -4132,6 +4375,29 @@ export class TypeDependency {
 "
 `;
 
+exports[`Stencil > jsx > Javascript Test > typeExternalProps 1`] = `
+"import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"type-external-props\\",
+})
+export class TypeExternalProps {
+  @Prop() name: any;
+
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <div>
+        Hello
+        {this.name}!{\\" \\"}
+      </div>
+    );
+  }
+}
+"
+`;
+
 exports[`Stencil > jsx > Javascript Test > typeExternalStore 1`] = `
 "import { Component, h, Fragment, State } from \\"@stencil/core\\";
 
@@ -4196,7 +4462,7 @@ exports[`Stencil > jsx > Javascript Test > use-style 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        button {
+          button {
           background: blue;
           color: white;
           font-size: 12px;
@@ -4221,7 +4487,7 @@ exports[`Stencil > jsx > Javascript Test > use-style-and-css 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        button {
+          button {
           font-size: 12px;
           outline: 1px solid black;
         }
@@ -4253,7 +4519,7 @@ exports[`Stencil > jsx > Javascript Test > use-style-outside-component 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        button {
+          button {
           background: blue;
           color: white;
           font-size: 12px;
@@ -4417,17 +4683,13 @@ export class MyBasicForShowComponent {
 `;
 
 exports[`Stencil > jsx > Typescript Test > AdvancedRef 1`] = `
-"import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
-
-export interface Props {
-  showInput: boolean;
-}
+"import { Component, h, Fragment, Watch, Prop, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -4435,7 +4697,7 @@ export interface Props {
 export class MyBasicRefComponent {
   private inputRef!: HTMLInputElement;
   private inputNoArgRef!: HTMLLabelElement;
-  @Prop() showInput: Props[\\"showInput\\"];
+  @Prop() showInput: any;
   @State() name = \\"PatrickJS\\";
 
   onBlur = function onBlur() {
@@ -4446,10 +4708,18 @@ export class MyBasicRefComponent {
     return this.name.toLowerCase();
   };
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"Received an update\\");
+  }
+
+  @Watch(\\"inputRef\\")
+  @Watch(\\"inputNoArgRef\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -4467,7 +4737,7 @@ export class MyBasicRefComponent {
               onChange={(event) => (this.name = event.target.value)}
             />
             <label
-              for=\\"cars\\"
+              htmlFor=\\"cars\\"
               ref={(el: any) => {
                 this.inputNoArgRef = el;
               }}
@@ -4491,21 +4761,13 @@ export class MyBasicRefComponent {
 `;
 
 exports[`Stencil > jsx > Typescript Test > Basic 1`] = `
-"export const DEFAULT_VALUES = {
-  name: \\"Steve\\",
-};
-
-import { Component, h, Fragment, State } from \\"@stencil/core\\";
-
-export interface MyBasicComponentProps {
-  id: string;
-}
+"import { Component, h, Fragment, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -4519,13 +4781,17 @@ export class MyBasicComponent {
     return \\"bar\\";
   }
 
+  DEFAULT_VALUES = {
+    name: \\"Steve\\",
+  };
+
   componentDidLoad() {}
 
   render() {
     return (
       <div class=\\"test div\\">
         <input
-          value={DEFAULT_VALUES.name || this.name}
+          value={this.DEFAULT_VALUES.name || this.name}
           onChange={(myEvent) => (this.name = myEvent.target.value)}
         />
         Hello! I can run in React, Vue, Solid, or Liquid! &gt;
@@ -4585,21 +4851,21 @@ export class MyBasicComponent {
   @State() name = \\"PatrickJS\\";
 
   onChange = function onChange() {
-    const change = myService.method(\\"change\\");
+    const change = this.myService.method(\\"change\\");
     console.log(change);
   };
 
   componentDidLoad() {
-    const bye = myService.method(\\"hi\\");
+    const bye = this.myService.method(\\"hi\\");
     console.log(bye);
   }
 
   render() {
     return (
       <div>
-        {myService.method(\\"hello\\") + this.name}
+        {this.myService.method(\\"hello\\") + this.name}
         Hello! I can run in React, Vue, Solid, or Liquid!
-        <input onChange={() => this.onChange} />
+        <input onChange={() => this.onChange()} />
       </div>
     );
   }
@@ -4610,17 +4876,12 @@ export class MyBasicComponent {
 exports[`Stencil > jsx > Typescript Test > Basic OnMount Update 1`] = `
 "import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface Props {
-  hi: string;
-  bye: string;
-}
-
 @Component({
   tag: \\"my-basic-on-mount-update-component\\",
 })
 export class MyBasicOnMountUpdateComponent {
-  @Prop() bye: Props[\\"bye\\"];
-  @Prop() hi: Props[\\"hi\\"];
+  @Prop() bye: any;
+  @Prop() hi: any;
   @State() name = \\"PatrickJS\\";
   @State() names = [\\"Steve\\", \\"PatrickJS\\"];
 
@@ -4641,20 +4902,28 @@ export class MyBasicOnMountUpdateComponent {
 `;
 
 exports[`Stencil > jsx > Typescript Test > Basic Outputs 1`] = `
-"import { Component, h, Fragment, Event, Prop, State } from \\"@stencil/core\\";
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+  State,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-outputs-component\\",
 })
 export class MyBasicOutputsComponent {
-  @Event() onMessage: any;
-  @Event() onEvent: any;
+  @Event() messageChange: any;
+  @Event() event: any;
   @Prop() message: any;
   @State() name = \\"PatrickJS\\";
 
   componentDidLoad() {
-    this.onMessage.emit(this.name);
-    this.onEvent.emit(this.message);
+    this.messageChange.emit(this.name);
+    this.event.emit(this.message);
   }
 
   render() {
@@ -4670,20 +4939,28 @@ exports[`Stencil > jsx > Typescript Test > Basic Outputs Meta 1`] = `
           {\\"outputs\\":[\\"onMessage\\",\\"onEvent\\"],\\"baz\\":\\"metadata inside component\\"}
           */
 
-import { Component, h, Fragment, Event, Prop, State } from \\"@stencil/core\\";
+import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+  State,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-outputs-component\\",
 })
 export class MyBasicOutputsComponent {
-  @Event() onMessage: any;
-  @Event() onEvent: any;
+  @Event() messageChange: any;
+  @Event() event: any;
   @Prop() message: any;
   @State() name = \\"PatrickJS\\";
 
   componentDidLoad() {
-    this.onMessage.emit(this.name);
-    this.onEvent.emit(this.message);
+    this.messageChange.emit(this.name);
+    this.event.emit(this.message);
   }
 
   render() {
@@ -4714,17 +4991,11 @@ exports[`Stencil > jsx > Typescript Test > BasicBooleanAttribute 1`] = `
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-type Props = {
-  children: any;
-  type: string;
-};
-
 @Component({
   tag: \\"my-boolean-attribute\\",
 })
 export class MyBooleanAttribute {
-  @Prop() children: Props[\\"children\\"];
-  @Prop() type: Props[\\"type\\"];
+  @Prop() type: any;
 
   componentDidLoad() {}
 
@@ -4755,6 +5026,7 @@ export class MyBooleanAttribute {
 
 exports[`Stencil > jsx > Typescript Test > BasicChildComponent 1`] = `
 "import { MyBasicOnMountUpdateComponent } from \\"./basic-onMount-update.raw\\";
+import { MyBasicOutputsComponent } from \\"./basic-outputs.raw\\";
 import { MyBasicComponent } from \\"./basic.raw\\";
 
 import { Component, h, Fragment, State } from \\"@stencil/core\\";
@@ -4765,6 +5037,10 @@ import { Component, h, Fragment, State } from \\"@stencil/core\\";
 export class MyBasicChildComponent {
   @State() name = \\"Steve\\";
   @State() dev = \\"PatrickJS\\";
+
+  log = function log(message: string) {
+    console.log(message);
+  };
 
   componentDidLoad() {}
 
@@ -4777,6 +5053,11 @@ export class MyBasicChildComponent {
             hi={this.name}
             bye={this.dev}
           ></my-basic-on-mount-update-component>
+          <my-basic-outputs-component
+            message=\\"Test\\"
+            onMessageChange={(name) => (this.name = name)}
+            onEvent={() => this.log(\\"Test\\")}
+          ></my-basic-outputs-component>
         </div>
       </div>
     );
@@ -4825,15 +5106,11 @@ export class MyBasicForComponent {
 exports[`Stencil > jsx > Typescript Test > BasicRef 1`] = `
 "import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface Props {
-  showInput: boolean;
-}
-
 @Component({
   tag: \\"my-basic-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -4841,7 +5118,7 @@ export interface Props {
 export class MyBasicRefComponent {
   private inputRef!: HTMLInputElement | null;
   private inputNoArgRef!: HTMLLabelElement | null;
-  @Prop() showInput: Props[\\"showInput\\"];
+  @Prop() showInput: any;
   @State() name = \\"PatrickJS\\";
 
   onBlur = function onBlur() {
@@ -4869,7 +5146,7 @@ export class MyBasicRefComponent {
               onChange={(event) => (this.name = event.target.value)}
             />
             <label
-              for=\\"cars\\"
+              htmlFor=\\"cars\\"
               ref={(el: any) => {
                 this.inputNoArgRef = el;
               }}
@@ -4894,10 +5171,6 @@ export class MyBasicRefComponent {
 
 exports[`Stencil > jsx > Typescript Test > BasicRefAssignment 1`] = `
 "import { Component, h, Fragment } from \\"@stencil/core\\";
-
-export interface Props {
-  showInput: boolean;
-}
 
 @Component({
   tag: \\"my-basic-ref-assignment-component\\",
@@ -4927,24 +5200,7 @@ export class MyBasicRefAssignmentComponent {
 `;
 
 exports[`Stencil > jsx > Typescript Test > BasicRefPrevious 1`] = `
-"export function usePrevious<T>(value: T) {
-  // The ref object is a generic container whose current property is mutable ...
-  // ... and can hold any value, similar to an instance property on a class
-  let ref = useRef<T>(null); // Store current value in ref
-
-  onUpdate(() => {
-    ref = value;
-  }, [value]); // Only re-run if value changes
-  // Return previous value (happens before update in useEffect above)
-
-  return ref;
-}
-
-import { Component, h, Fragment, State } from \\"@stencil/core\\";
-
-export interface Props {
-  showInput: boolean;
-}
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-previous-component\\",
@@ -4954,10 +5210,17 @@ export class MyPreviousComponent {
 
   @State() count = 0;
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     this.prevCount = this.count;
+  }
+
+  @Watch(\\"count\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -4979,21 +5242,14 @@ export class MyPreviousComponent {
 exports[`Stencil > jsx > Typescript Test > Button 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface ButtonProps {
-  attributes?: any;
-  text?: string;
-  link?: string;
-  openLinkInNewTab?: boolean;
-}
-
 @Component({
   tag: \\"button\\",
 })
 export class Button {
-  @Prop() link: ButtonProps[\\"link\\"];
-  @Prop() attributes: ButtonProps[\\"attributes\\"];
-  @Prop() openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"];
-  @Prop() text: ButtonProps[\\"text\\"];
+  @Prop() link: any;
+  @Prop() attributes: any;
+  @Prop() openLinkInNewTab: any;
+  @Prop() text: any;
 
   componentDidLoad() {}
 
@@ -5024,26 +5280,11 @@ export class Button {
 exports[`Stencil > jsx > Typescript Test > Columns 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-type Column = {
-  content: any; // TODO: Implement this when support for dynamic CSS lands
-
-  width?: number;
-};
-export interface ColumnProps {
-  columns?: Column[]; // TODO: Implement this when support for dynamic CSS lands
-
-  space?: number; // TODO: Implement this when support for dynamic CSS lands
-
-  stackColumnsAt?: \\"tablet\\" | \\"mobile\\" | \\"never\\"; // TODO: Implement this when support for dynamic CSS lands
-
-  reverseColumnsWhenStacked?: boolean;
-}
-
 @Component({
   tag: \\"column\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: column;
           align-items: stretch;
@@ -5065,8 +5306,8 @@ export interface ColumnProps {
 \`,
 })
 export class Column {
-  @Prop() columns: ColumnProps[\\"columns\\"];
-  @Prop() space: ColumnProps[\\"space\\"];
+  @Prop() columns: any;
+  @Prop() space: any;
 
   getColumns() {
     return this.columns || [];
@@ -5108,16 +5349,11 @@ exports[`Stencil > jsx > Typescript Test > ContentSlotHtml 1`] = `
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-type Props = {
-  [key: string]: string | JSX.Element;
-  slotTesting: JSX.Element;
-};
-
 @Component({
   tag: \\"content-slot-code\\",
 })
 export class ContentSlotCode {
-  @Prop() slotTesting: Props[\\"slotTesting\\"];
+  @Prop() slotTesting: any;
 
   componentDidLoad() {}
 
@@ -5143,19 +5379,14 @@ exports[`Stencil > jsx > Typescript Test > ContentSlotJSX 1`] = `
 
 import { Component, h, Fragment, Host, Prop, State } from \\"@stencil/core\\";
 
-type Props = {
-  [key: string]: string | JSX.Element;
-};
-
 @Component({
   tag: \\"content-slot-jsx-code\\",
 })
 export class ContentSlotJsxCode {
-  @Prop() slotContent: Props[\\"slotContent\\"] = undefined;
-  @Prop() children: Props[\\"children\\"];
-  @Prop() slotReference: Props[\\"slotReference\\"] = undefined;
-  @Prop() attributes: Props[\\"attributes\\"];
-  @Prop() content: Props[\\"content\\"] = \\"\\";
+  @Prop() slotContent: any = undefined;
+  @Prop() slotReference: any = undefined;
+  @Prop() attributes: any;
+  @Prop() content: any = \\"\\";
   @State() name = \\"king\\";
   @State() showContent = false;
 
@@ -5200,18 +5431,13 @@ export class ContentSlotJsxCode {
 exports[`Stencil > jsx > Typescript Test > CustomCode 1`] = `
 "import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface CustomCodeProps {
-  code: string;
-  replaceNodes?: boolean;
-}
-
 @Component({
   tag: \\"custom-code\\",
 })
 export class CustomCode {
   private elem!: HTMLDivElement;
-  @Prop() replaceNodes: CustomCodeProps[\\"replaceNodes\\"];
-  @Prop() code: CustomCodeProps[\\"code\\"];
+  @Prop() replaceNodes: any;
+  @Prop() code: any;
   @State() scriptsInserted = [];
   @State() scriptsRun = [];
 
@@ -5281,18 +5507,13 @@ export class CustomCode {
 exports[`Stencil > jsx > Typescript Test > Embed 1`] = `
 "import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface CustomCodeProps {
-  code: string;
-  replaceNodes?: boolean;
-}
-
 @Component({
   tag: \\"custom-code\\",
 })
 export class CustomCode {
   private elem!: HTMLDivElement;
-  @Prop() replaceNodes: CustomCodeProps[\\"replaceNodes\\"];
-  @Prop() code: CustomCodeProps[\\"code\\"];
+  @Prop() replaceNodes: any;
+  @Prop() code: any;
   @State() scriptsInserted = [];
   @State() scriptsRun = [];
 
@@ -5370,35 +5591,11 @@ import {
 
 import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface FormProps {
-  attributes?: any;
-  name?: string;
-  action?: string;
-  validate?: boolean;
-  method?: string;
-  builderBlock?: BuilderElement;
-  sendSubmissionsTo?: string;
-  sendSubmissionsToEmail?: string;
-  sendWithJs?: boolean;
-  contentType?: string;
-  customHeaders?: {
-    [key: string]: string;
-  };
-  successUrl?: string;
-  previewState?: FormState;
-  successMessage?: BuilderElement[];
-  errorMessage?: BuilderElement[];
-  sendingMessage?: BuilderElement[];
-  resetFormOnSubmit?: boolean;
-  errorMessagePath?: string;
-}
-export type FormState = \\"unsubmitted\\" | \\"sending\\" | \\"success\\" | \\"error\\";
-
 @Component({
   tag: \\"form-component\\",
 
   styles: \`
-        .pre {
+          .pre {
           padding: 10px;
           color: red;
           text-align: center;
@@ -5407,24 +5604,24 @@ export type FormState = \\"unsubmitted\\" | \\"sending\\" | \\"success\\" | \\"e
 })
 export class FormComponent {
   private formRef!: HTMLFormElement;
-  @Prop() previewState: FormProps[\\"previewState\\"];
-  @Prop() sendWithJs: FormProps[\\"sendWithJs\\"];
-  @Prop() sendSubmissionsTo: FormProps[\\"sendSubmissionsTo\\"];
-  @Prop() action: FormProps[\\"action\\"];
-  @Prop() customHeaders: FormProps[\\"customHeaders\\"];
-  @Prop() contentType: FormProps[\\"contentType\\"];
-  @Prop() sendSubmissionsToEmail: FormProps[\\"sendSubmissionsToEmail\\"];
-  @Prop() name: FormProps[\\"name\\"];
-  @Prop() method: FormProps[\\"method\\"];
-  @Prop() errorMessagePath: FormProps[\\"errorMessagePath\\"];
-  @Prop() resetFormOnSubmit: FormProps[\\"resetFormOnSubmit\\"];
-  @Prop() successUrl: FormProps[\\"successUrl\\"];
-  @Prop() validate: FormProps[\\"validate\\"];
-  @Prop() attributes: FormProps[\\"attributes\\"];
-  @Prop() builderBlock: FormProps[\\"builderBlock\\"];
-  @Prop() errorMessage: FormProps[\\"errorMessage\\"];
-  @Prop() sendingMessage: FormProps[\\"sendingMessage\\"];
-  @Prop() successMessage: FormProps[\\"successMessage\\"];
+  @Prop() previewState: any;
+  @Prop() sendWithJs: any;
+  @Prop() sendSubmissionsTo: any;
+  @Prop() action: any;
+  @Prop() customHeaders: any;
+  @Prop() contentType: any;
+  @Prop() sendSubmissionsToEmail: any;
+  @Prop() name: any;
+  @Prop() method: any;
+  @Prop() errorMessagePath: any;
+  @Prop() resetFormOnSubmit: any;
+  @Prop() successUrl: any;
+  @Prop() validate: any;
+  @Prop() attributes: any;
+  @Prop() builderBlock: any;
+  @Prop() errorMessage: any;
+  @Prop() sendingMessage: any;
+  @Prop() successMessage: any;
   @State() formState = \\"unsubmitted\\";
   @State() responseData = null;
   @State() formErrorMessage = \\"\\";
@@ -5710,30 +5907,11 @@ export class FormComponent {
 exports[`Stencil > jsx > Typescript Test > Image 1`] = `
 "import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-// TODO: AMP Support?
-export interface ImageProps {
-  _class?: string;
-  image: string;
-  sizes?: string;
-  lazy?: boolean;
-  height?: number;
-  width?: number;
-  altText?: string;
-  backgroundSize?: string;
-  backgroundPosition?: string; // TODO: Support generating Builder.io and or Shopify \`srcset\`s when needed
-
-  srcset?: string; // TODO: Implement support for custom aspect ratios
-
-  aspectRatio?: number; // TODO: This might not work as expected in terms of positioning
-
-  children?: any;
-}
-
 @Component({
   tag: \\"image\\",
 
   styles: \`
-        .img {
+          .img {
           opacity: 1;
           transition: opacity 0.2s ease-in-out;
           object-fit: cover;
@@ -5743,13 +5921,12 @@ export interface ImageProps {
 })
 export class Image {
   private pictureRef!: HTMLElement;
-  @Prop() lazy: ImageProps[\\"lazy\\"];
-  @Prop() altText: ImageProps[\\"altText\\"];
-  @Prop() _class: ImageProps[\\"_class\\"];
-  @Prop() image: ImageProps[\\"image\\"];
-  @Prop() srcset: ImageProps[\\"srcset\\"];
-  @Prop() sizes: ImageProps[\\"sizes\\"];
-  @Prop() children: ImageProps[\\"children\\"];
+  @Prop() lazy: any;
+  @Prop() altText: any;
+  @Prop() _class: any;
+  @Prop() image: any;
+  @Prop() srcset: any;
+  @Prop() sizes: any;
   @State() scrollListener = null;
   @State() imageLoaded = false;
   @State() load = false;
@@ -5862,32 +6039,15 @@ exports[`Stencil > jsx > Typescript Test > Img 1`] = `
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface ImgProps {
-  attributes?: any;
-  imgSrc?: string;
-  altText?: string;
-  backgroundSize?: \\"cover\\" | \\"contain\\";
-  backgroundPosition?:
-    | \\"center\\"
-    | \\"top\\"
-    | \\"left\\"
-    | \\"right\\"
-    | \\"bottom\\"
-    | \\"top left\\"
-    | \\"top right\\"
-    | \\"bottom left\\"
-    | \\"bottom right\\";
-}
-
 @Component({
   tag: \\"img-component\\",
 })
 export class ImgComponent {
-  @Prop() backgroundSize: ImgProps[\\"backgroundSize\\"];
-  @Prop() backgroundPosition: ImgProps[\\"backgroundPosition\\"];
-  @Prop() attributes: ImgProps[\\"attributes\\"];
-  @Prop() imgSrc: ImgProps[\\"imgSrc\\"];
-  @Prop() altText: ImgProps[\\"altText\\"];
+  @Prop() backgroundSize: any;
+  @Prop() backgroundPosition: any;
+  @Prop() attributes: any;
+  @Prop() imgSrc: any;
+  @Prop() altText: any;
 
   componentDidLoad() {}
 
@@ -5912,31 +6072,27 @@ export class ImgComponent {
 exports[`Stencil > jsx > Typescript Test > Input 1`] = `
 "import { Builder } from \\"@builder.io/sdk\\";
 
-import { Component, h, Fragment, Event, Prop } from \\"@stencil/core\\";
-
-export interface FormInputProps {
-  type?: string;
-  attributes?: any;
-  name?: string;
-  value?: string;
-  placeholder?: string;
-  defaultValue?: string;
-  required?: boolean;
-  onChange?: (value: string) => void;
-}
+import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"form-input-component\\",
 })
 export class FormInputComponent {
-  @Prop() attributes: FormInputProps[\\"attributes\\"];
-  @Prop() defaultValue: FormInputProps[\\"defaultValue\\"];
-  @Prop() placeholder: FormInputProps[\\"placeholder\\"];
-  @Prop() type: FormInputProps[\\"type\\"];
-  @Prop() name: FormInputProps[\\"name\\"];
-  @Prop() value: FormInputProps[\\"value\\"];
-  @Prop() required: FormInputProps[\\"required\\"];
-  @Event() onChange: any;
+  @Prop() attributes: any;
+  @Prop() defaultValue: any;
+  @Prop() placeholder: any;
+  @Prop() type: any;
+  @Prop() name: any;
+  @Prop() value: any;
+  @Prop() required: any;
+  @Event() change: any;
 
   componentDidLoad() {}
 
@@ -5955,7 +6111,7 @@ export class FormInputComponent {
         value={this.value}
         defaultValue={this.defaultValue}
         required={this.required}
-        onChange={(event) => this.onChange?.(event.target.value)}
+        onChange={(event) => this.change?.(event.target.value)}
       />
     );
   }
@@ -5994,11 +6150,6 @@ export class Stepper {
 exports[`Stencil > jsx > Typescript Test > NestedStore 1`] = `
 "import { Component, h, Fragment, State } from \\"@stencil/core\\";
 
-type MyStore = {
-  _id?: string;
-  _messageId?: string;
-};
-
 @Component({
   tag: \\"nested-store\\",
 })
@@ -6023,17 +6174,12 @@ export class NestedStore {
 exports[`Stencil > jsx > Typescript Test > RawText 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface RawTextProps {
-  attributes?: any;
-  text?: string; // builderBlock?: any;
-}
-
 @Component({
   tag: \\"raw-text\\",
 })
 export class RawText {
-  @Prop() attributes: RawTextProps[\\"attributes\\"];
-  @Prop() text: RawTextProps[\\"text\\"];
+  @Prop() attributes: any;
+  @Prop() text: any;
 
   componentDidLoad() {}
 
@@ -6052,19 +6198,12 @@ export class RawText {
 exports[`Stencil > jsx > Typescript Test > Section 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface SectionProps {
-  maxWidth?: number;
-  attributes?: any;
-  children?: any;
-}
-
 @Component({
   tag: \\"section-component\\",
 })
 export class SectionComponent {
-  @Prop() attributes: SectionProps[\\"attributes\\"];
-  @Prop() maxWidth: SectionProps[\\"maxWidth\\"];
-  @Prop() children: SectionProps[\\"children\\"];
+  @Prop() attributes: any;
+  @Prop() maxWidth: any;
 
   componentDidLoad() {}
 
@@ -6091,18 +6230,11 @@ export class SectionComponent {
 exports[`Stencil > jsx > Typescript Test > Section 2`] = `
 "import { Component, h, Fragment, Host, Prop, State } from \\"@stencil/core\\";
 
-export interface SectionProps {
-  maxWidth?: number;
-  attributes?: any;
-  children?: any;
-}
-
 @Component({
   tag: \\"section-state-component\\",
 })
 export class SectionStateComponent {
-  @Prop() attributes: SectionProps[\\"attributes\\"];
-  @Prop() children: SectionProps[\\"children\\"];
+  @Prop() attributes: any;
   @State() max = 42;
   @State() items = [42];
 
@@ -6135,26 +6267,15 @@ exports[`Stencil > jsx > Typescript Test > Select 1`] = `
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface FormSelectProps {
-  options?: {
-    name?: string;
-    value: string;
-  }[];
-  attributes?: any;
-  name?: string;
-  value?: string;
-  defaultValue?: string;
-}
-
 @Component({
   tag: \\"select-component\\",
 })
 export class SelectComponent {
-  @Prop() attributes: FormSelectProps[\\"attributes\\"];
-  @Prop() value: FormSelectProps[\\"value\\"];
-  @Prop() defaultValue: FormSelectProps[\\"defaultValue\\"];
-  @Prop() name: FormSelectProps[\\"name\\"];
-  @Prop() options: FormSelectProps[\\"options\\"];
+  @Prop() attributes: any;
+  @Prop() value: any;
+  @Prop() defaultValue: any;
+  @Prop() name: any;
+  @Prop() options: any;
 
   componentDidLoad() {}
 
@@ -6186,10 +6307,6 @@ export class SelectComponent {
 exports[`Stencil > jsx > Typescript Test > SlotDefault 1`] = `
 "import { Component, h, Fragment } from \\"@stencil/core\\";
 
-type Props = {
-  [key: string]: string;
-};
-
 @Component({
   tag: \\"slot-code\\",
 })
@@ -6213,10 +6330,6 @@ exports[`Stencil > jsx > Typescript Test > SlotHtml 1`] = `
 "import { ContentSlotCode } from \\"./content-slot-jsx.raw\\";
 
 import { Component, h, Fragment } from \\"@stencil/core\\";
-
-type Props = {
-  [key: string]: string;
-};
 
 @Component({
   tag: \\"slot-code\\",
@@ -6242,10 +6355,6 @@ exports[`Stencil > jsx > Typescript Test > SlotJsx 1`] = `
 
 import { Component, h, Fragment } from \\"@stencil/core\\";
 
-type Props = {
-  [key: string]: string;
-};
-
 @Component({
   tag: \\"slot-code\\",
 })
@@ -6265,10 +6374,6 @@ export class SlotCode {
 
 exports[`Stencil > jsx > Typescript Test > SlotNamed 1`] = `
 "import { Component, h, Fragment } from \\"@stencil/core\\";
-
-type Props = {
-  [key: string]: string;
-};
 
 @Component({
   tag: \\"slot-code\\",
@@ -6295,16 +6400,11 @@ exports[`Stencil > jsx > Typescript Test > Stamped.io 1`] = `
 
 import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-type SmileReviewsProps = {
-  productId: string;
-  apiKey: string;
-};
-
 @Component({
   tag: \\"smile-reviews\\",
 
   styles: \`
-        .input {
+          .input {
           display: block;
         }
         .textarea {
@@ -6330,8 +6430,8 @@ type SmileReviewsProps = {
 \`,
 })
 export class SmileReviews {
-  @Prop() apiKey: SmileReviewsProps[\\"apiKey\\"];
-  @Prop() productId: SmileReviewsProps[\\"productId\\"];
+  @Prop() apiKey: any;
+  @Prop() productId: any;
   @State() reviews = [];
   @State() name = \\"test\\";
   @State() showReviewPrompt = false;
@@ -6467,17 +6567,12 @@ export class MyComponent {
 exports[`Stencil > jsx > Typescript Test > Submit 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface ButtonProps {
-  attributes?: any;
-  text?: string;
-}
-
 @Component({
   tag: \\"submit-button\\",
 })
 export class SubmitButton {
-  @Prop() attributes: ButtonProps[\\"attributes\\"];
-  @Prop() text: ButtonProps[\\"text\\"];
+  @Prop() attributes: any;
+  @Prop() text: any;
 
   componentDidLoad() {}
 
@@ -6497,20 +6592,12 @@ exports[`Stencil > jsx > Typescript Test > Text 1`] = `
 
 import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface TextProps {
-  attributes?: any;
-  rtlMode: boolean;
-  text?: string;
-  content?: string;
-  builderBlock?: any;
-}
-
 @Component({
   tag: \\"text\\",
 })
 export class Text {
-  @Prop() text: TextProps[\\"text\\"];
-  @Prop() content: TextProps[\\"content\\"];
+  @Prop() text: any;
+  @Prop() content: any;
   @State() name = \\"Decadef20\\";
 
   componentDidLoad() {}
@@ -6538,23 +6625,15 @@ export class Text {
 exports[`Stencil > jsx > Typescript Test > Textarea 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface TextareaProps {
-  attributes?: any;
-  name?: string;
-  value?: string;
-  defaultValue?: string;
-  placeholder?: string;
-}
-
 @Component({
   tag: \\"textarea\\",
 })
 export class Textarea {
-  @Prop() attributes: TextareaProps[\\"attributes\\"];
-  @Prop() placeholder: TextareaProps[\\"placeholder\\"];
-  @Prop() name: TextareaProps[\\"name\\"];
-  @Prop() value: TextareaProps[\\"value\\"];
-  @Prop() defaultValue: TextareaProps[\\"defaultValue\\"];
+  @Prop() attributes: any;
+  @Prop() placeholder: any;
+  @Prop() name: any;
+  @Prop() value: any;
+  @Prop() defaultValue: any;
 
   componentDidLoad() {}
 
@@ -6574,30 +6653,29 @@ export class Textarea {
 `;
 
 exports[`Stencil > jsx > Typescript Test > UseValueAndFnFromStore 1`] = `
-"import { Component, h, Fragment, Event, Prop, State } from \\"@stencil/core\\";
-
-type MyProps = {
-  onChange?: (active: boolean) => void;
-};
-type MyStore = {
-  _id?: string;
-  _active?: boolean;
-  _do?: (id?: string) => void;
-};
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+  State,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"use-value-and-fn-from-store\\",
 })
 export class UseValueAndFnFromStore {
-  @Event() onChange: any;
+  @Event() change: any;
   @State() _id = \\"abc\\";
   @State() _active = false;
 
   _do(id?: string) {
     this._active = !!id;
 
-    if (this.onChange) {
-      this.onChange.emit(this._active);
+    if (this.change) {
+      this.change.emit(this._active);
     }
   }
 
@@ -6619,45 +6697,19 @@ export class UseValueAndFnFromStore {
 exports[`Stencil > jsx > Typescript Test > Video 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface VideoProps {
-  attributes?: any;
-  video?: string;
-  autoPlay?: boolean;
-  controls?: boolean;
-  muted?: boolean;
-  loop?: boolean;
-  playsInline?: boolean;
-  aspectRatio?: number;
-  width?: number;
-  height?: number;
-  fit?: \\"contain\\" | \\"cover\\" | \\"fill\\";
-  position?:
-    | \\"center\\"
-    | \\"top\\"
-    | \\"left\\"
-    | \\"right\\"
-    | \\"bottom\\"
-    | \\"top left\\"
-    | \\"top right\\"
-    | \\"bottom left\\"
-    | \\"bottom right\\";
-  posterImage?: string;
-  lazyLoad?: boolean;
-}
-
 @Component({
   tag: \\"video\\",
 })
 export class Video {
-  @Prop() attributes: VideoProps[\\"attributes\\"];
-  @Prop() fit: VideoProps[\\"fit\\"];
-  @Prop() position: VideoProps[\\"position\\"];
-  @Prop() video: VideoProps[\\"video\\"];
-  @Prop() posterImage: VideoProps[\\"posterImage\\"];
-  @Prop() autoPlay: VideoProps[\\"autoPlay\\"];
-  @Prop() muted: VideoProps[\\"muted\\"];
-  @Prop() controls: VideoProps[\\"controls\\"];
-  @Prop() loop: VideoProps[\\"loop\\"];
+  @Prop() attributes: any;
+  @Prop() fit: any;
+  @Prop() position: any;
+  @Prop() video: any;
+  @Prop() posterImage: any;
+  @Prop() autoPlay: any;
+  @Prop() muted: any;
+  @Prop() controls: any;
+  @Prop() loop: any;
 
   componentDidLoad() {}
 
@@ -6796,22 +6848,17 @@ export class MyBasicForNoTagRefComponent {
 exports[`Stencil > jsx > Typescript Test > basicForwardRef 1`] = `
 "import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface Props {
-  showInput: boolean;
-  inputRef: HTMLInputElement;
-}
-
 @Component({
   tag: \\"my-basic-forward-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
 })
 export class MyBasicForwardRefComponent {
-  @Prop() inputRef: Props[\\"inputRef\\"];
+  @Prop() inputRef: any;
   @State() name = \\"PatrickJS\\";
 
   componentDidLoad() {}
@@ -6842,22 +6889,17 @@ exports[`Stencil > jsx > Typescript Test > basicForwardRefMetadata 1`] = `
 
 import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-export interface Props {
-  showInput: boolean;
-  inputRef: HTMLInputElement;
-}
-
 @Component({
   tag: \\"my-basic-forward-ref-component\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
 })
 export class MyBasicForwardRefComponent {
-  @Prop() inputRef: Props[\\"inputRef\\"];
+  @Prop() inputRef: any;
   @State() name = \\"PatrickJS\\";
 
   componentDidLoad() {}
@@ -6881,7 +6923,7 @@ export class MyBasicForwardRefComponent {
 `;
 
 exports[`Stencil > jsx > Typescript Test > basicOnUpdateReturn 1`] = `
-"import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-on-update-return-component\\",
@@ -6889,9 +6931,7 @@ exports[`Stencil > jsx > Typescript Test > basicOnUpdateReturn 1`] = `
 export class MyBasicOnUpdateReturnComponent {
   @State() name = \\"PatrickJS\\";
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     const controller = new AbortController();
     const signal = controller.signal;
     fetch(\\"https://patrickjs.com/api/resource.json\\", {
@@ -6906,6 +6946,15 @@ export class MyBasicOnUpdateReturnComponent {
         controller.abort();
       }
     };
+  }
+
+  @Watch(\\"name\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -6946,9 +6995,9 @@ export class BasicRefAttributePassingComponent {
   ) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -6980,6 +7029,7 @@ export class BasicRefAttributePassingComponent {
       this._root,
       \\"basic-ref-attribute-passing-component\\"
     );
+    console.log(\\"onMount\\");
   }
 
   render() {
@@ -7023,9 +7073,9 @@ export class BasicRefAttributePassingCustomRefComponent {
   ) {
     const parent = element?.closest(customElementSelector);
     if (element && parent) {
-      const attributes = parent.attributes;
+      const attributes = [...parent.attributes];
       for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes.item(i);
+        const attr = attributes[i];
         if (
           attr &&
           (attr.name.startsWith(\\"data-\\") || attr.name.startsWith(\\"aria-\\"))
@@ -7085,7 +7135,7 @@ import { Component, h, Fragment } from \\"@stencil/core\\";
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -7116,7 +7166,7 @@ exports[`Stencil > jsx > Typescript Test > class + css 1`] = `
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -7142,7 +7192,7 @@ exports[`Stencil > jsx > Typescript Test > className + css 1`] = `
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -7165,11 +7215,6 @@ exports[`Stencil > jsx > Typescript Test > className 1`] = `
 "import type { JSX } from \\"../../../../jsx-runtime\\";
 
 import { Component, h, Fragment, State } from \\"@stencil/core\\";
-
-type Props = {
-  [key: string]: string | JSX.Element;
-  slotTesting: JSX.Element;
-};
 
 @Component({
   tag: \\"class-name-code\\",
@@ -7198,7 +7243,7 @@ exports[`Stencil > jsx > Typescript Test > classState 1`] = `
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
@@ -7214,6 +7259,37 @@ export class MyBasicComponent {
   render() {
     return (
       <div class={this.classState + \\" div\\"} style={this.styleState}>
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      </div>
+    );
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Typescript Test > classnameProps 1`] = `
+"/**
+          useMetadata:
+          {\\"stencil\\":{\\"propOptions\\":{\\"className\\":{\\"attribute\\":\\"classname\\",\\"mutable\\":false,\\"reflect\\":false}}}}
+          */
+
+import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"my-basic-component\\",
+})
+export class MyBasicComponent {
+  @Prop({ attribute: \\"classname\\", mutable: false, reflect: false })
+  className: any;
+  @Prop() type: any;
+
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <div class={this.className}>
+        <slot></slot>
+        {this.type}
         Hello! I can run in React, Vue, Solid, or Liquid!
       </div>
     );
@@ -7249,22 +7325,18 @@ import Context2 from \\"@dummy/2\\";
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface ComponentWithContextProps {
-  content: string;
-}
-
 @Component({
   tag: \\"component-with-context\\",
 })
 export class ComponentWithContext {
-  @Prop() content: ComponentWithContextProps[\\"content\\"];
+  @Prop() content: any;
 
   componentDidLoad() {}
 
   render() {
     return (
       <Fragment>
-        <Fragment>{foo.value}</Fragment>
+        <Fragment>{this.foo.value}</Fragment>
       </Fragment>
     );
   }
@@ -7278,22 +7350,18 @@ import Context2 from \\"@dummy/2\\";
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface ComponentWithContextProps {
-  content: string;
-}
-
 @Component({
   tag: \\"component-with-context\\",
 })
 export class ComponentWithContext {
-  @Prop() content: ComponentWithContextProps[\\"content\\"];
+  @Prop() content: any;
 
   componentDidLoad() {}
 
   render() {
     return (
       <Fragment>
-        <Fragment>{foo.value}</Fragment>
+        <Fragment>{this.foo.value}</Fragment>
         <div>other</div>
       </Fragment>
     );
@@ -7324,30 +7392,27 @@ export class RenderContent {
 `;
 
 exports[`Stencil > jsx > Typescript Test > defaultProps 1`] = `
-"import { Component, h, Fragment, Event, Prop } from \\"@stencil/core\\";
-
-export interface ButtonProps {
-  attributes?: any;
-  text?: string;
-  buttonText?: string; // no default value
-
-  link?: string;
-  openLinkInNewTab?: boolean;
-  onClick?: () => void;
-}
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"button\\",
 })
 export class Button {
-  @Prop() link: ButtonProps[\\"link\\"] = \\"https://builder.io/\\";
-  @Prop() attributes: ButtonProps[\\"attributes\\"];
-  @Prop() openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"] = false;
-  @Prop() text: ButtonProps[\\"text\\"] = \\"default text\\";
-  @Event() onClick: any = () => {
+  @Prop() link: any = \\"https://builder.io/\\";
+  @Prop() attributes: any;
+  @Prop() openLinkInNewTab: any = false;
+  @Prop() text: any = \\"default text\\";
+  @Event() click: any = () => {
     console.log(\\"hi\\");
   };
-  @Prop() buttonText: ButtonProps[\\"buttonText\\"];
+  @Prop() buttonText: any;
 
   componentDidLoad() {}
 
@@ -7367,7 +7432,7 @@ export class Button {
           <button
             type=\\"button\\"
             {...this.attributes}
-            onClick={() => this.onClick.emit()}
+            onClick={() => this.click.emit()}
           >
             {this.buttonText}
           </button>
@@ -7380,25 +7445,24 @@ export class Button {
 `;
 
 exports[`Stencil > jsx > Typescript Test > defaultPropsOutsideComponent 1`] = `
-"import { Component, h, Fragment, Event, Prop } from \\"@stencil/core\\";
-
-export interface ButtonProps {
-  attributes?: any;
-  text?: string;
-  link?: string;
-  openLinkInNewTab?: boolean;
-  onClick: () => void;
-}
+"import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
 
 @Component({
   tag: \\"button\\",
 })
 export class Button {
-  @Prop() link: ButtonProps[\\"link\\"] = \\"https://builder.io/\\";
-  @Prop() attributes: ButtonProps[\\"attributes\\"];
-  @Prop() openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"] = false;
-  @Prop() text: ButtonProps[\\"text\\"] = \\"default text\\";
-  @Event() onClick: any = () => {};
+  @Prop() link: any = \\"https://builder.io/\\";
+  @Prop() attributes: any;
+  @Prop() openLinkInNewTab: any = false;
+  @Prop() text: any = \\"default text\\";
+  @Event() click: any = () => {};
 
   componentDidLoad() {}
 
@@ -7418,7 +7482,7 @@ export class Button {
           <button
             type=\\"button\\"
             {...this.attributes}
-            onClick={(event) => this.onClick.emit(event)}
+            onClick={(event) => this.click.emit(event)}
           >
             {this.text}
           </button>
@@ -7431,21 +7495,17 @@ export class Button {
 `;
 
 exports[`Stencil > jsx > Typescript Test > defaultValsWithTypes 1`] = `
-"const DEFAULT_VALUES: Props = {
-  name: \\"Sami\\",
-};
-
-import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
-
-type Props = {
-  name: string;
-};
+"import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"component-with-types\\",
 })
 export class ComponentWithTypes {
-  @Prop() name: Props[\\"name\\"];
+  @Prop() name: any;
+
+  DEFAULT_VALUES = {
+    name: \\"Sami\\",
+  };
 
   componentDidLoad() {}
 
@@ -7454,7 +7514,7 @@ export class ComponentWithTypes {
       <div>
         {\\" \\"}
         Hello
-        {this.name || DEFAULT_VALUES.name}
+        {this.name || this.DEFAULT_VALUES.name}
       </div>
     );
   }
@@ -7469,7 +7529,7 @@ exports[`Stencil > jsx > Typescript Test > eventInputAndChange 1`] = `
   tag: \\"event-input-and-change\\",
 
   styles: \`
-        .input {
+          .input {
           color: red;
         }
 \`,
@@ -7491,6 +7551,55 @@ export class EventInputAndChange {
         Hello! I can run in React, Vue, Solid, or Liquid!
       </div>
     );
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Typescript Test > eventProps 1`] = `
+"import { EventProps, EventState } from \\"./event-props.type\\";
+
+import {
+  Component,
+  h,
+  Fragment,
+  Event,
+  EventEmitter,
+  Prop,
+} from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"event-props-component\\",
+})
+export class EventPropsComponent {
+  @Event() getVoid: EventEmitter<
+    Parameters<Required<EventProps>[\\"onGetVoid\\"]>[number]
+  > | void;
+  @Event() enter: EventEmitter<
+    Parameters<Required<EventProps>[\\"onEnter\\"]>[number]
+  > | void;
+  @Event() pass: EventEmitter<
+    Parameters<Required<EventProps>[\\"onPass\\"]>[number]
+  > | void;
+
+  handleClick() {
+    if (this.getVoid) {
+      this.getVoid.emit();
+    }
+
+    if (this.enter) {
+      console.log(this.enter.emit());
+    }
+
+    if (this.pass) {
+      this.pass.emit(\\"test\\");
+    }
+  }
+
+  componentDidLoad() {}
+
+  render() {
+    return <button onClick={() => this.handleClick()}>Test</button>;
   }
 }
 "
@@ -7556,10 +7665,6 @@ export class FigmaButton {
 exports[`Stencil > jsx > Typescript Test > functionProps 1`] = `
 "import { Component, h, Fragment } from \\"@stencil/core\\";
 
-export interface MyBasicComponentProps {
-  id: string;
-}
-
 @Component({
   tag: \\"my-basic-component\\",
 })
@@ -7595,15 +7700,11 @@ export class MyBasicComponent {
 exports[`Stencil > jsx > Typescript Test > getterState 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface ButtonProps {
-  foo: string;
-}
-
 @Component({
   tag: \\"button\\",
 })
 export class Button {
-  @Prop() foo: ButtonProps[\\"foo\\"];
+  @Prop() foo: any;
 
   get foo2() {
     return this.foo + \\"foo\\";
@@ -7636,17 +7737,11 @@ import { RenderBlock } from \\"./builder-render-block.raw\\";
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-type RenderContentProps = {
-  options?: GetContentOptions;
-  content: BuilderContent;
-  renderContentProps: RenderBlockProps;
-};
-
 @Component({
   tag: \\"render-content\\",
 })
 export class RenderContent {
-  @Prop() renderContentProps: RenderContentProps[\\"renderContentProps\\"];
+  @Prop() renderContentProps: any;
 
   getRenderContentProps(block, index) {
     return {
@@ -7662,6 +7757,34 @@ export class RenderContent {
       <render-block
         {...this.getRenderContentProps(this.renderContentProps.block, 0)}
       ></render-block>
+    );
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Typescript Test > layerName 1`] = `
+"import { Component, h, Fragment } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"my-layer-name-component\\",
+
+  styles: \`
+          .layer-name {
+          padding: 10px;
+        }
+\`,
+})
+export class MyLayerNameComponent {
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <section>
+        <div class=\\"layer-name\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+      </section>
     );
   }
 }
@@ -7690,7 +7813,7 @@ export class MultipleOnUpdate {
 `;
 
 exports[`Stencil > jsx > Typescript Test > multipleOnUpdateWithDeps 1`] = `
-"import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"multiple-on-update-with-deps\\",
@@ -7701,19 +7824,37 @@ export class MultipleOnUpdateWithDeps {
   @State() c = \\"c\\";
   @State() d = \\"d\\";
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"Runs when a or b changes\\", this.a, this.b);
 
     if (this.a === \\"a\\") {
       this.a = \\"b\\";
     }
+  }
+
+  @Watch(\\"a\\")
+  @Watch(\\"b\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  watch1Fn() {
     console.log(\\"Runs when c or d changes\\", this.c, this.d);
 
     if (this.a === \\"a\\") {
       this.a = \\"b\\";
     }
+  }
+
+  @Watch(\\"c\\")
+  @Watch(\\"d\\")
+  watch1() {
+    this.watch1Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
+    this.watch1Fn();
   }
 
   render() {
@@ -7750,7 +7891,7 @@ exports[`Stencil > jsx > Typescript Test > nestedStyles 1`] = `
   tag: \\"nested-styles\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           --bar: red;
           color: var(--bar);
@@ -7782,6 +7923,60 @@ export class NestedStyles {
 
   render() {
     return <div class=\\"div\\">Hello world</div>;
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Typescript Test > normalizeLayerNames 1`] = `
+"import { Component, h, Fragment } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"my-normalized-layer-names-component\\",
+
+  styles: \`
+          .css-0 {
+          margin: 10px;
+        }
+        .css-123 {
+          padding: 10px;
+        }
+        .name-123 {
+          border: 1px solid;
+        }
+        .name {
+          color: red;
+        }
+        .name-789 {
+          background: blue;
+        }
+        .div {
+          background: blue;
+        }
+\`,
+})
+export class MyNormalizedLayerNamesComponent {
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <section>
+        <div>Emoji</div>
+        <div>Dashes</div>
+        <div>CamelCase</div>
+        <div>Special chars</div>
+        <div>Special chars with dashes</div>
+        <div class=\\"css-0\\">Single Number</div>
+        <div class=\\"css-123\\">Multiple Numbers</div>
+        <div class=\\"name-123\\">Chars with numbers at end</div>
+        <div class=\\"name\\">Chars with numbers at start</div>
+        <div class=\\"name-789\\">Numnbers separated by dash</div>
+        <div>Emoji</div>
+        <div class=\\"div\\" data-name=\\"1\\">
+          Number
+        </div>
+      </section>
+    );
   }
 }
 "
@@ -7839,21 +8034,13 @@ export class OnInit {
 `;
 
 exports[`Stencil > jsx > Typescript Test > onInit 1`] = `
-"export const defaultValues = {
-  name: \\"PatrickJS\\",
-};
-
-import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
-
-type Props = {
-  name: string;
-};
+"import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"on-init\\",
 })
 export class OnInit {
-  @Prop() name: Props[\\"name\\"];
+  @Prop() name: any;
   @State() name = \\"\\";
 
   componentDidLoad() {}
@@ -7957,24 +8144,29 @@ export class OnUpdate {
 `;
 
 exports[`Stencil > jsx > Typescript Test > onUpdateWithDeps 1`] = `
-"import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
-
-type Props = {
-  size: string;
-};
+"import { Component, h, Fragment, Watch, Prop, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"on-update-with-deps\\",
 })
 export class OnUpdateWithDeps {
-  @Prop() size: Props[\\"size\\"];
+  @Prop() size: any;
   @State() a = \\"a\\";
   @State() b = \\"b\\";
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"Runs when a, b or size changes\\", this.a, this.b, this.size);
+  }
+
+  @Watch(\\"a\\")
+  @Watch(\\"b\\")
+  @Watch(\\"size\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -7985,23 +8177,7 @@ export class OnUpdateWithDeps {
 `;
 
 exports[`Stencil > jsx > Typescript Test > preserveExportOrLocalStatement 1`] = `
-"const b = 3;
-const foo = () => {};
-export const a = 3;
-export const bar = () => {};
-export function run<T>(value: T) {}
-
-import { Component, h, Fragment } from \\"@stencil/core\\";
-
-type Types = {
-  s: any[];
-};
-interface IPost {
-  len: number;
-}
-export interface MyBasicComponentProps {
-  id: string;
-}
+"import { Component, h, Fragment } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-component\\",
@@ -8019,24 +8195,11 @@ export class MyBasicComponent {
 exports[`Stencil > jsx > Typescript Test > preserveTyping 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export type A = \\"test\\";
-export interface C {
-  n: \\"test\\";
-}
-type B = \\"test2\\";
-interface D {
-  n: \\"test\\";
-}
-export interface MyBasicComponentProps {
-  name: string;
-  age?: number;
-}
-
 @Component({
   tag: \\"my-basic-component\\",
 })
 export class MyBasicComponent {
-  @Prop() name: MyBasicComponentProps[\\"name\\"];
+  @Prop() name: any;
 
   componentDidLoad() {}
 
@@ -8055,17 +8218,11 @@ export class MyBasicComponent {
 exports[`Stencil > jsx > Typescript Test > propsDestructure 1`] = `
 "import { Component, h, Fragment, Prop, State } from \\"@stencil/core\\";
 
-type Props = {
-  children: any;
-  type: string;
-};
-
 @Component({
   tag: \\"my-basic-component\\",
 })
 export class MyBasicComponent {
-  @Prop() children: Props[\\"children\\"];
-  @Prop() type: Props[\\"type\\"];
+  @Prop() type: any;
   @State() name = \\"Decadef20\\";
 
   componentDidLoad() {}
@@ -8085,11 +8242,6 @@ export class MyBasicComponent {
 
 exports[`Stencil > jsx > Typescript Test > propsInterface 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
-
-interface Person {
-  name: string;
-  age?: number;
-}
 
 @Component({
   tag: \\"my-basic-component\\",
@@ -8114,16 +8266,11 @@ export class MyBasicComponent {
 exports[`Stencil > jsx > Typescript Test > propsType 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-type Person = {
-  name: string;
-  age?: number;
-};
-
 @Component({
   tag: \\"my-basic-component\\",
 })
 export class MyBasicComponent {
-  @Prop() name: Person[\\"name\\"];
+  @Prop() name: any;
 
   componentDidLoad() {}
 
@@ -8195,17 +8342,12 @@ import type { RepeatData } from \\"./types.js\\";
 
 import { Component, h, Fragment, Host, Prop } from \\"@stencil/core\\";
 
-export type RenderBlockProps = {
-  block: BuilderBlock;
-  context: BuilderContextInterface;
-};
-
 @Component({
   tag: \\"render-block\\",
 })
 export class RenderBlock {
-  @Prop() block: RenderBlockProps[\\"block\\"];
-  @Prop() context: RenderBlockProps[\\"context\\"];
+  @Prop() block: any;
+  @Prop() context: any;
 
   get component() {
     const componentName = getProcessedBlock({
@@ -8442,36 +8584,34 @@ import {
 } from \\"@dummy/injection-js\\";
 import { RenderBlocks } from \\"@dummy/RenderBlocks.lite.tsx\\";
 
-import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
-
-type Props = {
-  customComponents: string[];
-  content: {
-    blocks: any[];
-    id: string;
-  };
-};
+import { Component, h, Fragment, Watch, Prop } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"render-content\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: columns;
         }
 \`,
 })
 export class RenderContent {
-  @Prop() customComponents: Props[\\"customComponents\\"];
-  @Prop() content: Props[\\"content\\"];
+  @Prop() customComponents: any;
+  @Prop() content: any;
+
+  watch0Fn() {
+    dispatchNewContentToVisualEditor(this.content);
+  }
+
+  @Watch(\\"content\\")
+  watch0() {
+    this.watch0Fn();
+  }
 
   componentDidLoad() {
     sendComponentsToVisualEditor(this.customComponents);
-  }
-
-  componentDidUpdate() {
-    dispatchNewContentToVisualEditor(this.content);
+    this.watch0Fn();
   }
 
   render() {
@@ -8488,21 +8628,14 @@ export class RenderContent {
 exports[`Stencil > jsx > Typescript Test > rootFragmentMultiNode 1`] = `
 "import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export interface ButtonProps {
-  attributes?: any;
-  text?: string;
-  link?: string;
-  openLinkInNewTab?: boolean;
-}
-
 @Component({
   tag: \\"button\\",
 })
 export class Button {
-  @Prop() link: ButtonProps[\\"link\\"];
-  @Prop() attributes: ButtonProps[\\"attributes\\"];
-  @Prop() openLinkInNewTab: ButtonProps[\\"openLinkInNewTab\\"];
-  @Prop() text: ButtonProps[\\"text\\"];
+  @Prop() link: any;
+  @Prop() attributes: any;
+  @Prop() openLinkInNewTab: any;
+  @Prop() text: any;
 
   componentDidLoad() {}
 
@@ -8563,7 +8696,6 @@ exports[`Stencil > jsx > Typescript Test > self-referencing component with child
 })
 export class MyComponent {
   @Prop() name: any;
-  @Prop() children: any;
 
   componentDidLoad() {}
 
@@ -8611,35 +8743,34 @@ export class SetState {
 `;
 
 exports[`Stencil > jsx > Typescript Test > signalsOnUpdate 1`] = `
-"import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
-
-type Props = {
-  id: string;
-  foo: {
-    bar: {
-      baz: number;
-    };
-  };
-};
+"import { Component, h, Fragment, Watch, Prop } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-basic-component\\",
 
   styles: \`
-        .div {
+          .div {
           padding: 10px;
         }
 \`,
 })
 export class MyBasicComponent {
-  @Prop() id: Props[\\"id\\"];
-  @Prop() foo: Props[\\"foo\\"];
+  @Prop() id: any;
+  @Prop() foo: any;
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     console.log(\\"props.id changed\\", this.id);
     console.log(\\"props.foo.value.bar.baz changed\\", this.foo.bar.baz);
+  }
+
+  @Watch(\\"id\\")
+  @Watch(\\"foo.bar.baz\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -8755,7 +8886,7 @@ exports[`Stencil > jsx > Typescript Test > styleClassAndCss 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: column;
           align-items: stretch;
@@ -8786,7 +8917,7 @@ exports[`Stencil > jsx > Typescript Test > stylePropClassAndCss 1`] = `
   tag: \\"style-prop-class-and-css\\",
 
   styles: \`
-        .div {
+          .div {
           display: flex;
           flex-direction: column;
           align-items: stretch;
@@ -8873,21 +9004,41 @@ import type { Foo as Foo2 } from \\"./type-export\\";
 
 import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
 
-export type TypeDependencyProps = {
-  foo: Foo;
-  foo2: Foo2;
-};
-
 @Component({
   tag: \\"type-dependency\\",
 })
 export class TypeDependency {
-  @Prop() foo: TypeDependencyProps[\\"foo\\"];
+  @Prop() foo: any;
 
   componentDidLoad() {}
 
   render() {
     return <div>{this.foo}</div>;
+  }
+}
+"
+`;
+
+exports[`Stencil > jsx > Typescript Test > typeExternalProps 1`] = `
+"import { FooProps } from \\"./foo-props\\";
+
+import { Component, h, Fragment, Prop } from \\"@stencil/core\\";
+
+@Component({
+  tag: \\"type-external-props\\",
+})
+export class TypeExternalProps {
+  @Prop() name: FooProps[\\"name\\"];
+
+  componentDidLoad() {}
+
+  render() {
+    return (
+      <div>
+        Hello
+        {this.name}!{\\" \\"}
+      </div>
+    );
   }
 }
 "
@@ -8920,12 +9071,6 @@ export class TypeExternalStore {
 
 exports[`Stencil > jsx > Typescript Test > typeGetterStore 1`] = `
 "import { Component, h, Fragment, State } from \\"@stencil/core\\";
-
-type GetterStore = {
-  getName: () => string;
-  name: string;
-  get test(): string;
-};
 
 @Component({
   tag: \\"type-getter-store\\",
@@ -8965,7 +9110,7 @@ exports[`Stencil > jsx > Typescript Test > use-style 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        button {
+          button {
           background: blue;
           color: white;
           font-size: 12px;
@@ -8990,7 +9135,7 @@ exports[`Stencil > jsx > Typescript Test > use-style-and-css 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        button {
+          button {
           font-size: 12px;
           outline: 1px solid black;
         }
@@ -9022,7 +9167,7 @@ exports[`Stencil > jsx > Typescript Test > use-style-outside-component 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        button {
+          button {
           background: blue;
           color: white;
           font-size: 12px;
@@ -9429,7 +9574,7 @@ export class MyComponent {
 `;
 
 exports[`Stencil > svelte > Javascript Test > reactiveWithFn 1`] = `
-"import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-component\\",
@@ -9443,10 +9588,18 @@ export class MyComponent {
     this.result = a_ * b_;
   };
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     this.calculateResult(this.a, this.b);
+  }
+
+  @Watch(\\"a\\")
+  @Watch(\\"b\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -9501,7 +9654,7 @@ exports[`Stencil > svelte > Javascript Test > style 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        input {
+          input {
           color: red;
           font-size: 12px;
         }
@@ -9886,7 +10039,7 @@ export class MyComponent {
 `;
 
 exports[`Stencil > svelte > Typescript Test > reactiveWithFn 1`] = `
-"import { Component, h, Fragment, State } from \\"@stencil/core\\";
+"import { Component, h, Fragment, Watch, State } from \\"@stencil/core\\";
 
 @Component({
   tag: \\"my-component\\",
@@ -9900,10 +10053,18 @@ export class MyComponent {
     this.result = a_ * b_;
   };
 
-  componentDidLoad() {}
-
-  componentDidUpdate() {
+  watch0Fn() {
     this.calculateResult(this.a, this.b);
+  }
+
+  @Watch(\\"a\\")
+  @Watch(\\"b\\")
+  watch0() {
+    this.watch0Fn();
+  }
+
+  componentDidLoad() {
+    this.watch0Fn();
   }
 
   render() {
@@ -9958,7 +10119,7 @@ exports[`Stencil > svelte > Typescript Test > style 1`] = `
   tag: \\"my-component\\",
 
   styles: \`
-        input {
+          input {
           color: red;
           font-size: 12px;
         }

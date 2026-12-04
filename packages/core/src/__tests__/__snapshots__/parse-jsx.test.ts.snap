@@ -738,6 +738,10 @@ exports[`Parse JSX > Javascript > AdvancedRef 1`] = `
       {
         "code": "console.log('Received an update')",
         "deps": "[inputRef, inputNoArgRef]",
+        "depsArray": [
+          "inputRef",
+          "inputNoArgRef",
+        ],
       },
     ],
   },
@@ -1070,8 +1074,8 @@ exports[`Parse JSX > Javascript > Basic Context 1`] = `
           "@type": "@builder.io/mitosis/node",
           "bindings": {
             "onChange": {
-              "bindingType": "expression",
-              "code": "state.onChange",
+              "bindingType": "function",
+              "code": "state.onChange()",
               "type": "single",
             },
           },
@@ -1252,7 +1256,7 @@ exports[`Parse JSX > Javascript > Basic Outputs 1`] = `
     "onEvent": [],
     "onMount": [
       {
-        "code": "props.onMessage(state.name);
+        "code": "props.onMessageChange(state.name);
 props.onEvent(props.message)",
         "onSSR": false,
       },
@@ -1297,7 +1301,7 @@ exports[`Parse JSX > Javascript > Basic Outputs Meta 1`] = `
     "onEvent": [],
     "onMount": [
       {
-        "code": "props.onMessage(state.name);
+        "code": "props.onMessageChange(state.name);
 props.onEvent(props.message)",
         "onSSR": false,
       },
@@ -1549,6 +1553,31 @@ exports[`Parse JSX > Javascript > BasicChildComponent 1`] = `
               "properties": {},
               "scope": {},
             },
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {
+                "onEvent": {
+                  "bindingType": "function",
+                  "code": "state.log('Test')",
+                  "type": "single",
+                },
+                "onMessageChange": {
+                  "arguments": [
+                    "name",
+                  ],
+                  "bindingType": "function",
+                  "code": "state.name = name",
+                  "type": "single",
+                },
+              },
+              "children": [],
+              "meta": {},
+              "name": "MyBasicOutputsComponent",
+              "properties": {
+                "message": "Test",
+              },
+              "scope": {},
+            },
           ],
           "meta": {},
           "name": "div",
@@ -1582,6 +1611,13 @@ exports[`Parse JSX > Javascript > BasicChildComponent 1`] = `
     {
       "importKind": "value",
       "imports": {
+        "MyBasicOutputsComponent": "default",
+      },
+      "path": "./basic-outputs.raw",
+    },
+    {
+      "importKind": "value",
+      "imports": {
         "MyBasicComponent": "default",
       },
       "path": "./basic.raw",
@@ -1596,6 +1632,12 @@ exports[`Parse JSX > Javascript > BasicChildComponent 1`] = `
       "code": "'PatrickJS'",
       "propertyType": "normal",
       "type": "property",
+    },
+    "log": {
+      "code": "function log(message) {
+  console.log(message);
+}",
+      "type": "function",
     },
     "name": {
       "code": "'Steve'",
@@ -2220,6 +2262,9 @@ exports[`Parse JSX > Javascript > BasicRefPrevious 1`] = `
       {
         "code": "prevCount = state.count",
         "deps": "[state.count]",
+        "depsArray": [
+          "state.count",
+        ],
       },
     ],
   },
@@ -5672,6 +5717,7 @@ exports[`Parse JSX > Javascript > UseValueAndFnFromStore 1`] = `
   state._do(state._id);
 }",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -6464,6 +6510,9 @@ return () => {
   }
 }",
         "deps": "[state.name]",
+        "depsArray": [
+          "state.name",
+        ],
       },
     ],
   },
@@ -6522,7 +6571,12 @@ exports[`Parse JSX > Javascript > basicRefAttributePassing 1`] = `
   "exports": {},
   "hooks": {
     "onEvent": [],
-    "onMount": [],
+    "onMount": [
+      {
+        "code": "console.log('onMount')",
+        "onSSR": false,
+      },
+    ],
   },
   "imports": [],
   "inputs": [],
@@ -6995,6 +7049,101 @@ exports[`Parse JSX > Javascript > classState 1`] = `
       "type": "property",
     },
   },
+  "subComponents": [],
+}
+`;
+
+exports[`Parse JSX > Javascript > classnameProps 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {
+        "class": {
+          "bindingType": "expression",
+          "code": "props.className",
+          "type": "single",
+        },
+      },
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "_text": {
+              "bindingType": "expression",
+              "code": "props.children",
+              "type": "single",
+            },
+          },
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {},
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "_text": {
+              "bindingType": "expression",
+              "code": "props.type",
+              "type": "single",
+            },
+          },
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {},
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    ",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "div",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {
+    "useMetadata": {
+      "stencil": {
+        "propOptions": {
+          "className": {
+            "attribute": "classname",
+            "mutable": false,
+            "reflect": false,
+          },
+        },
+      },
+    },
+  },
+  "name": "MyBasicComponent",
+  "refs": {},
+  "state": {},
   "subComponents": [],
 }
 `;
@@ -7845,6 +7994,74 @@ exports[`Parse JSX > Javascript > eventInputAndChange 1`] = `
 }
 `;
 
+exports[`Parse JSX > Javascript > eventProps 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {
+        "onClick": {
+          "bindingType": "function",
+          "code": "state.handleClick()",
+          "type": "single",
+        },
+      },
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "Test",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "button",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {},
+  "name": "EventPropsComponent",
+  "refs": {},
+  "state": {
+    "handleClick": {
+      "code": "handleClick() {
+  if (props.onGetVoid) {
+    props.onGetVoid();
+  }
+
+  if (props.onEnter) {
+    console.log(props.onEnter());
+  }
+
+  if (props.onPass) {
+    props.onPass('test');
+  }
+}",
+      "type": "method",
+    },
+  },
+  "subComponents": [],
+}
+`;
+
 exports[`Parse JSX > Javascript > expressionState 1`] = `
 {
   "@type": "@builder.io/mitosis/component",
@@ -8293,6 +8510,73 @@ exports[`Parse JSX > Javascript > import types 1`] = `
 }
 `;
 
+exports[`Parse JSX > Javascript > layerName 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {},
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  padding: '10px'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "🌟layer-name",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "section",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {},
+  "name": "MyLayerNameComponent",
+  "refs": {},
+  "state": {},
+  "subComponents": [],
+}
+`;
+
 exports[`Parse JSX > Javascript > multipleOnUpdate 1`] = `
 {
   "@type": "@builder.io/mitosis/component",
@@ -8319,10 +8603,12 @@ exports[`Parse JSX > Javascript > multipleOnUpdate 1`] = `
       {
         "code": "console.log('Runs on every update/rerender')",
         "deps": "",
+        "depsArray": [],
       },
       {
         "code": "console.log('Runs on every update/rerender as well')",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -8366,6 +8652,10 @@ if (state.a === 'a') {
   state.a = 'b';
 }",
         "deps": "[state.a, state.b]",
+        "depsArray": [
+          "state.a",
+          "state.b",
+        ],
       },
       {
         "code": "console.log('Runs when c or d changes', state.c, state.d);
@@ -8374,6 +8664,10 @@ if (state.a === 'a') {
   state.a = 'b';
 }",
         "deps": "[state.c, state.d]",
+        "depsArray": [
+          "state.c",
+          "state.d",
+        ],
       },
     ],
   },
@@ -8650,6 +8944,376 @@ exports[`Parse JSX > Javascript > nestedStyles 1`] = `
   "inputs": [],
   "meta": {},
   "name": "NestedStyles",
+  "refs": {},
+  "state": {},
+  "subComponents": [],
+}
+`;
+
+exports[`Parse JSX > Javascript > normalizeLayerNames 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {},
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Emoji",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "🌟layer-name",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Dashes",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "---",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "CamelCase",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "CamelCase",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Special chars",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "123my@Class-Name!",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Special chars with dashes",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "--my--@custom--name--",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  margin: '10px'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Single Number
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "0",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  padding: '10px'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Multiple Numbers
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "123",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  border: '1px solid'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Chars with numbers at end
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "name123",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  color: 'red'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Chars with numbers at start
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "456name",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  background: 'blue'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Numnbers separated by dash
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "name-789",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Emoji",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "🚀",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  background: 'blue'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Number
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "data-name": "1",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "section",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {},
+  "name": "MyNormalizedLayerNamesComponent",
   "refs": {},
   "state": {},
   "subComponents": [],
@@ -9013,6 +9677,7 @@ exports[`Parse JSX > Javascript > onUpdate 1`] = `
       {
         "code": "console.log('Runs on every update/rerender')",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -9052,6 +9717,11 @@ exports[`Parse JSX > Javascript > onUpdateWithDeps 1`] = `
       {
         "code": "console.log('Runs when a, b or size changes', state.a, state.b, props.size)",
         "deps": "[state.a, state.b, props.size]",
+        "depsArray": [
+          "state.a",
+          "state.b",
+          "props.size",
+        ],
       },
     ],
   },
@@ -9426,6 +10096,7 @@ exports[`Parse JSX > Javascript > referencingFunInsideHook 1`] = `
   someOption: state.bar
 })",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -10129,6 +10800,9 @@ exports[`Parse JSX > Javascript > renderContentExample 1`] = `
       {
         "code": "dispatchNewContentToVisualEditor(props.content)",
         "deps": "[props.content]",
+        "depsArray": [
+          "props.content",
+        ],
       },
     ],
   },
@@ -10720,9 +11394,7 @@ exports[`Parse JSX > Javascript > showExpressions 1`] = `
               "scope": {},
             },
           ],
-          "meta": {
-            "else": null,
-          },
+          "meta": {},
           "name": "Show",
           "properties": {},
           "scope": {},
@@ -10862,9 +11534,7 @@ exports[`Parse JSX > Javascript > showExpressions 1`] = `
               "scope": {},
             },
           ],
-          "meta": {
-            "else": null,
-          },
+          "meta": {},
           "name": "Show",
           "properties": {},
           "scope": {},
@@ -10918,9 +11588,7 @@ exports[`Parse JSX > Javascript > showExpressions 1`] = `
               "scope": {},
             },
           ],
-          "meta": {
-            "else": null,
-          },
+          "meta": {},
           "name": "Show",
           "properties": {},
           "scope": {},
@@ -11886,6 +12554,9 @@ exports[`Parse JSX > Javascript > signalsOnUpdate 1`] = `
         "code": "console.log('props.id changed', props.id);
 console.log('props.foo.value.bar.baz changed', props.foo.value.bar.baz)",
         "deps": "[props.id, props.foo.value.bar.baz]",
+        "depsArray": [
+          "props.id",
+        ],
       },
     ],
   },
@@ -12497,6 +13168,77 @@ exports[`Parse JSX > Javascript > typeDependency 1`] = `
   "inputs": [],
   "meta": {},
   "name": "TypeDependency",
+  "refs": {},
+  "state": {},
+  "subComponents": [],
+}
+`;
+
+exports[`Parse JSX > Javascript > typeExternalProps 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {},
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "Hello ",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "_text": {
+              "bindingType": "expression",
+              "code": "props.name",
+              "type": "single",
+            },
+          },
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {},
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "! ",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "div",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {},
+  "name": "TypeExternalProps",
   "refs": {},
   "state": {},
   "subComponents": [],
@@ -13938,6 +14680,10 @@ exports[`Parse JSX > Typescript > AdvancedRef 1`] = `
       {
         "code": "console.log('Received an update')",
         "deps": "[inputRef, inputNoArgRef]",
+        "depsArray": [
+          "inputRef",
+          "inputNoArgRef",
+        ],
       },
     ],
   },
@@ -14286,8 +15032,8 @@ exports[`Parse JSX > Typescript > Basic Context 1`] = `
           "@type": "@builder.io/mitosis/node",
           "bindings": {
             "onChange": {
-              "bindingType": "expression",
-              "code": "state.onChange",
+              "bindingType": "function",
+              "code": "state.onChange()",
               "type": "single",
             },
           },
@@ -14475,7 +15221,7 @@ exports[`Parse JSX > Typescript > Basic Outputs 1`] = `
     "onEvent": [],
     "onMount": [
       {
-        "code": "props.onMessage(state.name);
+        "code": "props.onMessageChange(state.name);
 props.onEvent(props.message)",
         "onSSR": false,
       },
@@ -14521,7 +15267,7 @@ exports[`Parse JSX > Typescript > Basic Outputs Meta 1`] = `
     "onEvent": [],
     "onMount": [
       {
-        "code": "props.onMessage(state.name);
+        "code": "props.onMessageChange(state.name);
 props.onEvent(props.message)",
         "onSSR": false,
       },
@@ -14781,6 +15527,31 @@ exports[`Parse JSX > Typescript > BasicChildComponent 1`] = `
               "properties": {},
               "scope": {},
             },
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {
+                "onEvent": {
+                  "bindingType": "function",
+                  "code": "state.log('Test')",
+                  "type": "single",
+                },
+                "onMessageChange": {
+                  "arguments": [
+                    "name",
+                  ],
+                  "bindingType": "function",
+                  "code": "state.name = name",
+                  "type": "single",
+                },
+              },
+              "children": [],
+              "meta": {},
+              "name": "MyBasicOutputsComponent",
+              "properties": {
+                "message": "Test",
+              },
+              "scope": {},
+            },
           ],
           "meta": {},
           "name": "div",
@@ -14814,6 +15585,13 @@ exports[`Parse JSX > Typescript > BasicChildComponent 1`] = `
     {
       "importKind": "value",
       "imports": {
+        "MyBasicOutputsComponent": "default",
+      },
+      "path": "./basic-outputs.raw",
+    },
+    {
+      "importKind": "value",
+      "imports": {
         "MyBasicComponent": "default",
       },
       "path": "./basic.raw",
@@ -14828,6 +15606,12 @@ exports[`Parse JSX > Typescript > BasicChildComponent 1`] = `
       "code": "'PatrickJS'",
       "propertyType": "normal",
       "type": "property",
+    },
+    "log": {
+      "code": "function log(message: string) {
+  console.log(message);
+}",
+      "type": "function",
     },
     "name": {
       "code": "'Steve'",
@@ -15466,6 +16250,9 @@ exports[`Parse JSX > Typescript > BasicRefPrevious 1`] = `
       {
         "code": "prevCount = state.count",
         "deps": "[state.count]",
+        "depsArray": [
+          "state.count",
+        ],
       },
     ],
   },
@@ -19176,6 +19963,7 @@ exports[`Parse JSX > Typescript > UseValueAndFnFromStore 1`] = `
   state._do(state._id);
 }",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -20015,6 +20803,9 @@ return () => {
   }
 }",
         "deps": "[state.name]",
+        "depsArray": [
+          "state.name",
+        ],
       },
     ],
   },
@@ -20073,7 +20864,12 @@ exports[`Parse JSX > Typescript > basicRefAttributePassing 1`] = `
   "exports": {},
   "hooks": {
     "onEvent": [],
-    "onMount": [],
+    "onMount": [
+      {
+        "code": "console.log('onMount')",
+        "onSSR": false,
+      },
+    ],
   },
   "imports": [],
   "inputs": [],
@@ -20564,6 +21360,109 @@ exports[`Parse JSX > Typescript > classState 1`] = `
     },
   },
   "subComponents": [],
+}
+`;
+
+exports[`Parse JSX > Typescript > classnameProps 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {
+        "class": {
+          "bindingType": "expression",
+          "code": "props.className",
+          "type": "single",
+        },
+      },
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "_text": {
+              "bindingType": "expression",
+              "code": "props.children",
+              "type": "single",
+            },
+          },
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {},
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "_text": {
+              "bindingType": "expression",
+              "code": "props.type",
+              "type": "single",
+            },
+          },
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {},
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "
+      Hello! I can run in React, Vue, Solid, or Liquid!
+    ",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "div",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {
+    "useMetadata": {
+      "stencil": {
+        "propOptions": {
+          "className": {
+            "attribute": "classname",
+            "mutable": false,
+            "reflect": false,
+          },
+        },
+      },
+    },
+  },
+  "name": "MyBasicComponent",
+  "propsTypeRef": "Props",
+  "refs": {},
+  "state": {},
+  "subComponents": [],
+  "types": [
+    "type Props = {
+  children: any;
+  className: string;
+  type: string;
+}",
+  ],
 }
 `;
 
@@ -21453,6 +22352,85 @@ exports[`Parse JSX > Typescript > eventInputAndChange 1`] = `
 }
 `;
 
+exports[`Parse JSX > Typescript > eventProps 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {
+        "onClick": {
+          "bindingType": "function",
+          "code": "state.handleClick()",
+          "type": "single",
+        },
+      },
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "Test",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "button",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [
+    {
+      "importKind": "value",
+      "imports": {
+        "EventProps": "EventProps",
+        "EventState": "EventState",
+      },
+      "path": "./event-props.type",
+    },
+  ],
+  "inputs": [],
+  "meta": {},
+  "name": "EventPropsComponent",
+  "propsTypeRef": "EventProps",
+  "refs": {},
+  "state": {
+    "handleClick": {
+      "code": "handleClick() {
+  if (props.onGetVoid) {
+    props.onGetVoid();
+  }
+
+  if (props.onEnter) {
+    console.log(props.onEnter());
+  }
+
+  if (props.onPass) {
+    props.onPass('test');
+  }
+}",
+      "type": "method",
+      "typeParameter": "EventState[\\"handleClick\\"]",
+    },
+  },
+  "subComponents": [],
+}
+`;
+
 exports[`Parse JSX > Typescript > expressionState 1`] = `
 {
   "@type": "@builder.io/mitosis/component",
@@ -21931,6 +22909,73 @@ exports[`Parse JSX > Typescript > import types 1`] = `
 }
 `;
 
+exports[`Parse JSX > Typescript > layerName 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {},
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  padding: '10px'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Hello! I can run in React, Vue, Solid, or Liquid!
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "🌟layer-name",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "section",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {},
+  "name": "MyLayerNameComponent",
+  "refs": {},
+  "state": {},
+  "subComponents": [],
+}
+`;
+
 exports[`Parse JSX > Typescript > multipleOnUpdate 1`] = `
 {
   "@type": "@builder.io/mitosis/component",
@@ -21957,10 +23002,12 @@ exports[`Parse JSX > Typescript > multipleOnUpdate 1`] = `
       {
         "code": "console.log('Runs on every update/rerender')",
         "deps": "",
+        "depsArray": [],
       },
       {
         "code": "console.log('Runs on every update/rerender as well')",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -22004,6 +23051,10 @@ if (state.a === 'a') {
   state.a = 'b';
 }",
         "deps": "[state.a, state.b]",
+        "depsArray": [
+          "state.a",
+          "state.b",
+        ],
       },
       {
         "code": "console.log('Runs when c or d changes', state.c, state.d);
@@ -22012,6 +23063,10 @@ if (state.a === 'a') {
   state.a = 'b';
 }",
         "deps": "[state.c, state.d]",
+        "depsArray": [
+          "state.c",
+          "state.d",
+        ],
       },
     ],
   },
@@ -22299,6 +23354,382 @@ exports[`Parse JSX > Typescript > nestedStyles 1`] = `
   "refs": {},
   "state": {},
   "subComponents": [],
+}
+`;
+
+exports[`Parse JSX > Typescript > normalizeLayerNames 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {},
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Emoji",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "🌟layer-name",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Dashes",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "---",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "CamelCase",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "CamelCase",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Special chars",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "123my@Class-Name!",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Special chars with dashes",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "--my--@custom--name--",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  margin: '10px'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Single Number
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "0",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  padding: '10px'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Multiple Numbers
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "123",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  border: '1px solid'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Chars with numbers at end
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "name123",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  color: 'red'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Chars with numbers at start
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "456name",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  background: 'blue'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Numnbers separated by dash
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "name-789",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "Emoji",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "$name": "🚀",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "css": {
+              "bindingType": "expression",
+              "code": "{
+  background: 'blue'
+}",
+              "type": "single",
+            },
+          },
+          "children": [
+            {
+              "@type": "@builder.io/mitosis/node",
+              "bindings": {},
+              "children": [],
+              "meta": {},
+              "name": "div",
+              "properties": {
+                "_text": "
+        Number
+      ",
+              },
+              "scope": {},
+            },
+          ],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "data-name": "1",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "section",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [],
+  "inputs": [],
+  "meta": {},
+  "name": "MyNormalizedLayerNamesComponent",
+  "propsTypeRef": "MyNormalizedLayerNamesComponentProps",
+  "refs": {},
+  "state": {},
+  "subComponents": [],
+  "types": [
+    "export interface MyNormalizedLayerNamesComponentProps {
+  id: string;
+}",
+  ],
 }
 `;
 
@@ -22666,6 +24097,7 @@ exports[`Parse JSX > Typescript > onUpdate 1`] = `
       {
         "code": "console.log('Runs on every update/rerender')",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -22705,6 +24137,11 @@ exports[`Parse JSX > Typescript > onUpdateWithDeps 1`] = `
       {
         "code": "console.log('Runs when a, b or size changes', state.a, state.b, props.size)",
         "deps": "[state.a, state.b, props.size]",
+        "depsArray": [
+          "state.a",
+          "state.b",
+          "props.size",
+        ],
       },
     ],
   },
@@ -23133,6 +24570,7 @@ exports[`Parse JSX > Typescript > referencingFunInsideHook 1`] = `
   someOption: state.bar
 })",
         "deps": "",
+        "depsArray": [],
       },
     ],
   },
@@ -23879,6 +25317,9 @@ exports[`Parse JSX > Typescript > renderContentExample 1`] = `
       {
         "code": "dispatchNewContentToVisualEditor(props.content)",
         "deps": "[props.content]",
+        "depsArray": [
+          "props.content",
+        ],
       },
     ],
   },
@@ -24497,9 +25938,7 @@ exports[`Parse JSX > Typescript > showExpressions 1`] = `
               "scope": {},
             },
           ],
-          "meta": {
-            "else": null,
-          },
+          "meta": {},
           "name": "Show",
           "properties": {},
           "scope": {},
@@ -24639,9 +26078,7 @@ exports[`Parse JSX > Typescript > showExpressions 1`] = `
               "scope": {},
             },
           ],
-          "meta": {
-            "else": null,
-          },
+          "meta": {},
           "name": "Show",
           "properties": {},
           "scope": {},
@@ -24695,9 +26132,7 @@ exports[`Parse JSX > Typescript > showExpressions 1`] = `
               "scope": {},
             },
           ],
-          "meta": {
-            "else": null,
-          },
+          "meta": {},
           "name": "Show",
           "properties": {},
           "scope": {},
@@ -25689,6 +27124,9 @@ exports[`Parse JSX > Typescript > signalsOnUpdate 1`] = `
         "code": "console.log('props.id changed', props.id);
 console.log('props.foo.value.bar.baz changed', props.foo.value.bar.baz)",
         "deps": "[props.id, props.foo.value.bar.baz]",
+        "depsArray": [
+          "props.id",
+        ],
       },
     ],
   },
@@ -26339,6 +27777,86 @@ exports[`Parse JSX > Typescript > typeDependency 1`] = `
   foo2: Foo2;
 }",
   ],
+}
+`;
+
+exports[`Parse JSX > Typescript > typeExternalProps 1`] = `
+{
+  "@type": "@builder.io/mitosis/component",
+  "children": [
+    {
+      "@type": "@builder.io/mitosis/node",
+      "bindings": {},
+      "children": [
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "Hello ",
+          },
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {
+            "_text": {
+              "bindingType": "expression",
+              "code": "props.name",
+              "type": "single",
+            },
+          },
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {},
+          "scope": {},
+        },
+        {
+          "@type": "@builder.io/mitosis/node",
+          "bindings": {},
+          "children": [],
+          "meta": {},
+          "name": "div",
+          "properties": {
+            "_text": "! ",
+          },
+          "scope": {},
+        },
+      ],
+      "meta": {},
+      "name": "div",
+      "properties": {},
+      "scope": {},
+    },
+  ],
+  "context": {
+    "get": {},
+    "set": {},
+  },
+  "exports": {},
+  "hooks": {
+    "onEvent": [],
+    "onMount": [],
+  },
+  "imports": [
+    {
+      "importKind": "value",
+      "imports": {
+        "FooProps": "FooProps",
+      },
+      "path": "./foo-props",
+    },
+  ],
+  "inputs": [],
+  "meta": {},
+  "name": "TypeExternalProps",
+  "propsTypeRef": "FooProps",
+  "refs": {},
+  "state": {},
+  "subComponents": [],
 }
 `;
 
