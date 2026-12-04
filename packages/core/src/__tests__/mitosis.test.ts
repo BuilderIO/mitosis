@@ -1,8 +1,8 @@
 import { componentToMitosis } from '@/generators/mitosis';
-import { MitosisComponent } from '@/types/mitosis-component';
 import { createSingleBinding } from '@/helpers/bindings';
 import { createMitosisComponent } from '@/helpers/create-mitosis-component';
 import { createMitosisNode } from '@/helpers/create-mitosis-node';
+import { MitosisComponent } from '@/types/mitosis-component';
 import { runTestsForTarget } from './test-generator';
 
 describe('Mitosis, format: legacy', () => {
