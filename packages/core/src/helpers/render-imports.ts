@@ -156,7 +156,7 @@ export const renderImport = ({
     return `import '${path}';`;
   }
 
-  if (shouldBeAsyncImport) {
+  if (shouldBeAsyncImport && importValue) {
     const isVueImport = target === 'vue';
     if (isVueImport && importedValues.namedImports) {
       console.warn(

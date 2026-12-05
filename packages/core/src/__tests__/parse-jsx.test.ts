@@ -5,6 +5,7 @@ import { runTestsForJsx } from './test-generator';
 
 import basicBooleanAttribute from './data/basic-boolean-attribute.raw.tsx?raw';
 import buttonWithMetadata from './data/blocks/button-with-metadata.raw.tsx?raw';
+import complexMetaRaw from './data/meta/sub/complex-meta.raw.tsx?raw';
 import basicPropsDestructureRaw from './data/props/basic-props-destructure.raw.tsx?raw';
 import basicPropsRaw from './data/props/basic-props.raw.tsx?raw';
 
@@ -205,5 +206,42 @@ describe('null values', () => {
         "scope": {},
       }
     `);
+  });
+});
+
+describe('side-effect imports', () => {
+  test('import without specifiers is kept', () => {
+    const result = parseJsx(`
+      import { useStore } from '@builder.io/mitosis';
+      import './test.css';
+
+      export default function MyComponent() {
+        const state = useStore({ name: 'foo' });
+        return <div>{state.name}</div>;
+      }
+    `);
+    expect(result.imports).toEqual([{ path: './test.css', imports: {}, importKind: 'value' }]);
+  });
+
+  test('import whose specifiers are all resolved by useMetadata is still removed', () => {
+    const result = parseJsx(complexMetaRaw, {
+      filePath: 'src/__tests__/data/meta/sub/complex-meta.raw.tsx',
+    });
+    expect(result.meta.useMetadata?.asdf).toBeDefined();
+    expect(result.imports).toEqual([]);
+  });
+
+  test('type-only import without specifiers is not kept', () => {
+    const result = parseJsx(
+      `
+      import type {} from './types';
+
+      export default function MyComponent() {
+        return <div />;
+      }
+    `,
+      { typescript: true },
+    );
+    expect(result.imports).toEqual([]);
   });
 });
