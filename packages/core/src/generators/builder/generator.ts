@@ -154,21 +154,17 @@ const linkProperties = (properties: Record<string, any>): Record<string, any> | 
 };
 
 /**
- * The CSS class of a component element. Builder reads it from `block.properties.class`, so it
- * must not end up in the component options. `className` is the JSX spelling of the same thing.
+ * What a component element keeps on `block.properties`: its link and its CSS class. Builder reads
+ * the class from `block.properties.class`, so it must not stay in the component options.
+ * `className` is the JSX spelling of the same thing.
  */
-const classProperties = (properties: Record<string, any>): Record<string, any> | undefined => {
-  const value = [properties.class, properties.className]
+const componentBlockProperties = (json: MitosisNode): Record<string, any> | undefined => {
+  const cls = [json.properties.class, json.properties.className]
     .filter((v) => typeof v === 'string' && v)
     .join(' ');
-  return value ? { class: value } : undefined;
-};
-
-/** What a component element keeps on `block.properties`: its link and its CSS class. */
-const componentBlockProperties = (json: MitosisNode): Record<string, any> | undefined => {
   const properties = {
     ...(isLinkedComponent(json) ? linkProperties(json.properties) : undefined),
-    ...classProperties(json.properties),
+    ...(cls && { class: cls }),
   };
   return Object.keys(properties).length ? properties : undefined;
 };
@@ -824,9 +820,6 @@ export const blockToBuilder = (
   if (thisIsComponent) {
     delete componentOptions.class;
     delete componentOptions.className;
-  }
-
-  if (thisIsComponent) {
     for (const key in bindings) {
       if (key === 'css') {
         continue;
