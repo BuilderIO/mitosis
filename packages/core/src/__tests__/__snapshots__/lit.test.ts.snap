@@ -97,9 +97,10 @@ export default class MyBasicRefComponent extends LitElement {
           \${
             this.showInput
               ? html\`<my-fragment
-           ><input ref=\\"inputRef\\" .value=\${this.name} @blur=\${(event) =>
-                  this.onBlur()}
-           @change=\${(event) => (this.name = event.target.value)} />
+           ><input class=\\"input\\" ref=\\"inputRef\\" .value=\${this.name} @blur=\${(
+                  event
+                ) => this.onBlur()} @change=\${(event) =>
+                  (this.name = event.target.value)} />
            <label for=\\"cars\\" ref=\\"inputNoArgRef\\"> Choose a car: </label>
            <select name=\\"cars\\" id=\\"cars\\">
              <option value=\\"supra\\">GR Supra</option>
@@ -145,7 +146,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>
+          <div class=\\"test div\\">
           <input .value=\${DEFAULT_VALUES.name || this.name} @change=\${(
       myEvent
     ) =>
@@ -506,9 +507,10 @@ export default class MyBasicRefComponent extends LitElement {
           \${
             this.showInput
               ? html\`<my-fragment
-           ><input ref=\\"inputRef\\" .value=\${this.name} @blur=\${(event) =>
-                  this.onBlur()}
-           @change=\${(event) => (this.name = event.target.value)} />
+           ><input class=\\"input\\" ref=\\"inputRef\\" .value=\${this.name} @blur=\${(
+                  event
+                ) => this.onBlur()} @change=\${(event) =>
+                  (this.name = event.target.value)} />
            <label for=\\"cars\\" ref=\\"inputNoArgRef\\"> Choose a car: </label>
            <select name=\\"cars\\" id=\\"cars\\">
              <option value=\\"supra\\">GR Supra</option>
@@ -698,10 +700,10 @@ export default class Column extends LitElement {
   flex-grow: 1;
 }
 </style>
-          <div>
+          <div class=\\"builder-columns div\\">
           \${this.columns?.map(
             (column, index) => html\`
-         <div>\${column.content} \${index}</div>
+         <div class=\\"builder-column div-2\\">\${column.content} \${index}</div>
          \`
           )}
         </div>
@@ -778,7 +780,7 @@ export default class ContentSlotJsxCode extends LitElement {
 
           \${
             this.slotReference
-              ? html\`<div  class={state.cls}  .name=\${
+              ? html\`<div  class=\\"\${this.cls}\\"  .name=\${
                   this.slotContent ? \\"name1\\" : \\"name2\\"
                 }  .title=\${this.slotContent ? \\"title1\\" : \\"title2\\"}  \${spread(
                   props.attributes
@@ -865,7 +867,14 @@ export default class CustomCode extends LitElement {
   render() {
     return html\`
 
-          <div  class={'builder-custom-code' + (props.replaceNodes ? ' replace-nodes' : '')}  ref=\\"elem\\"  .innerHTML=\${this.code} ></div>
+          <div
+          class=\\"\${
+            \\"builder-custom-code\\" + (this.replaceNodes ? \\" replace-nodes\\" : \\"\\")
+          }\\"
+          ref=\\"elem\\"
+          .innerHTML=\\"\${this.code}\\"
+        ></div>
+
         \`;
   }
 }
@@ -940,7 +949,14 @@ export default class CustomCode extends LitElement {
   render() {
     return html\`
 
-          <div  class={'builder-custom-code' + (props.replaceNodes ? ' replace-nodes' : '')}  ref=\\"elem\\"  .innerHTML=\${this.code} ></div>
+          <div
+          class=\\"\${
+            \\"builder-custom-code\\" + (this.replaceNodes ? \\" replace-nodes\\" : \\"\\")
+          }\\"
+          ref=\\"elem\\"
+          .innerHTML=\\"\${this.code}\\"
+        ></div>
+
         \`;
   }
 }
@@ -1247,7 +1263,11 @@ export default class FormComponent extends LitElement {
         }
         \${
           this.submissionState === \\"error\\" && this.responseData
-            ? html\`<pre >\${JSON.stringify(this.responseData, null, 2)}</pre>\`
+            ? html\`<pre  class=\\"builder-form-error-text pre\\" >\${JSON.stringify(
+                this.responseData,
+                null,
+                2
+              )}</pre>\`
             : null
         }
         \${
@@ -1342,10 +1362,11 @@ export default class Image extends LitElement {
           <picture ref=\\"pictureRef\\"
             >\${
               !this.useLazyLoading() || this.load
-                ? html\`<img class={'builder-image' +
-           (props._class ? ' ' + props._class : '') + ' img'} .alt=\${
-             this.altText
-           }
+                ? html\`<img class=\\"\${
+                    \\"builder-image\\" +
+                    (this._class ? \\" \\" + this._class : \\"\\") +
+                    \\" img\\"
+                  }\\" .alt=\${this.altText}
            aria-role=\${this.altText ? \\"presentation\\" : undefined} .src=\${
                     this.image
                   }
@@ -1383,7 +1404,10 @@ export default class ImgStateComponent extends LitElement {
           <div>
           \${this.images?.map(
             (item, itemIndex) => html\`<my-fragment
-        ><img .src=\\"\${item}\\" .key=\\"\${itemIndex}\\" /></my-fragment
+        ><img
+          class=\\"custom-class\\"
+          .src=\\"\${item}\\"
+          .key=\\"\${itemIndex}\\" /></my-fragment
       >\`
           )}
         </div>
@@ -1556,9 +1580,9 @@ export default class RawText extends LitElement {
   render() {
     return html\`
 
-          <span  class={props.attributes?.class || props.attributes?.className}  .innerHTML=\${
-            this.text || \\"\\"
-          } ></span>
+          <span  class=\\"\${
+            this.attributes?.class || this.attributes?.className
+          }\\"  .innerHTML=\${this.text || \\"\\"} ></span>
         \`;
   }
 }
@@ -1705,7 +1729,7 @@ export default class SlotCode extends LitElement {
     return html\`
 
           <div>
-          <my-slot><div>Default content</div></my-slot>
+          <my-slot><div class=\\"default-slot\\">Default content</div></my-slot>
         </div>
 
         \`;
@@ -1857,9 +1881,9 @@ export default class SmileReviews extends LitElement {
         \${
           this.showReviewPrompt || \\"asdf\\"
             ? html\`<input  placeholder=\\"Email\\"  />
-       <input  placeholder=\\"Title\\"  />
-       <textarea  placeholder=\\"How was your experience?\\" ></textarea>
-       <button  @click=\${(ev) => {
+       <input  class=\\"input\\"  placeholder=\\"Title\\"  />
+       <textarea  class=\\"textarea\\"  placeholder=\\"How was your experience?\\" ></textarea>
+       <button  class=\\"button\\"  @click=\${(ev) => {
          ev.preventDefault();
          this.showReviewPrompt = false;
        }} >
@@ -1869,8 +1893,12 @@ export default class SmileReviews extends LitElement {
         }
         \${this.reviews?.map(
           (review, index) =>
-            html\`<div  .key=\${review.id} ><img  .src=\${review.avatar}  />
-       <div  class={state.showReviewPrompt ? 'bg-primary' : 'bg-secondary'} ><div >N:
+            html\`<div  class=\\"review\\"  .key=\${
+              review.id
+            } ><img  class=\\"img\\"  .src=\${review.avatar}  />
+       <div  class=\\"\${
+         this.showReviewPrompt ? \\"bg-primary\\" : \\"bg-secondary\\"
+       }\\" ><div >N:
        \${index}</div>
        <div >\${review.author}</div>
        <div >\${review.reviewMessage}</div></div></div>\`
@@ -2294,8 +2322,8 @@ export default class MyBasicForwardRefComponent extends LitElement {
 }
 </style>
           <div>
-          <input ref=\\"props.inputRef\\" .value=\${this.name} @change=\${(event) =>
-      (this.name = event.target.value)} />
+          <input class=\\"input\\" ref=\\"props.inputRef\\" .value=\${this.name}
+          @change=\${(event) => (this.name = event.target.value)} />
         </div>
 
         \`;
@@ -2333,8 +2361,8 @@ export default class MyBasicForwardRefComponent extends LitElement {
 }
 </style>
           <div>
-          <input ref=\\"props.inputRef\\" .value=\${this.name} @change=\${(event) =>
-      (this.name = event.target.value)} />
+          <input class=\\"input\\" ref=\\"props.inputRef\\" .value=\${this.name}
+          @change=\${(event) => (this.name = event.target.value)} />
         </div>
 
         \`;
@@ -2464,8 +2492,12 @@ export default class MyBasicComponent extends LitElement {
 }
 </style>
           <div>
-          <my-comp> Hello! I can run in React, Vue, Solid, or Liquid! </my-comp>
-          <div>Hello! I can run in React, Vue, Solid, or Liquid!</div>
+          <my-comp class=\\"test test2\\">
+            Hello! I can run in React, Vue, Solid, or Liquid!
+          </my-comp>
+          <div class=\\"test2 test div\\">
+            Hello! I can run in React, Vue, Solid, or Liquid!
+          </div>
         </div>
 
         \`;
@@ -2490,7 +2522,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>Hello! I can run in React, Vue, Solid, or Liquid!</div>
+          <div class=\\"test div\\">Hello! I can run in React, Vue, Solid, or Liquid!</div>
 
         \`;
   }
@@ -2514,7 +2546,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>Hello! I can run in React, Vue, Solid, or Liquid!</div>
+          <div class=\\"test div\\">Hello! I can run in React, Vue, Solid, or Liquid!</div>
 
         \`;
   }
@@ -2538,8 +2570,8 @@ export default class ClassNameCode extends LitElement {
     return html\`
 
           <div>
-          <div>Without Binding</div>
-          <div class=\\"{state.bindings}\\">With binding</div>
+          <div class=\\"no binding\\">Without Binding</div>
+          <div class=\\"\${this.bindings}\\">With binding</div>
         </div>
 
         \`;
@@ -2569,9 +2601,10 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div  class={state.classState + ' div'}  .style=\${this.styleState} >
-              Hello! I can run in React, Vue, Solid, or Liquid!
-            </div>
+          <div class=\\"\${this.classState + \\" div\\"}\\" .style=\\"\${this.styleState}\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+
         \`;
   }
 }
@@ -2600,7 +2633,7 @@ export default class MyBasicComponent extends LitElement {
   render() {
     return html\`
 
-          <div class=\\"{props.className}\\">
+          <div class=\\"\${this.className}\\">
           \${this.children} \${this.type} Hello! I can run in React, Vue, Solid, or
           Liquid!
         </div>
@@ -2867,11 +2900,10 @@ export default class EventInputAndChange extends LitElement {
 }
 </style>
           <div>
-          <input .value=\${this.name} @input=\${(event) =>
-      (this.name = event.target.value)}
-          @change=\${(event) =>
-            (this.name = event.target.value)} /> Hello! I can run in
-          React, Vue, Solid, or Liquid!
+          <input class=\\"input\\" .value=\${this.name} @input=\${(event) =>
+      (this.name = event.target.value)} @change=\${(event) =>
+      (this.name = event.target.value)} />
+          Hello! I can run in React, Vue, Solid, or Liquid!
         </div>
 
         \`;
@@ -3111,7 +3143,11 @@ export default class MyLayerNameComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <section><div>Hello! I can run in React, Vue, Solid, or Liquid!</div></section>
+          <section>
+          <div class=\\"layer-name\\">
+            Hello! I can run in React, Vue, Solid, or Liquid!
+          </div>
+        </section>
 
         \`;
   }
@@ -3295,7 +3331,7 @@ export default class NestedStyles extends LitElement {
   display: inline-block;
 }
 </style>
-          <div>Hello world</div>
+          <div class=\\"div\\">Hello world</div>
 
         \`;
   }
@@ -3340,13 +3376,13 @@ export default class MyNormalizedLayerNamesComponent extends LitElement {
           <div>CamelCase</div>
           <div>Special chars</div>
           <div>Special chars with dashes</div>
-          <div>Single Number</div>
-          <div>Multiple Numbers</div>
-          <div>Chars with numbers at end</div>
-          <div>Chars with numbers at start</div>
-          <div>Numnbers separated by dash</div>
+          <div class=\\"css-0\\">Single Number</div>
+          <div class=\\"css-123\\">Multiple Numbers</div>
+          <div class=\\"name-123\\">Chars with numbers at end</div>
+          <div class=\\"name\\">Chars with numbers at start</div>
+          <div class=\\"name-789\\">Numnbers separated by dash</div>
           <div>Emoji</div>
-          <div data-name=\\"1\\">Number</div>
+          <div class=\\"div\\" data-name=\\"1\\">Number</div>
         </section>
 
         \`;
@@ -3379,7 +3415,7 @@ export default class Embed extends LitElement {
   render() {
     return html\`
 
-          <div ref=\\"elem\\"><div>Test</div></div>
+          <div class=\\"builder-embed\\" ref=\\"elem\\"><div>Test</div></div>
 
         \`;
   }
@@ -4046,7 +4082,7 @@ export default class RenderContent extends LitElement {
   flex-direction: columns;
 }
 </style>
-          <div  @click=\${(event) =>
+          <div  class=\\"div\\"  @click=\${(event) =>
             trackClick(this.content.id)} ><render-blocks  .blocks=\${
       this.content.blocks
     } ></render-blocks></div>
@@ -4414,7 +4450,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>\${this.id} \${this.foo.value.bar.baz}</div>
+          <div class=\\"test div\\">\${this.id} \${this.foo.value.bar.baz}</div>
 
         \`;
   }
@@ -4583,7 +4619,7 @@ export default class MyComponent extends LitElement {
   align-items: stretch;
 }
 </style>
-          <div  .style=\${{
+          <div  class=\\"builder-column div\\"  .style=\${{
             width: \\"100%\\",
           }} ></div>
         \`;
@@ -4612,7 +4648,11 @@ export default class StylePropClassAndCss extends LitElement {
   align-items: stretch;
 }
 </style>
-          <div  class={props.attributes.class + ' div'}  .style=\${this.attributes.style} ></div>
+          <div
+          class=\\"\${this.attributes.class + \\" div\\"}\\"
+          .style=\\"\${this.attributes.style}\\"
+        ></div>
+
         \`;
   }
 }
@@ -4818,7 +4858,7 @@ export default class MyComponent extends LitElement {
   color: white;
 }
 </style>
-          <button type=\\"button\\">Button</button>
+          <button class=\\"button\\" type=\\"button\\">Button</button>
 
         \`;
   }
@@ -5038,9 +5078,10 @@ export default class MyBasicRefComponent extends LitElement {
           \${
             this.showInput
               ? html\`<my-fragment
-           ><input ref=\\"inputRef\\" .value=\${this.name} @blur=\${(event) =>
-                  this.onBlur()}
-           @change=\${(event) => (this.name = event.target.value)} />
+           ><input class=\\"input\\" ref=\\"inputRef\\" .value=\${this.name} @blur=\${(
+                  event
+                ) => this.onBlur()} @change=\${(event) =>
+                  (this.name = event.target.value)} />
            <label for=\\"cars\\" ref=\\"inputNoArgRef\\"> Choose a car: </label>
            <select name=\\"cars\\" id=\\"cars\\">
              <option value=\\"supra\\">GR Supra</option>
@@ -5090,7 +5131,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>
+          <div class=\\"test div\\">
           <input .value=\${DEFAULT_VALUES.name || this.name} @change=\${(
       myEvent
     ) =>
@@ -5465,9 +5506,10 @@ export default class MyBasicRefComponent extends LitElement {
           \${
             this.showInput
               ? html\`<my-fragment
-           ><input ref=\\"inputRef\\" .value=\${this.name} @blur=\${(event) =>
-                  this.onBlur()}
-           @change=\${(event) => (this.name = event.target.value)} />
+           ><input class=\\"input\\" ref=\\"inputRef\\" .value=\${this.name} @blur=\${(
+                  event
+                ) => this.onBlur()} @change=\${(event) =>
+                  (this.name = event.target.value)} />
            <label for=\\"cars\\" ref=\\"inputNoArgRef\\"> Choose a car: </label>
            <select name=\\"cars\\" id=\\"cars\\">
              <option value=\\"supra\\">GR Supra</option>
@@ -5687,10 +5729,10 @@ export default class Column extends LitElement {
   flex-grow: 1;
 }
 </style>
-          <div>
+          <div class=\\"builder-columns div\\">
           \${this.columns?.map(
             (column, index) => html\`
-         <div>\${column.content} \${index}</div>
+         <div class=\\"builder-column div-2\\">\${column.content} \${index}</div>
          \`
           )}
         </div>
@@ -5780,7 +5822,7 @@ export default class ContentSlotJsxCode extends LitElement {
 
           \${
             this.slotReference
-              ? html\`<div  class={state.cls}  .name=\${
+              ? html\`<div  class=\\"\${this.cls}\\"  .name=\${
                   this.slotContent ? \\"name1\\" : \\"name2\\"
                 }  .title=\${this.slotContent ? \\"title1\\" : \\"title2\\"}  \${spread(
                   props.attributes
@@ -5872,7 +5914,14 @@ export default class CustomCode extends LitElement {
   render() {
     return html\`
 
-          <div  class={'builder-custom-code' + (props.replaceNodes ? ' replace-nodes' : '')}  ref=\\"elem\\"  .innerHTML=\${this.code} ></div>
+          <div
+          class=\\"\${
+            \\"builder-custom-code\\" + (this.replaceNodes ? \\" replace-nodes\\" : \\"\\")
+          }\\"
+          ref=\\"elem\\"
+          .innerHTML=\\"\${this.code}\\"
+        ></div>
+
         \`;
   }
 }
@@ -5952,7 +6001,14 @@ export default class CustomCode extends LitElement {
   render() {
     return html\`
 
-          <div  class={'builder-custom-code' + (props.replaceNodes ? ' replace-nodes' : '')}  ref=\\"elem\\"  .innerHTML=\${this.code} ></div>
+          <div
+          class=\\"\${
+            \\"builder-custom-code\\" + (this.replaceNodes ? \\" replace-nodes\\" : \\"\\")
+          }\\"
+          ref=\\"elem\\"
+          .innerHTML=\\"\${this.code}\\"
+        ></div>
+
         \`;
   }
 }
@@ -6292,7 +6348,11 @@ export default class FormComponent extends LitElement {
         }
         \${
           this.submissionState === \\"error\\" && this.responseData
-            ? html\`<pre >\${JSON.stringify(this.responseData, null, 2)}</pre>\`
+            ? html\`<pre  class=\\"builder-form-error-text pre\\" >\${JSON.stringify(
+                this.responseData,
+                null,
+                2
+              )}</pre>\`
             : null
         }
         \${
@@ -6407,10 +6467,11 @@ export default class Image extends LitElement {
           <picture ref=\\"pictureRef\\"
             >\${
               !this.useLazyLoading() || this.load
-                ? html\`<img class={'builder-image' +
-           (props._class ? ' ' + props._class : '') + ' img'} .alt=\${
-             this.altText
-           }
+                ? html\`<img class=\\"\${
+                    \\"builder-image\\" +
+                    (this._class ? \\" \\" + this._class : \\"\\") +
+                    \\" img\\"
+                  }\\" .alt=\${this.altText}
            aria-role=\${this.altText ? \\"presentation\\" : undefined} .src=\${
                     this.image
                   }
@@ -6448,7 +6509,10 @@ export default class ImgStateComponent extends LitElement {
           <div>
           \${this.images?.map(
             (item, itemIndex) => html\`<my-fragment
-        ><img .src=\\"\${item}\\" .key=\\"\${itemIndex}\\" /></my-fragment
+        ><img
+          class=\\"custom-class\\"
+          .src=\\"\${item}\\"
+          .key=\\"\${itemIndex}\\" /></my-fragment
       >\`
           )}
         </div>
@@ -6659,9 +6723,9 @@ export default class RawText extends LitElement {
   render() {
     return html\`
 
-          <span  class={props.attributes?.class || props.attributes?.className}  .innerHTML=\${
-            this.text || \\"\\"
-          } ></span>
+          <span  class=\\"\${
+            this.attributes?.class || this.attributes?.className
+          }\\"  .innerHTML=\${this.text || \\"\\"} ></span>
         \`;
   }
 }
@@ -6835,7 +6899,7 @@ export default class SlotCode extends LitElement {
     return html\`
 
           <div>
-          <my-slot><div>Default content</div></my-slot>
+          <my-slot><div class=\\"default-slot\\">Default content</div></my-slot>
         </div>
 
         \`;
@@ -7004,9 +7068,9 @@ export default class SmileReviews extends LitElement {
         \${
           this.showReviewPrompt || \\"asdf\\"
             ? html\`<input  placeholder=\\"Email\\"  />
-       <input  placeholder=\\"Title\\"  />
-       <textarea  placeholder=\\"How was your experience?\\" ></textarea>
-       <button  @click=\${(ev) => {
+       <input  class=\\"input\\"  placeholder=\\"Title\\"  />
+       <textarea  class=\\"textarea\\"  placeholder=\\"How was your experience?\\" ></textarea>
+       <button  class=\\"button\\"  @click=\${(ev) => {
          ev.preventDefault();
          this.showReviewPrompt = false;
        }} >
@@ -7016,8 +7080,12 @@ export default class SmileReviews extends LitElement {
         }
         \${this.reviews?.map(
           (review, index) =>
-            html\`<div  .key=\${review.id} ><img  .src=\${review.avatar}  />
-       <div  class={state.showReviewPrompt ? 'bg-primary' : 'bg-secondary'} ><div >N:
+            html\`<div  class=\\"review\\"  .key=\${
+              review.id
+            } ><img  class=\\"img\\"  .src=\${review.avatar}  />
+       <div  class=\\"\${
+         this.showReviewPrompt ? \\"bg-primary\\" : \\"bg-secondary\\"
+       }\\" ><div >N:
        \${index}</div>
        <div >\${review.author}</div>
        <div >\${review.reviewMessage}</div></div></div>\`
@@ -7502,8 +7570,8 @@ export default class MyBasicForwardRefComponent extends LitElement {
 }
 </style>
           <div>
-          <input ref=\\"props.inputRef\\" .value=\${this.name} @change=\${(event) =>
-      (this.name = event.target.value)} />
+          <input class=\\"input\\" ref=\\"props.inputRef\\" .value=\${this.name}
+          @change=\${(event) => (this.name = event.target.value)} />
         </div>
 
         \`;
@@ -7546,8 +7614,8 @@ export default class MyBasicForwardRefComponent extends LitElement {
 }
 </style>
           <div>
-          <input ref=\\"props.inputRef\\" .value=\${this.name} @change=\${(event) =>
-      (this.name = event.target.value)} />
+          <input class=\\"input\\" ref=\\"props.inputRef\\" .value=\${this.name}
+          @change=\${(event) => (this.name = event.target.value)} />
         </div>
 
         \`;
@@ -7677,8 +7745,12 @@ export default class MyBasicComponent extends LitElement {
 }
 </style>
           <div>
-          <my-comp> Hello! I can run in React, Vue, Solid, or Liquid! </my-comp>
-          <div>Hello! I can run in React, Vue, Solid, or Liquid!</div>
+          <my-comp class=\\"test test2\\">
+            Hello! I can run in React, Vue, Solid, or Liquid!
+          </my-comp>
+          <div class=\\"test2 test div\\">
+            Hello! I can run in React, Vue, Solid, or Liquid!
+          </div>
         </div>
 
         \`;
@@ -7703,7 +7775,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>Hello! I can run in React, Vue, Solid, or Liquid!</div>
+          <div class=\\"test div\\">Hello! I can run in React, Vue, Solid, or Liquid!</div>
 
         \`;
   }
@@ -7727,7 +7799,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>Hello! I can run in React, Vue, Solid, or Liquid!</div>
+          <div class=\\"test div\\">Hello! I can run in React, Vue, Solid, or Liquid!</div>
 
         \`;
   }
@@ -7758,8 +7830,8 @@ export default class ClassNameCode extends LitElement {
     return html\`
 
           <div>
-          <div>Without Binding</div>
-          <div class=\\"{state.bindings}\\">With binding</div>
+          <div class=\\"no binding\\">Without Binding</div>
+          <div class=\\"\${this.bindings}\\">With binding</div>
         </div>
 
         \`;
@@ -7789,9 +7861,10 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div  class={state.classState + ' div'}  .style=\${this.styleState} >
-              Hello! I can run in React, Vue, Solid, or Liquid!
-            </div>
+          <div class=\\"\${this.classState + \\" div\\"}\\" .style=\\"\${this.styleState}\\">
+          Hello! I can run in React, Vue, Solid, or Liquid!
+        </div>
+
         \`;
   }
 }
@@ -7826,7 +7899,7 @@ export default class MyBasicComponent extends LitElement {
   render() {
     return html\`
 
-          <div class=\\"{props.className}\\">
+          <div class=\\"\${this.className}\\">
           \${this.children} \${this.type} Hello! I can run in React, Vue, Solid, or
           Liquid!
         </div>
@@ -8123,11 +8196,10 @@ export default class EventInputAndChange extends LitElement {
 }
 </style>
           <div>
-          <input .value=\${this.name} @input=\${(event) =>
-      (this.name = event.target.value)}
-          @change=\${(event) =>
-            (this.name = event.target.value)} /> Hello! I can run in
-          React, Vue, Solid, or Liquid!
+          <input class=\\"input\\" .value=\${this.name} @input=\${(event) =>
+      (this.name = event.target.value)} @change=\${(event) =>
+      (this.name = event.target.value)} />
+          Hello! I can run in React, Vue, Solid, or Liquid!
         </div>
 
         \`;
@@ -8384,7 +8456,11 @@ export default class MyLayerNameComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <section><div>Hello! I can run in React, Vue, Solid, or Liquid!</div></section>
+          <section>
+          <div class=\\"layer-name\\">
+            Hello! I can run in React, Vue, Solid, or Liquid!
+          </div>
+        </section>
 
         \`;
   }
@@ -8573,7 +8649,7 @@ export default class NestedStyles extends LitElement {
   display: inline-block;
 }
 </style>
-          <div>Hello world</div>
+          <div class=\\"div\\">Hello world</div>
 
         \`;
   }
@@ -8622,13 +8698,13 @@ export default class MyNormalizedLayerNamesComponent extends LitElement {
           <div>CamelCase</div>
           <div>Special chars</div>
           <div>Special chars with dashes</div>
-          <div>Single Number</div>
-          <div>Multiple Numbers</div>
-          <div>Chars with numbers at end</div>
-          <div>Chars with numbers at start</div>
-          <div>Numnbers separated by dash</div>
+          <div class=\\"css-0\\">Single Number</div>
+          <div class=\\"css-123\\">Multiple Numbers</div>
+          <div class=\\"name-123\\">Chars with numbers at end</div>
+          <div class=\\"name\\">Chars with numbers at start</div>
+          <div class=\\"name-789\\">Numnbers separated by dash</div>
           <div>Emoji</div>
-          <div data-name=\\"1\\">Number</div>
+          <div class=\\"div\\" data-name=\\"1\\">Number</div>
         </section>
 
         \`;
@@ -8661,7 +8737,7 @@ export default class Embed extends LitElement {
   render() {
     return html\`
 
-          <div ref=\\"elem\\"><div>Test</div></div>
+          <div class=\\"builder-embed\\" ref=\\"elem\\"><div>Test</div></div>
 
         \`;
   }
@@ -9395,7 +9471,7 @@ export default class RenderContent extends LitElement {
   flex-direction: columns;
 }
 </style>
-          <div  @click=\${(event) =>
+          <div  class=\\"div\\"  @click=\${(event) =>
             trackClick(this.content.id)} ><render-blocks  .blocks=\${
       this.content.blocks
     } ></render-blocks></div>
@@ -9801,7 +9877,7 @@ export default class MyBasicComponent extends LitElement {
   padding: 10px;
 }
 </style>
-          <div>\${this.id} \${this.foo.bar.baz}</div>
+          <div class=\\"test div\\">\${this.id} \${this.foo.bar.baz}</div>
 
         \`;
   }
@@ -9970,7 +10046,7 @@ export default class MyComponent extends LitElement {
   align-items: stretch;
 }
 </style>
-          <div  .style=\${{
+          <div  class=\\"builder-column div\\"  .style=\${{
             width: \\"100%\\",
           }} ></div>
         \`;
@@ -9999,7 +10075,11 @@ export default class StylePropClassAndCss extends LitElement {
   align-items: stretch;
 }
 </style>
-          <div  class={props.attributes.class + ' div'}  .style=\${this.attributes.style} ></div>
+          <div
+          class=\\"\${this.attributes.class + \\" div\\"}\\"
+          .style=\\"\${this.attributes.style}\\"
+        ></div>
+
         \`;
   }
 }
@@ -10223,7 +10303,7 @@ export default class MyComponent extends LitElement {
   color: white;
 }
 </style>
-          <button type=\\"button\\">Button</button>
+          <button class=\\"button\\" type=\\"button\\">Button</button>
 
         \`;
   }
@@ -10431,44 +10511,32 @@ export default class MyComponent extends LitElement {
 `;
 
 exports[`Lit > svelte > Javascript Test > classDirective 1`] = `
-"import { LitElement, html, css } from 'lit';
-import { customElement, property, state, query } from 'lit/decorators.js';
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
 
-
-
-
-@customElement('my-component')
+@customElement(\\"my-component\\")
 export default class MyComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
 
-    createRenderRoot() {
-      return this;
-    }
+  @property() disabled: any;
 
-
-
-
-
-
-
-  @property() disabled: any
-
-    @state()  focus= true
-
-
-
-
-
-
+  @state() focus = true;
 
   render() {
     return html\`
 
-          <input class={\`form-input \${props.disabled ? 'disabled' : ''} \${state.focus ?
-    'focus' : ''}\`} />
+          <input
+          class=\\"\${\`form-input \${this.disabled ? \\"disabled\\" : \\"\\"} \${
+            this.focus ? \\"focus\\" : \\"\\"
+          }\`}\\"
+        />
 
-        \`
+        \`;
   }
-}"
+}
+"
 `;
 
 exports[`Lit > svelte > Javascript Test > context 1`] = `
@@ -10777,7 +10845,7 @@ export default class MyComponent extends LitElement {
   outline: 1px solid blue;
 }
 </style>
-          <input />
+          <input class=\\"form-input\\" />
 
         \`;
   }
@@ -10926,44 +10994,32 @@ export default class MyComponent extends LitElement {
 `;
 
 exports[`Lit > svelte > Typescript Test > classDirective 1`] = `
-"import { LitElement, html, css } from 'lit';
-import { customElement, property, state, query } from 'lit/decorators.js';
+"import { LitElement, html, css } from \\"lit\\";
+import { customElement, property, state, query } from \\"lit/decorators.js\\";
 
-
-
-
-@customElement('my-component')
+@customElement(\\"my-component\\")
 export default class MyComponent extends LitElement {
+  createRenderRoot() {
+    return this;
+  }
 
-    createRenderRoot() {
-      return this;
-    }
+  @property() disabled: any;
 
-
-
-
-
-
-
-  @property() disabled: any
-
-    @state()  focus= true
-
-
-
-
-
-
+  @state() focus = true;
 
   render() {
     return html\`
 
-          <input class={\`form-input \${props.disabled ? 'disabled' : ''} \${state.focus ?
-    'focus' : ''}\`} />
+          <input
+          class=\\"\${\`form-input \${this.disabled ? \\"disabled\\" : \\"\\"} \${
+            this.focus ? \\"focus\\" : \\"\\"
+          }\`}\\"
+        />
 
-        \`
+        \`;
   }
-}"
+}
+"
 `;
 
 exports[`Lit > svelte > Typescript Test > context 1`] = `
@@ -11272,7 +11328,7 @@ export default class MyComponent extends LitElement {
   outline: 1px solid blue;
 }
 </style>
-          <input />
+          <input class=\\"form-input\\" />
 
         \`;
   }
