@@ -36,6 +36,34 @@ const debugOutput = async (fileSet: FileSet) => {
 describe('qwik', () => {
   runTestsForTarget({ options: {}, target: 'qwik', generator: componentToQwik });
 
+  describe('component import extensions', () => {
+    const component = parseJsx(`
+      import Foo from './foo.lite';
+      import Bar from './bar.lite.tsx';
+      import { helper } from './helper.js';
+
+      export default function MyComponent() {
+        return <Foo title={helper()}><Bar /></Foo>;
+      }
+    `);
+
+    test('are omitted by default', () => {
+      const output = componentToQwik()({ component });
+
+      expect(output).toContain('from "./foo"');
+      expect(output).toContain('from "./bar"');
+      expect(output).toContain('from "./helper.js"');
+    });
+
+    test('are kept with `explicitImportFileExtension`', () => {
+      const output = componentToQwik({ explicitImportFileExtension: true })({ component });
+
+      expect(output).toContain('from "./foo.jsx"');
+      expect(output).toContain('from "./bar.jsx"');
+      expect(output).toContain('from "./helper.js"');
+    });
+  });
+
   describe('todo', () => {
     test('Todo.tsx', async () => {
       const json = parseJsx(todo);
