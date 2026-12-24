@@ -117,7 +117,7 @@ export const componentToQwik: TranspilerGenerator<ToQwikOptions> =
       '',
     );
     try {
-      emitImports(file, component);
+      emitImports(file, component, options);
       emitTypes(file, component);
       emitExports(file, component);
       const metadata = component.meta.useMetadata;
@@ -388,7 +388,7 @@ function emitTypes(file: File, component: MitosisComponent) {
   }
 }
 
-function emitImports(file: File, component: MitosisComponent) {
+function emitImports(file: File, component: MitosisComponent, options: ToQwikOptions) {
   // <SELF> is used for self-referencing within the file.
   file.import('<SELF>', component.name);
   component.imports?.forEach((i) => {
@@ -396,7 +396,7 @@ function emitImports(file: File, component: MitosisComponent) {
       target: 'qwik',
       theImport: i,
       preserveFileExtensions: false,
-      explicitImportFileExtension: false,
+      explicitImportFileExtension: !!options.explicitImportFileExtension,
     });
     Object.keys(i.imports).forEach((key) => {
       const keyValue = i.imports[key]!;

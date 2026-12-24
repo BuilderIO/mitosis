@@ -155,7 +155,7 @@ export const getComponentFileExtensionForTarget = (args: Args): string => {
     case 'qwik': {
       switch (args.type) {
         case 'import':
-          return '.jsx';
+          return args.explicitImportFileExtension ? '.jsx' : '';
         case 'filename':
           return args.isTypescript ? '.tsx' : '.jsx';
       }
