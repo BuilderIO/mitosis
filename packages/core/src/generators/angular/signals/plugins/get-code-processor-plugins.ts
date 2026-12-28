@@ -4,6 +4,7 @@ import { babelTransformExpression } from '@/helpers/babel-transform';
 import { ProcessBindingOptions, processClassComponentBinding } from '@/helpers/class-components';
 import { checkIsEvent } from '@/helpers/event-handlers';
 import { CODE_PROCESSOR_PLUGIN } from '@/helpers/plugins/process-code';
+import { expandCompoundAssignment } from '@/helpers/transform-state-setters';
 import { hashCodeAsString } from '@/symbols/symbol-processor';
 import { MitosisComponent } from '@/types/mitosis-component';
 import { ForNodeName } from '@/types/mitosis-node';
@@ -19,6 +20,7 @@ import {
   callExpression,
   expressionStatement,
   identifier,
+  isAssignmentExpression,
   isCallExpression,
   isIdentifier,
   isIfStatement,
@@ -123,6 +125,10 @@ const handleAssignmentExpression = (path: NodePath<AssignmentExpression | Binary
     isIdentifier(path.node.left.property) &&
     path.node.left.object.name === 'state'
   ) {
+    if (isAssignmentExpression(path.node)) {
+      // `state.count += 1` -> `state.count.set(state.count() + 1)`
+      expandCompoundAssignment(path.node);
+    }
     const root = memberExpression(path.node.left, identifier('set'));
     root.extra = { ...root.extra, updateExpression: true };
     const call = callExpression(root, [path.node.right]);
