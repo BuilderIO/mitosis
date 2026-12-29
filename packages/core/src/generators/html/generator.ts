@@ -418,13 +418,18 @@ const blockToHtml = (
     let startInjectVar = '%%START_VARS%%';
 
     for (const key in json.bindings) {
-      if (json.bindings[key]?.type === 'spread' || key === 'css') {
+      const binding = json.bindings[key];
+      if (binding?.type === 'spread' || key === 'css') {
         continue;
       }
       const value = json.bindings[key]?.code as string;
       const cusArg = json.bindings[key]?.arguments || ['event'];
       // TODO: proper babel transform to replace. Util for this
-      const useValue = value;
+      // handlers passed by reference must receive the event, just like the DOM would call them
+      const useValue =
+        binding?.type === 'single' && binding.bindingType === 'function' && binding.isReference
+          ? value.replace(/\(\);?$/, '(event)')
+          : value;
 
       if (checkIsEvent(key)) {
         let event = key.replace('on', '').toLowerCase();

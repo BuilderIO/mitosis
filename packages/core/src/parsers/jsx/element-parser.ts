@@ -309,6 +309,7 @@ export const jsxElementToJson = (
           memo.bindings[key] = createSingleBinding({
             code: generate(call, { compact: true }).code,
             bindingType: 'function',
+            isReference: true,
           });
         } else if (types.isJSXElement(expression) || types.isJSXFragment(expression)) {
           // <Foo myProp={<MoreMitosisNode><div /></MoreMitosisNode>} />

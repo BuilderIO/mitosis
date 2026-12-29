@@ -19,6 +19,11 @@ type BindingProperties =
       bindingType: Extract<BindingType, 'function'>;
       async?: boolean;
       arguments?: string[];
+      /**
+       * The handler was passed by reference, e.g. `onClick={state.handler}`. `code` is then a
+       * call to that reference with no arguments (`state.handler()`).
+       */
+      isReference?: boolean;
     }
   | {
       type: 'single';
