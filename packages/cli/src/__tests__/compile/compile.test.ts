@@ -39,3 +39,16 @@ test(
   },
   { timeout: DEFAULT_TEST_TIMEOUT },
 );
+
+test(
+  'uses `useState` for react state by default',
+  async () => {
+    const filepath = path.resolve(__dirname, 'data/state.lite.tsx');
+
+    const output = await cli(`compile --to=react "${filepath}"`);
+
+    expect(output).toContain('useState(');
+    expect(output).not.toContain('mobx');
+  },
+  { timeout: DEFAULT_TEST_TIMEOUT },
+);

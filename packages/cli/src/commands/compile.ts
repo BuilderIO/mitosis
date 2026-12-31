@@ -61,7 +61,9 @@ const command: GluegunCommand = {
       prefix: opts.prefix,
       includeIds: opts.includeIds,
       stylesType: opts.styles,
-      stateType: opts.state,
+      // Only set when passed: an explicit `undefined` would override the config file value and the
+      // generator's own default (e.g. React's `useState`).
+      ...(opts.state !== undefined && { stateType: opts.state }),
       type: opts.type,
       api: opts.api,
       cssNamespace: opts.cssNamespace,
